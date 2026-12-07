@@ -231,6 +231,22 @@ details.grp summary .m{font-size:13.5px;font-family:var(--zh);margin-left:6px}
 .cf{position:fixed;top:-24px;width:10px;height:14px;z-index:30;pointer-events:none;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
 
+/* 单词配图：内置表情图，或家长自己选的照片 */
+.pic{display:inline-grid;place-items:center;width:56px;height:56px;font-size:44px;line-height:1;flex-shrink:0;border-radius:12px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",var(--round);font-style:normal}
+img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
+.pic.txt{font-size:26px;font-weight:700;background:var(--warm);border:2px solid var(--ink)}
+.pic.l{width:84px;height:84px;font-size:68px;border-radius:16px} .pic.l.txt{font-size:38px}
+.pic.s{width:36px;height:36px;font-size:26px;border-radius:9px} .pic.s.txt{font-size:15px}
+.pic.xl{width:120px;height:120px;font-size:96px;border-radius:18px} .pic.xl.txt{font-size:48px}
+.pic.none{border:2px dashed #C9BFA9;color:#B9B2A2;font-size:18px;font-family:var(--zh)} .pic.xl.none{font-size:15px}
+.pbtn{border:0;background:none;padding:0;cursor:pointer;flex-shrink:0;display:grid}
+#modal{position:fixed;inset:0;z-index:35;background:rgba(35,48,74,.45);display:grid;place-items:center;padding:16px}
+.mbox{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:18px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.mbox h3{font-size:19px;overflow-wrap:anywhere}
+.mbox .row{justify-content:center;width:100%}
+.mbox input[type=text]{flex:1;min-width:0;padding:8px 10px}
+.mbox .tip{margin-top:-4px}
+
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-size:14.5px;z-index:40;max-width:86vw;text-align:center}
 
 @media (max-height:700px){ .k{height:40px;font-size:20px} .kb{gap:6px} .zh{font-size:25px} .spk{width:48px;height:48px} .s-mid{gap:7px} }
@@ -248,8 +264,10 @@ details.grp summary .m{font-size:13.5px;font-family:var(--zh);margin-left:6px}
 <main id="app"></main>
 <nav class="tabs" id="tabs"></nav>
 <div id="ses" hidden></div>
+<div id="modal" hidden></div>
 <div id="toast" hidden></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
+<input type="file" id="picfile" accept="image/*" hidden>
 
 <script>
 (() => {
@@ -278,6 +296,27 @@ const PACKS = [
 ].map(([name, s]) => ({ name, list: s.split('|').map(p => { const i = p.indexOf('='); return { w: p.slice(0, i), m: p.slice(i + 1) }; }) }));
 const DICT = {};
 PACKS.forEach(p => p.list.forEach(x => { DICT[x.w.toLowerCase()] = x.m; }));
+
+/* ================= 内置配图（表情图，不联网也能显示） ================= */
+const EMO = {};
+('cat=🐱|dog=🐶|bird=🐦|fish=🐟|rabbit=🐰|duck=🦆|pig=🐷|monkey=🐵|tiger=🐯|panda=🐼|lion=🦁|elephant=🐘|horse=🐴|cow=🐮|sheep=🐑|chicken=🐔|hen=🐔|mouse=🐭|bear=🐻|frog=🐸|snake=🐍|bee=🐝|butterfly=🦋|ant=🐜|zebra=🦓|giraffe=🦒|fox=🦊|wolf=🐺|goat=🐐|turtle=🐢|dolphin=🐬|whale=🐳|shark=🦈|penguin=🐧|owl=🦉|kangaroo=🦘|deer=🦌|spider=🕷️|ladybird=🐞|snail=🐌|crab=🦀|dinosaur=🦖|dragon=🐉|animal=🐾|' +
+'father=👨|dad=👨|mother=👩|mum=👩|mom=👩|brother=👦|sister=👧|grandfather=👴|grandpa=👴|grandmother=👵|grandma=👵|uncle=🧔|aunt=💁‍♀️|family=👪|baby=👶|boy=👦|girl=👧|man=👨|woman=👩|friend=🤝|teacher=👩‍🏫|student=👨‍🎓|doctor=👨‍⚕️|nurse=👩‍⚕️|policeman=👮|farmer=👨‍🌾|cook=👨‍🍳|king=🤴|queen=👸|' +
+'apple=🍎|banana=🍌|pear=🍐|peach=🍑|grape=🍇|grapes=🍇|lemon=🍋|mango=🥭|cherry=🍒|melon=🍈|strawberry=🍓|orange=🍊|watermelon=🍉|pineapple=🍍|coconut=🥥|kiwi=🥝|tomato=🍅|potato=🥔|carrot=🥕|corn=🌽|' +
+'rice=🍚|noodles=🍜|bread=🍞|egg=🥚|milk=🥛|water=💧|juice=🧃|cake=🍰|meat=🥩|soup=🍲|pizza=🍕|hamburger=🍔|sandwich=🥪|ice cream=🍦|ice-cream=🍦|candy=🍬|sweet=🍬|sweets=🍬|chocolate=🍫|biscuit=🍪|cookie=🍪|cheese=🧀|tea=🍵|coffee=☕|salad=🥗|hot dog=🌭|pie=🥧|honey=🍯|food=🍽️|breakfast=🍳|lunch=🍱|dinner=🍽️|cola=🥤|' +
+'face=🙂|eye=👁️|ear=👂|nose=👃|mouth=👄|hand=✋|arm=💪|leg=🦵|foot=🦶|tooth=🦷|teeth=🦷|hair=💇|finger=☝️|body=🧍|' +
+'book=📖|pen=🖊️|pencil=✏️|ruler=📏|bag=🎒|schoolbag=🎒|chair=🪑|school=🏫|crayon=🖍️|paper=📄|scissors=✂️|computer=💻|notebook=📓|map=🗺️|picture=🖼️|library=📚|' +
+'sun=☀️|moon=🌙|star=⭐|rain=🌧️|wind=💨|snow=❄️|cloud=☁️|sky=🌤️|tree=🌳|flower=🌸|grass=🌱|leaf=🍃|river=🏞️|sea=🌊|mountain=⛰️|hill=⛰️|rainbow=🌈|fire=🔥|rainy=🌧️|sunny=☀️|cloudy=☁️|windy=💨|snowy=❄️|weather=🌦️|' +
+'run=🏃|swim=🏊|sing=🎤|dance=💃|read=📖|write=✍️|draw=🎨|eat=😋|drink=🥤|sleep=😴|walk=🚶|cook=🍳|wash=🧼|look=👀|see=👀|listen=👂|hear=👂|say=💬|speak=🗣️|talk=💬|think=🤔|love=❤️|like=👍|cry=😢|laugh=😂|smile=😊|clap=👏|wave=👋|stop=🛑|ride=🚴|climb=🧗|' +
+'happy=😀|sad=😢|angry=😠|hot=🔥|cold=🥶|cool=😎|tired=😫|good=👍|bad=👎|' +
+'shirt=👔|t-shirt=👕|dress=👗|coat=🧥|hat=👒|cap=🧢|shoes=👟|shoe=👟|socks=🧦|sock=🧦|shorts=🩳|trousers=👖|jeans=👖|glasses=👓|scarf=🧣|gloves=🧤|umbrella=☂️|clothes=👚|boots=👢|' +
+'home=🏠|house=🏠|bed=🛏️|door=🚪|window=🪟|sofa=🛋️|kitchen=🍳|bedroom=🛏️|bathroom=🛁|bath=🛁|toilet=🚽|clock=🕐|watch=⌚|phone=📱|telephone=☎️|tv=📺|television=📺|lamp=💡|light=💡|key=🔑|box=📦|cup=☕|plate=🍽️|bowl=🥣|spoon=🥄|knife=🔪|fork=🍴|chopsticks=🥢|garden=🏡|park=🏞️|shop=🏪|supermarket=🛒|hospital=🏥|farm=🚜|city=🏙️|toy=🧸|gift=🎁|present=🎁|' +
+'spring=🌱|summer=🏖️|autumn=🍂|winter=⛄|morning=🌅|afternoon=🌤️|evening=🌆|night=🌃|day=☀️|year=📅|week=📅|time=⏰|birthday=🎂|christmas=🎄|' +
+'car=🚗|bus=🚌|bike=🚲|bicycle=🚲|train=🚆|plane=✈️|ship=🚢|taxi=🚕|boat=⛵|underground=🚇|subway=🚇|metro=🚇|road=🛣️|rocket=🚀|truck=🚚|lorry=🚚|helicopter=🚁|' +
+'ball=⚽|football=⚽|kite=🪁|doll=🎎|robot=🤖|game=🎮|balloon=🎈|puzzle=🧩|basketball=🏀|table tennis=🏓|ping-pong=🏓|tennis=🎾|music=🎵|song=🎵|piano=🎹|guitar=🎸|drum=🥁|chess=♟️|' +
+'zero=0|one=1|two=2|three=3|four=4|five=5|six=6|seven=7|eight=8|nine=9|ten=10|eleven=11|twelve=12|thirteen=13|fourteen=14|fifteen=15|sixteen=16|seventeen=17|eighteen=18|nineteen=19|twenty=20|thirty=30|forty=40|fifty=50|hundred=100|' +
+'red=🔴|yellow=🟡|blue=🔵|green=🟢|pink=🌸|purple=🟣|black=⚫|white=⚪|brown=🟤|colour=🎨|color=🎨|' +
+'yes=✅|no=❌|hello=👋|hi=👋|goodbye=👋|bye=👋|thanks=🙏|thank you=🙏|please=🙏|money=💰|heart=❤️|world=🌍|earth=🌍'
+).split('|').forEach(p => { const i = p.indexOf('='); EMO[p.slice(0, i)] = p.slice(i + 1); });
 
 /* ================= 小工具 ================= */
 const $ = s => document.querySelector(s);
@@ -312,6 +351,19 @@ function load() {
 function adopt(s) { const d = DEF(); return Object.assign(d, s, { settings: Object.assign(d.settings, s.settings || {}) }); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { canSave = false; } }
 let st = load();
+
+/* 家长自己换的图单独存：{ 小写单词: 表情 | 压缩后的照片 | '-'(不要图) } */
+const PKEY = KEY + '-pics';
+let pics = (() => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) { return {}; } })();
+function savePics() { try { localStorage.setItem(PKEY, JSON.stringify(pics)); return true; } catch (e) { return false; } }
+function picOf(w) { const k = w.toLowerCase(), c = pics[k]; return c === '-' ? '' : (c || EMO[k] || ''); }
+function picHtml(w, cls) {
+  const p = picOf(w); if (!p) return '';
+  if (p.startsWith('data:')) return `<img class="pic ${cls || ''}" src="${p}" alt="">`;
+  return `<span class="pic ${cls || ''}${/^[\x20-\x7e]+$/.test(p) ? ' txt' : ''}">${esc(p)}</span>`;
+}
+const picInner = w => picHtml(w, 's') || '<span class="pic s none">＋</span>';
+const picBtn = w => `<button class="pbtn" data-a="pic" data-w="${esc(w)}" aria-label="换 ${esc(w)} 的图片">${picInner(w)}</button>`;
 
 /* ================= 艾宾浩斯排期 =================
    每组词有 stage（已完成的复习次数）和 due（下次该默的日期）。
@@ -496,22 +548,22 @@ function vWords() {
   const per = st.settings.perDay, off = st.settings.intervals, have = haveSet();
   const errs = Object.values(st.words).filter(w => w.err).sort((a, b) => a.err.due < b.err.due ? -1 : 1);
   let h = `<h1 class="pg">词库<small>家长管理</small></h1>`;
-  h += `<div class="card"><h3>添加单词</h3><p class="tip">一行一个：英文在前，中文在后。常见词只写英文也行，中文会自动补上。一次放多少都可以，系统每天自动发 ${per} 个。</p><textarea id="inp" placeholder="apple 苹果&#10;banana 香蕉&#10;ice cream 冰淇淋" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="pv" id="pv"></div><label class="ck"><input type="checkbox" id="front">排到最前面（下一组就学这些）</label><button class="btn pri" data-a="addWords">加入待学队列</button></div>`;
+  h += `<div class="card"><h3>添加单词</h3><p class="tip">一行一个：英文在前，中文在后。常见词只写英文也行，中文会自动补上。一次放多少都可以，系统每天自动发 ${per} 个。常见词自带图片；没有图的词，加进来后点它左边的「＋」可以配图。</p><textarea id="inp" placeholder="apple 苹果&#10;banana 香蕉&#10;ice cream 冰淇淋" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="pv" id="pv"></div><label class="ck"><input type="checkbox" id="front">排到最前面（下一组就学这些）</label><button class="btn pri" data-a="addWords">加入待学队列</button></div>`;
   h += `<div class="card"><h3>常用词包</h3><p class="tip" style="margin-bottom:10px">小学低年级常见词，每包 10 个，点一下就加入待学队列。不是课本原表，课本上的词请在上面自己输入。</p><div class="packs">` + PACKS.map((p, i) => { const all = p.list.every(x => have.has(x.w.toLowerCase())); return `<button class="pack ${all ? 'in' : ''}" data-a="addPack" data-i="${i}">${all ? '✓ ' : '+ '}${p.name}</button>`; }).join('') + `</div></div>`;
-  if (errs.length) h += `<div class="card"><h3>错词本（${errs.length}）</h3><p class="tip">默错的词在这里。连续 3 次一遍写对才会离开。</p>` + errs.map(w => `<div class="wrow"><button class="say" data-a="hear" data-w="${esc(w.w)}" aria-label="听发音">${I.spk}</button><span class="en">${esc(w.w)}</span><span class="zm">${esc(w.m)}</span><span class="bdg">错 ${w.wrong} 次</span><span class="m" style="font-size:13px;white-space:nowrap">${w.err.due <= today() ? '今天练' : rel(w.err.due) + '练'}</span></div>`).join('') + `</div>`;
+  if (errs.length) h += `<div class="card"><h3>错词本（${errs.length}）</h3><p class="tip">默错的词在这里。连续 3 次一遍写对才会离开。</p>` + errs.map(w => `<div class="wrow"><button class="say" data-a="hear" data-w="${esc(w.w)}" aria-label="听发音">${I.spk}</button>${picBtn(w.w)}<span class="en">${esc(w.w)}</span><span class="zm">${esc(w.m)}</span><span class="bdg">错 ${w.wrong} 次</span><span class="m" style="font-size:13px;white-space:nowrap">${w.err.due <= today() ? '今天练' : rel(w.err.due) + '练'}</span></div>`).join('') + `</div>`;
   h += `<div class="card"><h3>待学队列（${st.queue.length}）</h3>`;
   if (!st.queue.length) h += `<p class="tip">空的。在上面添加单词，孩子明天就有新词学了。</p>`;
   else {
     st.queue.forEach((q, i) => {
       if (i % per === 0) h += `<div class="qh">第 ${i / per + 1} 组${i === 0 ? '（下一组要学的）' : ''}</div>`;
-      h += `<div class="wrow"><span class="en">${esc(q.w)}</span><span class="zm">${q.m ? esc(q.m) : '<i>没填中文，默写时只听音</i>'}</span><button class="del" data-a="delQ" data-id="${q.id}" aria-label="删除 ${esc(q.w)}">✕</button></div>`;
+      h += `<div class="wrow">${picBtn(q.w)}<span class="en">${esc(q.w)}</span><span class="zm">${q.m ? esc(q.m) : '<i>没填中文，默写时只听音</i>'}</span><button class="del" data-a="delQ" data-id="${q.id}" aria-label="删除 ${esc(q.w)}">✕</button></div>`;
     });
     h += `<div style="margin-top:10px"><button class="btn ghost sm" data-a="clearQ">清空待学队列</button></div>`;
   }
   h += `</div>`;
   if (st.groups.length) {
     h += `<div class="card"><h3>已学单词（${Object.keys(st.words).length}）</h3>` + st.groups.slice().reverse().map(g => {
-      const rows = g.wids.filter(id => st.words[id]).map(id => { const w = st.words[id]; return `<div class="wrow"><button class="say" data-a="hear" data-w="${esc(w.w)}" aria-label="听发音">${I.spk}</button><span class="en">${esc(w.w)}</span><span class="zm">${esc(w.m)}</span>${w.wrong ? `<span class="bdg">错 ${w.wrong} 次</span>` : ''}</div>`; }).join('');
+      const rows = g.wids.filter(id => st.words[id]).map(id => { const w = st.words[id]; return `<div class="wrow"><button class="say" data-a="hear" data-w="${esc(w.w)}" aria-label="听发音">${I.spk}</button>${picBtn(w.w)}<span class="en">${esc(w.w)}</span><span class="zm">${esc(w.m)}</span>${w.wrong ? `<span class="bdg">错 ${w.wrong} 次</span>` : ''}</div>`; }).join('');
       return `<details class="grp"><summary>${mdZh(g.date)} · ${g.wids.length} 词<span class="m">${g.due ? `已复习 ${g.stage}/${off.length} 次，${g.due < today() ? '该复习了' : '下次：' + rel(g.due)}` : '全部复习完成 🎓'}</span></summary>${rows}<div style="margin-top:8px"><button class="btn ghost sm danger" data-a="delG" data-id="${g.id}">删除这一组</button></div></details>`;
     }).join('') + `</div>`;
   }
@@ -535,7 +587,7 @@ function vSettings() {
     <button class="opt ${pre === 'lite' ? 'on' : ''}" data-a="preset" data-v="2,7,15,30"><b>轻松</b><span>第 2、7、15、30 天，共 4 次。每天量少，但第二天不复习，容易忘得多一些。</span></button>
     <div class="opt ${pre === 'custom' ? 'on' : ''}" style="cursor:default"><b>自己定</b><span>用逗号隔开，例如 1,3,7,14,30</span><input type="text" data-c="custom" value="${pre === 'custom' ? iv : ''}" placeholder="1,3,7,14,30" inputmode="numeric" style="margin-top:8px"></div>
   </div>`;
-  h += `<div class="card"><h3>数据备份</h3><p class="tip" style="margin-bottom:12px">进度只存在这台设备的这个浏览器里。清除浏览器数据、换设备都会丢，建议隔一段时间导出一次。</p><div class="row"><button class="btn sm" data-a="exportData">导出备份</button><button class="btn sm" data-a="importData">导入备份</button><button class="btn sm danger" data-a="reset">清空全部</button></div></div>`;
+  h += `<div class="card"><h3>数据备份</h3><p class="tip" style="margin-bottom:12px">不用登录，进度只存在这台设备的这个浏览器里，别人在别的设备上用互不影响。清除浏览器数据、换设备会丢，所以隔一两周点一次「导出备份」，把得到的文件存好（比如发到微信「文件传输助手」）。换设备时在新设备上点「导入备份」选这个文件。<br><b>上次导出：${st.lastBackup ? mdZh(st.lastBackup) + '（' + rel(st.lastBackup) + '）' : '还没有导出过'}</b></p><div class="row"><button class="btn sm" data-a="exportData">导出备份</button><button class="btn sm" data-a="importData">导入备份</button><button class="btn sm danger" data-a="reset">清空全部</button></div></div>`;
   h += `<div class="card"><h3>它是怎么安排的</h3><ol class="how"><li>词库里的词排成一队，每天自动取前 ${s.perDay} 个当新词：先看、听、读、照着拼，再合上默写。</li><li>这一组词会在第 ${off.join('、')} 天各回来默一次，到期自动出现在「今天」。</li><li>哪天没做，任务会留着并标红；补做后，后面的日期自动顺延。</li><li>默错的词要照着再写一遍，并进错词本，第二天加练；连续 3 次写对才离开。</li></ol></div>`;
   return h;
 }
@@ -707,7 +759,7 @@ function gFor(w, big) {
 }
 const fline = (html, w, cls, big) => `<div class="fl ${cls}" style="--g:${gFor(w, big)}px"><span class="fl-r"><i></i></span><span class="fl-t">${html}</span></div>`;
 const wline = w => `<div class="fl" id="wl" style="--g:${gFor(w)}px"><span class="fl-r"><i></i></span><span class="fl-t" id="typed"></span><span class="caret"></span></div>`;
-const askRow = it => `<div class="ask">${it.m ? `<div class="zh">${esc(it.m)}</div>` : '<div class="zh dim">听声音，写单词</div>'}<button class="spk" data-a="say" aria-label="再听一遍">${I.spk}</button></div>`;
+const askRow = (it, big) => `<div class="ask">${picHtml(it.w, big && innerHeight >= 700 ? 'l' : '')}${it.m ? `<div class="zh">${esc(it.m)}</div>` : '<div class="zh dim">听声音，写单词</div>'}<button class="spk" data-a="say" aria-label="再听一遍">${I.spk}</button></div>`;
 const topBar = (done, total, label) => `<div class="s-top"><button class="x" data-a="quit" aria-label="退出">✕</button><div class="bar"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></div><span class="cnt">${label}</span></div>`;
 function kbd(off) {
   const row = s => s.split('').map(c => `<button class="k k-l" data-k="${c}">${c}</button>`).join('');
@@ -724,7 +776,7 @@ function diff(typed, target) {
 const KIND = { new: '默写新词', review: '复习默写', err: '错词加练' };
 function sLearn() {
   const it = curItem(), n = S.items.length;
-  let h = topBar(S.li, n, (S.li + 1) + '/' + n) + `<div class="s-mid"><div class="tag new">学新词</div>${fline(esc(it.w), it.w, 'model', true)}${askRow(it)}`;
+  let h = topBar(S.li, n, (S.li + 1) + '/' + n) + `<div class="s-mid"><div class="tag new">学新词</div>${fline(esc(it.w), it.w, 'model', true)}${askRow(it, true)}`;
   if (S.mode === 'type') return h + `<div class="hint">大声读 3 遍，再照着拼一遍</div>${wline(it.w)}</div>${kbd()}`;
   return h + `<div class="hint">大声读 3 遍，在本子上抄 3 遍</div></div><div class="s-bot"><button class="btn pri big s-primary" data-a="lnext">${S.li + 1 < n ? '抄好了，下一个' : '都学完了'}</button></div>`;
 }
@@ -800,6 +852,12 @@ const A = {
     if (!g || !confirm('删除 ' + mdZh(g.date) + ' 学的这 ' + g.wids.length + ' 个词和它们的复习记录？删了不能恢复。')) return;
     g.wids.forEach(id => { delete st.words[id]; }); st.groups = st.groups.filter(x => x !== g); save(); render();
   },
+  pic(el) { openPic(el.dataset.w); },
+  picFile() { $('#picfile').click(); },
+  picEmoji() { const v = $('#pemo').value.trim(); if (!v) return toast('先在框里输入一个表情'); setPic(v); },
+  picNone() { setPic('-'); },
+  picReset() { setPic(null); },
+  picClose() { $('#modal').hidden = true; },
   per(el) { st.settings.perDay = Math.max(3, Math.min(30, st.settings.perDay + (+el.dataset.d))); save(); render(); },
   accent(el) { st.settings.accent = el.dataset.v; save(); render(); speak('apple'); },
   sfx(el) { st.settings.sfx = el.dataset.v === 'true'; save(); render(); beep('ok'); },
@@ -807,12 +865,43 @@ const A = {
   print() { window.print(); },
   exportData() {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(st)], { type: 'application/json' }));
-    a.download = '单词小本备份-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    st.lastBackup = today(); save();
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'danci-xiaoben', st, pics })], { type: 'application/json' }));
+    a.download = '单词小本备份-' + (st.settings.name ? st.settings.name + '-' : '') + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    render();
   },
   importData() { $('#file').click(); },
-  reset() { if (confirm('清空全部单词和进度？这个操作不能恢复。') && confirm('再确认一次：真的全部清空吗？')) { st = DEF(); save(); view = 'home'; render(true); } }
+  reset() { if (confirm('清空全部单词和进度？这个操作不能恢复。') && confirm('再确认一次：真的全部清空吗？')) { st = DEF(); pics = {}; save(); savePics(); view = 'home'; render(true); } }
 };
+let picWord = '';
+function openPic(w) {
+  picWord = w;
+  const custom = w.toLowerCase() in pics, cur = picOf(w);
+  $('#modal').innerHTML = `<div class="mbox"><h3>「${esc(w)}」的图片</h3>${picHtml(w, 'xl') || '<span class="pic xl none">还没有图</span>'}
+    <button class="btn pri" data-a="picFile">从相册或文件里选一张</button>
+    <div class="row"><input type="text" id="pemo" placeholder="或输入一个表情，如 🦓" maxlength="8"><button class="btn sm" data-a="picEmoji">用它</button></div>
+    <p class="tip">图片只存在这台设备上，会跟着备份一起导出。</p>
+    <div class="row">${custom ? '<button class="btn sm" data-a="picReset">恢复默认</button>' : ''}${cur ? '<button class="btn sm" data-a="picNone">不要图片</button>' : ''}<button class="btn sm" data-a="picClose">关闭</button></div></div>`;
+  $('#modal').hidden = false;
+}
+function setPic(v) {
+  const k = picWord.toLowerCase(), old = pics[k];
+  if (v === null) delete pics[k]; else pics[k] = v;
+  if (!savePics()) { if (old === undefined) delete pics[k]; else pics[k] = old; return toast('存不下了：图片太多，先删掉几张自己加的图'); }
+  document.querySelectorAll('[data-a=pic]').forEach(b => { if (b.dataset.w === picWord) b.innerHTML = picInner(picWord); });
+  $('#modal').hidden = true; toast('图片已更新');
+}
+function fileToPic(file, cb) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const sc = Math.min(1, 240 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', .82));
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); cb(null); };
+  img.src = url;
+}
 function setIntervals(text) {
   const a = Array.from(new Set(String(text).split(/[^\d]+/).filter(Boolean).map(Number).filter(n => n >= 1 && n <= 365))).sort((x, y) => x - y).slice(0, 10);
   if (!a.length) { toast('请写成 1,3,7,14,30 这样'); return render(); }
@@ -852,14 +941,19 @@ $('#file').addEventListener('change', e => {
   const rd = new FileReader();
   rd.onload = () => {
     try {
-      const d = JSON.parse(rd.result);
+      const raw = JSON.parse(rd.result), d = raw && raw.st ? raw.st : raw;
       if (!d || !Array.isArray(d.groups) || !Array.isArray(d.queue) || typeof d.words !== 'object') throw 0;
       if (!confirm('用备份里的内容替换现在的全部数据？')) return;
-      st = adopt(d); save(); render(true); toast('已恢复备份');
+      st = adopt(d); pics = (raw.st && raw.pics && typeof raw.pics === 'object') ? raw.pics : {}; save(); savePics(); render(true); toast('已恢复备份');
     } catch (err) { toast('这个文件不是单词小本的备份'); }
   };
   rd.readAsText(f);
 });
+$('#picfile').addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  fileToPic(f, url => { if (url) setPic(url); else toast('这张图片打不开，换一张试试'); });
+});
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') e.target.hidden = true; });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !S) render(); });
 
 render();
