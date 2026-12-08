@@ -53,6 +53,20 @@ test('每个词都有朗读音频；「朝阳」生成音频时换成同音字�
   for (const [w, t] of Object.entries(DATA.ttsText)) assert.equal(Array.from(w).length, Array.from(t).length, w);
 });
 
+test('朗读音频的来源都记下了：每个词用了哪个声音、识别程序听准了', async () => {
+  const { readFileSync } = await import('node:fs');
+  const picks = JSON.parse(readFileSync(join(root, 'tools/voice/picks.json'), 'utf8'));
+  for (const { w } of YW.allWords(DATA)) {
+    const p = picks[w];
+    assert.ok(p, '没记录：' + w);
+    assert.ok(['F', 'ZipVoice', 'Kokoro'].includes(p.voice), w);
+    assert.ok(p.score >= 2, '识别程序没听准，要人听过再改：' + w);
+  }
+  const html = readFileSync(join(root, 'yuwen.html'), 'utf8');
+  assert.match(html, /segBtn\('voice', 'tt', '标准女声'\)/);
+  assert.doesNotMatch(html, /婷婷（慢）/);
+});
+
 test('笔顺文件按字的编码起名', () => {
   assert.equal(YW.charFile('山'), '5c71.json');
   assert.equal(YW.charFile('一'), '4e00.json');

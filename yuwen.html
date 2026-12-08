@@ -282,7 +282,8 @@ let DATA = null, LES = {};
 const lesName = id => (LES[id] ? LES[id].name : '');
 
 /* ================= 朗读 =================
-   默认：audio/ 里提前生成好的音频（Mac 自带的「婷婷」，慢速，开头留了空白），每台手机听到的都一样，国内打得开。
+   默认：audio/ 里提前生成好的音频（开源语音模型按课本拼音读的女声，开头留了空白；怎么生成的见 tools/voice/README.md），
+   每台手机听到的都一样，国内打得开。
    设置里也可以换成有道的中文发音，或者手机自带的语音。 */
 const player = new Audio();
 let WORDSET = new Set();
@@ -466,7 +467,7 @@ function vSet() {
   const s = st.settings;
   let h = `<h2 class="pg">设置</h2>`;
   h += `<div class="card"><h3>朗读</h3>
-    <div class="set"><div class="lb">声音</div><div class="seg">${segBtn('voice', 'tt', '婷婷（慢）')}${segBtn('voice', 'yd', '有道')}${segBtn('voice', 'dev', '手机自带')}</div><div class="ds">默认是提前录好的「婷婷」慢速版，每台手机都一样。「有道」要联网，叠词读不了。「手机自带」看手机，有的手机没有中文声音。<br>这台设备自带的普通话声音：${zhVoice ? esc(zhVoice.name) : '没找到'}</div></div>
+    <div class="set"><div class="lb">声音</div><div class="seg">${segBtn('voice', 'tt', '标准女声')}${segBtn('voice', 'yd', '有道')}${segBtn('voice', 'dev', '手机自带')}</div><div class="ds">默认是提前做好的「标准女声」，按课本拼音读（多音字、轻声都对过），每台手机都一样。「有道」要联网，叠词读不了。「手机自带」看手机，有的手机没有中文声音。<br>这台设备自带的普通话声音：${zhVoice ? esc(zhVoice.name) : '没找到'}</div></div>
     <div class="set"><div class="lb">试听</div><div class="row">${['山坡', '湿润', '急急忙忙'].map(w => `<button class="btn sm" data-a="say" data-w="${w}">🔊 ${w}</button>`).join('')}</div></div></div>`;
   h += `<div class="card"><div class="set"><div class="lb">听写时每个词读几遍</div><div class="nrow">${nin('reps')} 遍</div><div class="ds">填 1 到 10。同一个词两遍之间停 1 秒多。</div></div>
     <div class="set"><div class="lb">读完隔几秒报下一个</div><div class="nrow">${nin('gap')} 秒</div><div class="ds">写在本子上时，读完最后一遍开始数，到点自动报下一个。填 0 就不自动，写好了自己点「下一个」。在屏幕田字格里写时不自动，写完自己点。</div></div>
@@ -475,7 +476,7 @@ function vSet() {
   const last = st.log[0];
   h += `<div class="card"><h3>听写记录</h3><p class="tip">${last ? `一共听写了 ${st.log.length} 次。最近一次 ${esc(last.d)}：写了 ${last.n} 个，错 ${last.bad} 个。` : '还没有听写过。'}</p></div>`;
   h += `<div class="card"><h3>关于</h3><ul class="lic">
-    <li>词语按课本「词语表」录入，读音用有道词典的中文发音，读不出来时用手机自带的中文语音。</li>
+    <li>词语按课本「词语表」录入。朗读是用开源语音模型按课本拼音提前生成的音频：大部分是 Matcha-TTS 标贝女声（标贝科技开放数据训练，限非商业使用），个别词用 ZipVoice、Kokoro 补读。设置里也能换成有道词典或手机自带的语音。</li>
     <li>田字格手写用的是开源组件 Hanzi Writer，按 MIT 许可使用：<a href="vendor/hanzi-writer-LICENSE.txt">许可全文</a>。</li>
     <li>笔顺数据来自 Make Me a Hanzi 项目，原始字形来自文鼎科技（Arphic Technology）1999 年发布的字体，按 Arphic Public License 使用：<a href="hanzi/ARPHICPL.TXT">许可全文</a>。</li></ul></div>`;
   h += `<div class="card"><h3>清空</h3><p class="tip" style="margin-bottom:10px">只清空语文听写的错词本、星星和记录，不影响背单词。</p><button class="btn sm danger" data-a="reset">清空语文听写的进度</button></div>`;

@@ -4,7 +4,8 @@
   "description": "开发用：拷贝 hanzi-writer 和笔顺数据、跑测试。网站本身不需要构建。",
   "scripts": {
     "build:yuwen": "node tools/build-yuwen.mjs",
-    "audio:yuwen": "node tools/make-yuwen-audio.mjs",
+    "audio:yuwen": "echo '朗读音频现在用开源模型生成，步骤见 tools/voice/README.md'",
+    "audio:yuwen:tingting": "node tools/make-yuwen-audio.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "devDependencies": {

@@ -1,5 +1,7 @@
+// 旧办法，现在不用了：audio/ 里的音频改用开源语音模型生成，见 tools/voice/README.md。
+// 跑这个会把 audio/ 里的音频全部删掉、换回「婷婷」。
 // 开发用（只能在 Mac 上跑）：用 Mac 自带的普通话声音「婷婷」把词语表里每个词生成一个音频，放到 audio/ 下面。
-//   npm run audio:yuwen
+//   npm run audio:yuwen:tingting
 // 前面留 0.4 秒空白：蓝牙耳机刚开始出声时会吞掉开头，短词容易听不全。
 // 苹果的系统声音只能个人、非商业使用。
 import { readFileSync, mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';

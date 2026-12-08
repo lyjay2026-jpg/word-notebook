@@ -1,0 +1,1752 @@
+{
+ "山坡": {
+  "voice": "F",
+  "text": "山坡。",
+  "speed": 1.0,
+  "heard": "山坡",
+  "score": 3
+ },
+ "学校": {
+  "voice": "F",
+  "text": "学校。",
+  "speed": 1.0,
+  "heard": "学校",
+  "score": 3
+ },
+ "飘扬": {
+  "voice": "F",
+  "text": "飘扬。",
+  "speed": 1.0,
+  "heard": "飘扬",
+  "score": 3
+ },
+ "课文": {
+  "voice": "F",
+  "text": "课文。",
+  "speed": 1.0,
+  "heard": "课文",
+  "score": 3
+ },
+ "声音": {
+  "voice": "F",
+  "text": "声音。",
+  "speed": 1.0,
+  "heard": "声音",
+  "score": 3
+ },
+ "招引": {
+  "voice": "Kokoro",
+  "text": null,
+  "speed": 0.9,
+  "heard": "招引",
+  "score": 3
+ },
+ "热闹": {
+  "voice": "F",
+  "text": "热闹。",
+  "speed": 1.0,
+  "heard": "热闹",
+  "score": 3
+ },
+ "古老": {
+  "voice": "F",
+  "text": "古老。",
+  "speed": 1.0,
+  "heard": "古老",
+  "score": 3
+ },
+ "粗壮": {
+  "voice": "F",
+  "text": "粗壮。",
+  "speed": 1.0,
+  "heard": "粗壮",
+  "score": 3
+ },
+ "枝干": {
+  "voice": "F",
+  "text": "枝干。",
+  "speed": 1.0,
+  "heard": "枝干",
+  "score": 3
+ },
+ "洁白": {
+  "voice": "F",
+  "text": "洁白。",
+  "speed": 1.0,
+  "heard": "洁白",
+  "score": 3
+ },
+ "轰响": {
+  "voice": "F",
+  "text": "轰响。",
+  "speed": 1.0,
+  "heard": "轰响",
+  "score": 3
+ },
+ "阵雨": {
+  "voice": "F",
+  "text": "阵雨。",
+  "speed": 1.0,
+  "heard": "阵雨",
+  "score": 3
+ },
+ "湿润": {
+  "voice": "F",
+  "text": "湿润。",
+  "speed": 1.0,
+  "heard": "湿润",
+  "score": 3
+ },
+ "风笛": {
+  "voice": "F",
+  "text": "风笛。",
+  "speed": 1.0,
+  "heard": "风笛",
+  "score": 3
+ },
+ "狂欢": {
+  "voice": "F",
+  "text": "狂欢。",
+  "speed": 1.0,
+  "heard": "狂欢",
+  "score": 3
+ },
+ "觉得": {
+  "voice": "F",
+  "text": "觉得。",
+  "speed": 1.0,
+  "heard": "觉得",
+  "score": 3
+ },
+ "功课": {
+  "voice": "F",
+  "text": "功课。",
+  "speed": 1.0,
+  "heard": "功课",
+  "score": 3
+ },
+ "放学": {
+  "voice": "F",
+  "text": "放学。",
+  "speed": 1.0,
+  "heard": "放学",
+  "score": 3
+ },
+ "老师": {
+  "voice": "F",
+  "text": "老师。",
+  "speed": 1.0,
+  "heard": "老师",
+  "score": 3
+ },
+ "急急忙忙": {
+  "voice": "F",
+  "text": "急急忙忙。",
+  "speed": 1.0,
+  "heard": "急急忙忙",
+  "score": 3
+ },
+ "秋风": {
+  "voice": "F",
+  "text": "秋风。",
+  "speed": 1.0,
+  "heard": "秋风",
+  "score": 3
+ },
+ "放晴": {
+  "voice": "F",
+  "text": "放晴。",
+  "speed": 1.0,
+  "heard": "放情",
+  "score": 2
+ },
+ "明朗": {
+  "voice": "F",
+  "text": "明朗。",
+  "speed": 0.92,
+  "heard": "明朗",
+  "score": 3
+ },
+ "地面": {
+  "voice": "F",
+  "text": "地面。",
+  "speed": 1.0,
+  "heard": "地面",
+  "score": 3
+ },
+ "亮晶晶": {
+  "voice": "F",
+  "text": "亮晶晶。",
+  "speed": 1.0,
+  "heard": "亮晶晶",
+  "score": 3
+ },
+ "落叶": {
+  "voice": "F",
+  "text": "落叶。",
+  "speed": 1.0,
+  "heard": "落叶",
+  "score": 3
+ },
+ "图案": {
+  "voice": "F",
+  "text": "图案。",
+  "speed": 1.0,
+  "heard": "图案",
+  "score": 3
+ },
+ "闪闪发光": {
+  "voice": "F",
+  "text": "闪闪发光。",
+  "speed": 1.0,
+  "heard": "闪闪发光",
+  "score": 3
+ },
+ "尽头": {
+  "voice": "Kokoro",
+  "text": null,
+  "speed": 0.9,
+  "heard": "尽头",
+  "score": 3
+ },
+ "排列": {
+  "voice": "ZipVoice",
+  "text": null,
+  "speed": 1.0,
+  "heard": "排列",
+  "score": 3
+ },
+ "规则": {
+  "voice": "F",
+  "text": "规则。",
+  "speed": 1.0,
+  "heard": "规则",
+  "score": 3
+ },
+ "凌乱": {
+  "voice": "F",
+  "text": "凌乱。",
+  "speed": 0.92,
+  "heard": "凌乱",
+  "score": 3
+ },
+ "歌唱": {
+  "voice": "F",
+  "text": "歌唱。",
+  "speed": 1.0,
+  "heard": "歌唱",
+  "score": 3
+ },
+ "迟到": {
+  "voice": "F",
+  "text": "迟到。",
+  "speed": 1.0,
+  "heard": "迟到",
+  "score": 3
+ },
+ "秋天": {
+  "voice": "F",
+  "text": "秋天。",
+  "speed": 1.0,
+  "heard": "秋天",
+  "score": 3
+ },
+ "清凉": {
+  "voice": "F",
+  "text": "清凉。",
+  "speed": 1.0,
+  "heard": "清凉",
+  "score": 3
+ },
+ "炎热": {
+  "voice": "F",
+  "text": "炎热。",
+  "speed": 1.0,
+  "heard": "炎热",
+  "score": 3
+ },
+ "枫树": {
+  "voice": "F",
+  "text": "枫树。",
+  "speed": 1.0,
+  "heard": "枫树",
+  "score": 3
+ },
+ "邮票": {
+  "voice": "F",
+  "text": "邮票。",
+  "speed": 1.0,
+  "heard": "邮票",
+  "score": 3
+ },
+ "凉爽": {
+  "voice": "F",
+  "text": "凉爽。",
+  "speed": 1.0,
+  "heard": "凉爽",
+  "score": 3
+ },
+ "果树": {
+  "voice": "F",
+  "text": "果树。",
+  "speed": 1.0,
+  "heard": "果树",
+  "score": 3
+ },
+ "菊花": {
+  "voice": "F",
+  "text": "菊花。",
+  "speed": 1.0,
+  "heard": "菊花",
+  "score": 3
+ },
+ "仙子": {
+  "voice": "F",
+  "text": "仙子。",
+  "speed": 1.0,
+  "heard": "仙子",
+  "score": 3
+ },
+ "频频": {
+  "voice": "F",
+  "text": "频频",
+  "speed": 1.0,
+  "heard": "频频",
+  "score": 3
+ },
+ "气味": {
+  "voice": "F",
+  "text": "气味。",
+  "speed": 1.0,
+  "heard": "气味",
+  "score": 3
+ },
+ "香甜": {
+  "voice": "F",
+  "text": "香甜。",
+  "speed": 1.0,
+  "heard": "香甜",
+  "score": 3
+ },
+ "松果": {
+  "voice": "F",
+  "text": "松果。",
+  "speed": 1.0,
+  "heard": "松果",
+  "score": 3
+ },
+ "丰收": {
+  "voice": "F",
+  "text": "丰收。",
+  "speed": 1.0,
+  "heard": "丰收",
+  "score": 3
+ },
+ "门板": {
+  "voice": "F",
+  "text": "门板。",
+  "speed": 1.0,
+  "heard": "门板",
+  "score": 3
+ },
+ "准备": {
+  "voice": "F",
+  "text": "准备。",
+  "speed": 1.0,
+  "heard": "准备",
+  "score": 3
+ },
+ "旁边": {
+  "voice": "F",
+  "text": "旁边。",
+  "speed": 1.0,
+  "heard": "旁边",
+  "score": 3
+ },
+ "暴风雨": {
+  "voice": "F",
+  "text": "暴风雨。",
+  "speed": 1.0,
+  "heard": "暴风雨",
+  "score": 3
+ },
+ "安心": {
+  "voice": "F",
+  "text": "安心。",
+  "speed": 1.0,
+  "heard": "安心",
+  "score": 3
+ },
+ "低头": {
+  "voice": "F",
+  "text": "低头。",
+  "speed": 1.0,
+  "heard": "低头",
+  "score": 3
+ },
+ "吃力": {
+  "voice": "F",
+  "text": "吃力。",
+  "speed": 1.0,
+  "heard": "吃力",
+  "score": 3
+ },
+ "再见": {
+  "voice": "F",
+  "text": "再见。",
+  "speed": 1.0,
+  "heard": "再见",
+  "score": 3
+ },
+ "母鸡": {
+  "voice": "F",
+  "text": "母鸡。",
+  "speed": 1.0,
+  "heard": "母鸡",
+  "score": 3
+ },
+ "注意": {
+  "voice": "F",
+  "text": "注意。",
+  "speed": 1.0,
+  "heard": "注意",
+  "score": 3
+ },
+ "屋子": {
+  "voice": "F",
+  "text": "屋子。",
+  "speed": 1.0,
+  "heard": "屋子",
+  "score": 3
+ },
+ "漂亮": {
+  "voice": "F",
+  "text": "漂亮。",
+  "speed": 1.0,
+  "heard": "漂亮",
+  "score": 3
+ },
+ "意思": {
+  "voice": "F",
+  "text": "意思。",
+  "speed": 1.0,
+  "heard": "意思",
+  "score": 3
+ },
+ "因此": {
+  "voice": "F",
+  "text": "因此。",
+  "speed": 1.0,
+  "heard": "因此",
+  "score": 3
+ },
+ "恒心": {
+  "voice": "F",
+  "text": "恒心。",
+  "speed": 0.92,
+  "heard": "恒心",
+  "score": 3
+ },
+ "神圣": {
+  "voice": "F",
+  "text": "神圣。",
+  "speed": 1.0,
+  "heard": "神圣",
+  "score": 3
+ },
+ "萌发": {
+  "voice": "F",
+  "text": "萌发。",
+  "speed": 1.0,
+  "heard": "萌发",
+  "score": 3
+ },
+ "妥当": {
+  "voice": "F",
+  "text": "妥当。",
+  "speed": 0.92,
+  "heard": "妥当",
+  "score": 3
+ },
+ "车轴": {
+  "voice": "F",
+  "text": "车轴。",
+  "speed": 1.0,
+  "heard": "车轴",
+  "score": 3
+ },
+ "阁楼": {
+  "voice": "F",
+  "text": "阁楼。",
+  "speed": 1.0,
+  "heard": "阁楼",
+  "score": 3
+ },
+ "培植": {
+  "voice": "F",
+  "text": "培植。",
+  "speed": 1.0,
+  "heard": "培植",
+  "score": 3
+ },
+ "厘米": {
+  "voice": "F",
+  "text": "厘米。",
+  "speed": 1.0,
+  "heard": "厘米",
+  "score": 3
+ },
+ "声明": {
+  "voice": "F",
+  "text": "声明。",
+  "speed": 1.0,
+  "heard": "声明",
+  "score": 3
+ },
+ "神仙": {
+  "voice": "F",
+  "text": "神仙",
+  "speed": 1.0,
+  "heard": "神仙",
+  "score": 3
+ },
+ "普通": {
+  "voice": "F",
+  "text": "普通。",
+  "speed": 1.0,
+  "heard": "普通",
+  "score": 3
+ },
+ "让步": {
+  "voice": "F",
+  "text": "让步。",
+  "speed": 1.0,
+  "heard": "让步",
+  "score": 3
+ },
+ "条件": {
+  "voice": "F",
+  "text": "条件。",
+  "speed": 1.0,
+  "heard": "条件",
+  "score": 3
+ },
+ "指甲": {
+  "voice": "F",
+  "text": "指甲。",
+  "speed": 1.0,
+  "heard": "指甲",
+  "score": 3
+ },
+ "得到": {
+  "voice": "F",
+  "text": "得到。",
+  "speed": 0.92,
+  "heard": "得到",
+  "score": 3
+ },
+ "衣服": {
+  "voice": "F",
+  "text": "衣服。",
+  "speed": 1.0,
+  "heard": "衣服",
+  "score": 3
+ },
+ "所以": {
+  "voice": "F",
+  "text": "所以。",
+  "speed": 1.0,
+  "heard": "所以",
+  "score": 3
+ },
+ "要是": {
+  "voice": "F",
+  "text": "要是",
+  "speed": 1.0,
+  "heard": "要是",
+  "score": 3
+ },
+ "同学": {
+  "voice": "F",
+  "text": "同学。",
+  "speed": 1.0,
+  "heard": "同学",
+  "score": 3
+ },
+ "可怜": {
+  "voice": "F",
+  "text": "可怜。",
+  "speed": 1.0,
+  "heard": "可怜",
+  "score": 3
+ },
+ "最好": {
+  "voice": "F",
+  "text": "最好。",
+  "speed": 1.0,
+  "heard": "最好",
+  "score": 3
+ },
+ "科学": {
+  "voice": "F",
+  "text": "科学。",
+  "speed": 1.0,
+  "heard": "科学",
+  "score": 3
+ },
+ "旅行": {
+  "voice": "F",
+  "text": "旅行。",
+  "speed": 1.0,
+  "heard": "旅行",
+  "score": 3
+ },
+ "要好": {
+  "voice": "F",
+  "text": "要好。",
+  "speed": 1.0,
+  "heard": "要好",
+  "score": 3
+ },
+ "答应": {
+  "voice": "F",
+  "text": "答应。",
+  "speed": 1.0,
+  "heard": "答应",
+  "score": 3
+ },
+ "做梦": {
+  "voice": "F",
+  "text": "做梦。",
+  "speed": 1.0,
+  "heard": "做梦",
+  "score": 3
+ },
+ "来得及": {
+  "voice": "F",
+  "text": "来得及。",
+  "speed": 1.0,
+  "heard": "来得及",
+  "score": 3
+ },
+ "救命": {
+  "voice": "F",
+  "text": "救命。",
+  "speed": 1.0,
+  "heard": "救命",
+  "score": 3
+ },
+ "大吃一惊": {
+  "voice": "F",
+  "text": "大吃一惊。",
+  "speed": 1.0,
+  "heard": "大吃一惊",
+  "score": 3
+ },
+ "尾巴": {
+  "voice": "F",
+  "text": "尾巴。",
+  "speed": 1.0,
+  "heard": "尾巴",
+  "score": 3
+ },
+ "牙齿": {
+  "voice": "F",
+  "text": "牙齿。",
+  "speed": 1.0,
+  "heard": "牙齿",
+  "score": 3
+ },
+ "肚皮": {
+  "voice": "F",
+  "text": "肚皮。",
+  "speed": 1.0,
+  "heard": "肚皮",
+  "score": 3
+ },
+ "食物": {
+  "voice": "F",
+  "text": "食物。",
+  "speed": 1.0,
+  "heard": "食物",
+  "score": 3
+ },
+ "消化": {
+  "voice": "F",
+  "text": "消化。",
+  "speed": 1.0,
+  "heard": "消化",
+  "score": 3
+ },
+ "当然": {
+  "voice": "F",
+  "text": "当然。",
+  "speed": 1.0,
+  "heard": "当然",
+  "score": 3
+ },
+ "刚才": {
+  "voice": "F",
+  "text": "刚才。",
+  "speed": 1.0,
+  "heard": "刚才",
+  "score": 3
+ },
+ "知觉": {
+  "voice": "F",
+  "text": "知觉。",
+  "speed": 1.0,
+  "heard": "知觉",
+  "score": 3
+ },
+ "光亮": {
+  "voice": "F",
+  "text": "光亮。",
+  "speed": 1.0,
+  "heard": "光亮",
+  "score": 3
+ },
+ "申请": {
+  "voice": "F",
+  "text": "申请。",
+  "speed": 1.0,
+  "heard": "申请",
+  "score": 3
+ },
+ "介绍": {
+  "voice": "F",
+  "text": "介绍。",
+  "speed": 1.0,
+  "heard": "介绍",
+  "score": 3
+ },
+ "主旨": {
+  "voice": "F",
+  "text": "主旨。",
+  "speed": 1.0,
+  "heard": "主旨",
+  "score": 3
+ },
+ "占领": {
+  "voice": "F",
+  "text": "占领。",
+  "speed": 1.0,
+  "heard": "占领",
+  "score": 3
+ },
+ "乏力": {
+  "voice": "F",
+  "text": "乏力。",
+  "speed": 1.08,
+  "heard": "乏力",
+  "score": 3
+ },
+ "母亲": {
+  "voice": "F",
+  "text": "母亲。",
+  "speed": 1.0,
+  "heard": "母亲",
+  "score": 3
+ },
+ "外祖父": {
+  "voice": "F",
+  "text": "外祖父。",
+  "speed": 1.0,
+  "heard": "外祖父",
+  "score": 3
+ },
+ "船夫": {
+  "voice": "F",
+  "text": "船夫。",
+  "speed": 0.92,
+  "heard": "船夫",
+  "score": 3
+ },
+ "羽毛": {
+  "voice": "F",
+  "text": "羽毛。",
+  "speed": 1.0,
+  "heard": "羽毛",
+  "score": 3
+ },
+ "翠绿": {
+  "voice": "F",
+  "text": "翠绿。",
+  "speed": 0.92,
+  "heard": "翠绿",
+  "score": 3
+ },
+ "静悄悄": {
+  "voice": "F",
+  "text": "静悄悄。",
+  "speed": 1.0,
+  "heard": "静悄悄",
+  "score": 3
+ },
+ "翠鸟": {
+  "voice": "F",
+  "text": "翠鸟。",
+  "speed": 1.0,
+  "heard": "翠鸟",
+  "score": 3
+ },
+ "捕鱼": {
+  "voice": "F",
+  "text": "捕鱼。",
+  "speed": 1.0,
+  "heard": "捕鱼",
+  "score": 3
+ },
+ "草地": {
+  "voice": "F",
+  "text": "草地。",
+  "speed": 1.0,
+  "heard": "草地",
+  "score": 3
+ },
+ "蒲公英": {
+  "voice": "F",
+  "text": "蒲公英。",
+  "speed": 1.0,
+  "heard": "蒲公英",
+  "score": 3
+ },
+ "盛开": {
+  "voice": "F",
+  "text": "盛开。",
+  "speed": 1.0,
+  "heard": "盛开",
+  "score": 3
+ },
+ "玩耍": {
+  "voice": "F",
+  "text": "玩耍。",
+  "speed": 1.0,
+  "heard": "玩耍",
+  "score": 3
+ },
+ "一本正经": {
+  "voice": "F",
+  "text": "一本正经。",
+  "speed": 1.0,
+  "heard": "一本正经",
+  "score": 3
+ },
+ "使劲": {
+  "voice": "F",
+  "text": "使劲。",
+  "speed": 1.0,
+  "heard": "使劲",
+  "score": 3
+ },
+ "钓鱼": {
+  "voice": "F",
+  "text": "钓鱼。",
+  "speed": 1.0,
+  "heard": "钓鱼",
+  "score": 3
+ },
+ "观察": {
+  "voice": "F",
+  "text": "观察。",
+  "speed": 1.0,
+  "heard": "观察",
+  "score": 3
+ },
+ "合拢": {
+  "voice": "F",
+  "text": "合拢。",
+  "speed": 1.0,
+  "heard": "合拢",
+  "score": 3
+ },
+ "张开": {
+  "voice": "F",
+  "text": "张开。",
+  "speed": 1.0,
+  "heard": "张开",
+  "score": 3
+ },
+ "喜爱": {
+  "voice": "F",
+  "text": "喜爱。",
+  "speed": 1.0,
+  "heard": "喜爱",
+  "score": 3
+ },
+ "风景": {
+  "voice": "F",
+  "text": "风景。",
+  "speed": 1.0,
+  "heard": "风景",
+  "score": 3
+ },
+ "优美": {
+  "voice": "F",
+  "text": "优美。",
+  "speed": 1.0,
+  "heard": "优美",
+  "score": 3
+ },
+ "物产": {
+  "voice": "F",
+  "text": "物产",
+  "speed": 0.9,
+  "heard": "物产",
+  "score": 3
+ },
+ "交错": {
+  "voice": "F",
+  "text": "交错。",
+  "speed": 0.92,
+  "heard": "交错",
+  "score": 3
+ },
+ "岩石": {
+  "voice": "F",
+  "text": "岩石。",
+  "speed": 1.0,
+  "heard": "岩石",
+  "score": 3
+ },
+ "鹿角": {
+  "voice": "F",
+  "text": "鹿角。",
+  "speed": 1.0,
+  "heard": "鹿角",
+  "score": 3
+ },
+ "成群结队": {
+  "voice": "F",
+  "text": "成群结队。",
+  "speed": 1.0,
+  "heard": "成群结队",
+  "score": 3
+ },
+ "布满": {
+  "voice": "F",
+  "text": "布满。",
+  "speed": 1.0,
+  "heard": "不满",
+  "score": 2
+ },
+ "条纹": {
+  "voice": "F",
+  "text": "条纹。",
+  "speed": 1.0,
+  "heard": "条纹",
+  "score": 3
+ },
+ "周身": {
+  "voice": "F",
+  "text": "周身。",
+  "speed": 0.92,
+  "heard": "周身",
+  "score": 3
+ },
+ "皮球": {
+  "voice": "F",
+  "text": "皮球。",
+  "speed": 1.0,
+  "heard": "皮球",
+  "score": 3
+ },
+ "茂密": {
+  "voice": "F",
+  "text": "茂密。",
+  "speed": 1.0,
+  "heard": "茂密",
+  "score": 3
+ },
+ "肥料": {
+  "voice": "F",
+  "text": "肥料。",
+  "speed": 1.0,
+  "heard": "肥料",
+  "score": 3
+ },
+ "祖国": {
+  "voice": "F",
+  "text": "祖国。",
+  "speed": 1.0,
+  "heard": "祖国",
+  "score": 3
+ },
+ "事业": {
+  "voice": "F",
+  "text": "事业。",
+  "speed": 1.0,
+  "heard": "事业",
+  "score": 3
+ },
+ "发展": {
+  "voice": "F",
+  "text": "发展。",
+  "speed": 1.0,
+  "heard": "发展",
+  "score": 3
+ },
+ "海滨": {
+  "voice": "F",
+  "text": "海滨。",
+  "speed": 1.0,
+  "heard": "海滨",
+  "score": 3
+ },
+ "街道": {
+  "voice": "F",
+  "text": "街道。",
+  "speed": 1.0,
+  "heard": "街道",
+  "score": 3
+ },
+ "交界": {
+  "voice": "F",
+  "text": "交界。",
+  "speed": 1.0,
+  "heard": "交界",
+  "score": 3
+ },
+ "水平线": {
+  "voice": "ZipVoice",
+  "text": null,
+  "speed": 1.0,
+  "heard": "水平线",
+  "score": 3
+ },
+ "机帆船": {
+  "voice": "F",
+  "text": "机帆船。",
+  "speed": 0.92,
+  "heard": "机帆船",
+  "score": 3
+ },
+ "来来往往": {
+  "voice": "ZipVoice",
+  "text": null,
+  "speed": 1.0,
+  "heard": "来来往往",
+  "score": 3
+ },
+ "朝阳": {
+  "voice": "F",
+  "text": "朝阳",
+  "speed": 1.0,
+  "heard": "朝阳",
+  "score": 3
+ },
+ "渔民": {
+  "voice": "F",
+  "text": "渔民。",
+  "speed": 1.0,
+  "heard": "渔民",
+  "score": 3
+ },
+ "贝壳": {
+  "voice": "F",
+  "text": "贝壳。",
+  "speed": 1.0,
+  "heard": "贝壳",
+  "score": 3
+ },
+ "汽笛": {
+  "voice": "F",
+  "text": "汽笛。",
+  "speed": 1.0,
+  "heard": "汽笛",
+  "score": 3
+ },
+ "出海": {
+  "voice": "F",
+  "text": "出海。",
+  "speed": 1.0,
+  "heard": "出海",
+  "score": 3
+ },
+ "银光闪闪": {
+  "voice": "F",
+  "text": "银光闪闪。",
+  "speed": 1.0,
+  "heard": "银光闪闪",
+  "score": 3
+ },
+ "庭院": {
+  "voice": "F",
+  "text": "庭院。",
+  "speed": 1.0,
+  "heard": "庭院",
+  "score": 3
+ },
+ "亚热带": {
+  "voice": "F",
+  "text": "亚热带。",
+  "speed": 1.0,
+  "heard": "亚热带",
+  "score": 3
+ },
+ "散发": {
+  "voice": "F",
+  "text": "散发。",
+  "speed": 1.0,
+  "heard": "散发",
+  "score": 3
+ },
+ "打扫": {
+  "voice": "F",
+  "text": "打扫。",
+  "speed": 1.0,
+  "heard": "打扫",
+  "score": 3
+ },
+ "干净": {
+  "voice": "F",
+  "text": "干净。",
+  "speed": 1.0,
+  "heard": "干净",
+  "score": 3
+ },
+ "东北": {
+  "voice": "F",
+  "text": "东北。",
+  "speed": 1.0,
+  "heard": "东北",
+  "score": 3
+ },
+ "密密层层": {
+  "voice": "F",
+  "text": "密密层层。",
+  "speed": 1.0,
+  "heard": "密密层层",
+  "score": 3
+ },
+ "严严实实": {
+  "voice": "F",
+  "text": "严严实实。",
+  "speed": 1.0,
+  "heard": "严严实实",
+  "score": 3
+ },
+ "视线": {
+  "voice": "F",
+  "text": "视线。",
+  "speed": 1.0,
+  "heard": "视线",
+  "score": 3
+ },
+ "山谷": {
+  "voice": "F",
+  "text": "山谷。",
+  "speed": 1.0,
+  "heard": "山谷",
+  "score": 3
+ },
+ "起来": {
+  "voice": "F",
+  "text": "起来。",
+  "speed": 1.0,
+  "heard": "起来",
+  "score": 3
+ },
+ "照射": {
+  "voice": "F",
+  "text": "照射。",
+  "speed": 1.0,
+  "heard": "照射",
+  "score": 3
+ },
+ "各种各样": {
+  "voice": "F",
+  "text": "各种各样。",
+  "speed": 1.0,
+  "heard": "各种各样",
+  "score": 3
+ },
+ "花坛": {
+  "voice": "F",
+  "text": "花坛。",
+  "speed": 0.92,
+  "heard": "花坛",
+  "score": 3
+ },
+ "显得": {
+  "voice": "F",
+  "text": "显得。",
+  "speed": 1.08,
+  "heard": "显得",
+  "score": 3
+ },
+ "苍翠": {
+  "voice": "F",
+  "text": "苍翠。",
+  "speed": 1.0,
+  "heard": "苍翠",
+  "score": 3
+ },
+ "药材": {
+  "voice": "F",
+  "text": "药材。",
+  "speed": 1.0,
+  "heard": "药材",
+  "score": 3
+ },
+ "捕捉": {
+  "voice": "F",
+  "text": "捕捉。",
+  "speed": 1.0,
+  "heard": "捕捉",
+  "score": 3
+ },
+ "野兔": {
+  "voice": "F",
+  "text": "野兔。",
+  "speed": 1.0,
+  "heard": "野兔",
+  "score": 3
+ },
+ "景色": {
+  "voice": "F",
+  "text": "景色。",
+  "speed": 1.0,
+  "heard": "景色",
+  "score": 3
+ },
+ "宝库": {
+  "voice": "F",
+  "text": "宝库。",
+  "speed": 1.0,
+  "heard": "宝酷",
+  "score": 2
+ },
+ "大自然": {
+  "voice": "F",
+  "text": "大自然。",
+  "speed": 1.0,
+  "heard": "大自然",
+  "score": 3
+ },
+ "美妙": {
+  "voice": "F",
+  "text": "美妙。",
+  "speed": 1.0,
+  "heard": "美妙",
+  "score": 3
+ },
+ "音乐家": {
+  "voice": "F",
+  "text": "音乐家。",
+  "speed": 1.0,
+  "heard": "音乐家",
+  "score": 3
+ },
+ "手风琴": {
+  "voice": "F",
+  "text": "手风琴。",
+  "speed": 1.0,
+  "heard": "手风琴",
+  "score": 3
+ },
+ "歌手": {
+  "voice": "F",
+  "text": "歌手。",
+  "speed": 1.0,
+  "heard": "歌手",
+  "score": 3
+ },
+ "感受": {
+  "voice": "F",
+  "text": "感受。",
+  "speed": 1.0,
+  "heard": "感受",
+  "score": 3
+ },
+ "温柔": {
+  "voice": "F",
+  "text": "温柔。",
+  "speed": 1.0,
+  "heard": "温柔",
+  "score": 3
+ },
+ "合奏": {
+  "voice": "F",
+  "text": "合奏。",
+  "speed": 1.0,
+  "heard": "合奏",
+  "score": 3
+ },
+ "充满": {
+  "voice": "F",
+  "text": "充满。",
+  "speed": 1.0,
+  "heard": "充满",
+  "score": 3
+ },
+ "威力": {
+  "voice": "F",
+  "text": "威力。",
+  "speed": 1.0,
+  "heard": "威力",
+  "score": 3
+ },
+ "乐器": {
+  "voice": "F",
+  "text": "乐器。",
+  "speed": 1.0,
+  "heard": "乐器",
+  "score": 3
+ },
+ "屋顶": {
+  "voice": "F",
+  "text": "屋顶",
+  "speed": 1.0,
+  "heard": "屋顶",
+  "score": 3
+ },
+ "河流": {
+  "voice": "F",
+  "text": "河流。",
+  "speed": 0.92,
+  "heard": "河流",
+  "score": 3
+ },
+ "轻快": {
+  "voice": "F",
+  "text": "轻快。",
+  "speed": 1.0,
+  "heard": "轻快",
+  "score": 3
+ },
+ "合唱": {
+  "voice": "F",
+  "text": "合唱。",
+  "speed": 1.08,
+  "heard": "合唱",
+  "score": 3
+ },
+ "水塘": {
+  "voice": "F",
+  "text": "水塘。",
+  "speed": 1.0,
+  "heard": "水塘",
+  "score": 3
+ },
+ "昆虫": {
+  "voice": "F",
+  "text": "昆虫。",
+  "speed": 1.0,
+  "heard": "昆虫",
+  "score": 3
+ },
+ "万物": {
+  "voice": "F",
+  "text": "万物。",
+  "speed": 0.92,
+  "heard": "万物",
+  "score": 3
+ },
+ "沉思": {
+  "voice": "F",
+  "text": "沉思。",
+  "speed": 1.0,
+  "heard": "沉思",
+  "score": 3
+ },
+ "搬家": {
+  "voice": "F",
+  "text": "搬家。",
+  "speed": 1.0,
+  "heard": "搬家",
+  "score": 3
+ },
+ "井然有序": {
+  "voice": "F",
+  "text": "井然有序。",
+  "speed": 1.0,
+  "heard": "井然有序",
+  "score": 3
+ },
+ "精神": {
+  "voice": "F",
+  "text": "精神。",
+  "speed": 1.0,
+  "heard": "精神",
+  "score": 3
+ },
+ "植物": {
+  "voice": "F",
+  "text": "植物。",
+  "speed": 1.0,
+  "heard": "植物",
+  "score": 3
+ },
+ "千姿百态": {
+  "voice": "F",
+  "text": "千姿百态。",
+  "speed": 1.0,
+  "heard": "千姿百态",
+  "score": 3
+ },
+ "鲜美": {
+  "voice": "F",
+  "text": "鲜美。",
+  "speed": 1.0,
+  "heard": "鲜美",
+  "score": 3
+ },
+ "池塘": {
+  "voice": "F",
+  "text": "池塘。",
+  "speed": 1.0,
+  "heard": "池塘",
+  "score": 3
+ },
+ "秋高气爽": {
+  "voice": "F",
+  "text": "秋高气爽。",
+  "speed": 1.0,
+  "heard": "秋高气爽",
+  "score": 3
+ },
+ "倒映": {
+  "voice": "F",
+  "text": "倒映。",
+  "speed": 1.0,
+  "heard": "倒映",
+  "score": 3
+ },
+ "游玩": {
+  "voice": "F",
+  "text": "游玩。",
+  "speed": 1.0,
+  "heard": "游玩",
+  "score": 3
+ },
+ "画册": {
+  "voice": "F",
+  "text": "画册。",
+  "speed": 0.92,
+  "heard": "画册",
+  "score": 3
+ },
+ "无穷": {
+  "voice": "F",
+  "text": "无穷。",
+  "speed": 1.0,
+  "heard": "无穷",
+  "score": 3
+ },
+ "奥秘": {
+  "voice": "F",
+  "text": "奥秘。",
+  "speed": 1.0,
+  "heard": "奥秘",
+  "score": 3
+ },
+ "无尽": {
+  "voice": "F",
+  "text": "无尽。",
+  "speed": 1.0,
+  "heard": "无尽",
+  "score": 3
+ },
+ "田螺": {
+  "voice": "F",
+  "text": "田螺。",
+  "speed": 1.0,
+  "heard": "田螺",
+  "score": 3
+ },
+ "螃蟹": {
+  "voice": "F",
+  "text": "螃蟹。",
+  "speed": 1.0,
+  "heard": "螃蟹",
+  "score": 3
+ },
+ "鲤鱼": {
+  "voice": "F",
+  "text": "鲤鱼。",
+  "speed": 1.0,
+  "heard": "鲤鱼",
+  "score": 3
+ },
+ "鲫鱼": {
+  "voice": "F",
+  "text": "鲫鱼。",
+  "speed": 1.0,
+  "heard": "鲫鱼",
+  "score": 3
+ },
+ "鲨鱼": {
+  "voice": "F",
+  "text": "鲨鱼。",
+  "speed": 1.0,
+  "heard": "鲨鱼",
+  "score": 3
+ },
+ "生物": {
+  "voice": "F",
+  "text": "生物。",
+  "speed": 1.0,
+  "heard": "生物",
+  "score": 3
+ },
+ "从事": {
+  "voice": "F",
+  "text": "从事。",
+  "speed": 1.0,
+  "heard": "从事",
+  "score": 3
+ },
+ "成就": {
+  "voice": "F",
+  "text": "成就。",
+  "speed": 1.0,
+  "heard": "成就",
+  "score": 3
+ },
+ "学期": {
+  "voice": "F",
+  "text": "学期。",
+  "speed": 1.0,
+  "heard": "学期",
+  "score": 3
+ },
+ "考试": {
+  "voice": "F",
+  "text": "考试。",
+  "speed": 1.0,
+  "heard": "考试",
+  "score": 3
+ },
+ "再三": {
+  "voice": "F",
+  "text": "再三。",
+  "speed": 1.0,
+  "heard": "再三",
+  "score": 3
+ },
+ "同意": {
+  "voice": "F",
+  "text": "同意。",
+  "speed": 1.0,
+  "heard": "同意",
+  "score": 3
+ },
+ "难得": {
+  "voice": "F",
+  "text": "难得。",
+  "speed": 1.0,
+  "heard": "难得",
+  "score": 3
+ },
+ "值班": {
+  "voice": "F",
+  "text": "值班。",
+  "speed": 1.0,
+  "heard": "值班",
+  "score": 3
+ },
+ "努力": {
+  "voice": "F",
+  "text": "努力。",
+  "speed": 1.0,
+  "heard": "努力",
+  "score": 3
+ },
+ "留学": {
+  "voice": "F",
+  "text": "留学。",
+  "speed": 1.0,
+  "heard": "留学",
+  "score": 3
+ },
+ "国家": {
+  "voice": "F",
+  "text": "国家。",
+  "speed": 1.0,
+  "heard": "国家",
+  "score": 3
+ },
+ "落后": {
+  "voice": "F",
+  "text": "落后。",
+  "speed": 1.0,
+  "heard": "落后",
+  "score": 3
+ },
+ "地位": {
+  "voice": "F",
+  "text": "地位。",
+  "speed": 1.0,
+  "heard": "地位",
+  "score": 3
+ },
+ "环节": {
+  "voice": "F",
+  "text": "环节，",
+  "speed": 1.0,
+  "heard": "环节",
+  "score": 3
+ },
+ "难度": {
+  "voice": "F",
+  "text": "难度。",
+  "speed": 1.08,
+  "heard": "难度",
+  "score": 3
+ },
+ "刻苦": {
+  "voice": "F",
+  "text": "刻苦。",
+  "speed": 1.0,
+  "heard": "刻苦",
+  "score": 3
+ },
+ "兴奋": {
+  "voice": "F",
+  "text": "兴奋。",
+  "speed": 1.0,
+  "heard": "兴奋",
+  "score": 3
+ },
+ "手术台": {
+  "voice": "F",
+  "text": "手术台。",
+  "speed": 1.0,
+  "heard": "手术台",
+  "score": 3
+ },
+ "阵地": {
+  "voice": "F",
+  "text": "阵地。",
+  "speed": 1.0,
+  "heard": "阵地",
+  "score": 3
+ },
+ "战斗": {
+  "voice": "F",
+  "text": "战斗。",
+  "speed": 1.0,
+  "heard": "战斗",
+  "score": 3
+ },
+ "打响": {
+  "voice": "F",
+  "text": "打响，",
+  "speed": 1.0,
+  "heard": "打响",
+  "score": 3
+ },
+ "消灭": {
+  "voice": "F",
+  "text": "消灭。",
+  "speed": 1.0,
+  "heard": "消灭",
+  "score": 3
+ },
+ "伤员": {
+  "voice": "F",
+  "text": "伤员。",
+  "speed": 1.0,
+  "heard": "伤员",
+  "score": 3
+ },
+ "陆续": {
+  "voice": "F",
+  "text": "陆续。",
+  "speed": 1.0,
+  "heard": "陆续",
+  "score": 3
+ },
+ "血丝": {
+  "voice": "F",
+  "text": "血丝，",
+  "speed": 0.95,
+  "heard": "血丝",
+  "score": 3
+ },
+ "匆匆": {
+  "voice": "F",
+  "text": "匆匆。",
+  "speed": 1.0,
+  "heard": "匆匆",
+  "score": 3
+ },
+ "医生": {
+  "voice": "F",
+  "text": "医生。",
+  "speed": 1.0,
+  "heard": "医生",
+  "score": 3
+ },
+ "转告": {
+  "voice": "F",
+  "text": "转告。",
+  "speed": 1.0,
+  "heard": "转告",
+  "score": 3
+ },
+ "赶忙": {
+  "voice": "F",
+  "text": "赶忙。",
+  "speed": 1.0,
+  "heard": "赶忙",
+  "score": 3
+ },
+ "迅速": {
+  "voice": "F",
+  "text": "迅速。",
+  "speed": 1.0,
+  "heard": "迅速",
+  "score": 3
+ },
+ "争分夺秒": {
+  "voice": "F",
+  "text": "争分夺秒。",
+  "speed": 1.0,
+  "heard": "争分夺秒",
+  "score": 3
+ },
+ "连续": {
+  "voice": "F",
+  "text": "连续。",
+  "speed": 1.0,
+  "heard": "连续",
+  "score": 3
+ },
+ "怒目圆睁": {
+  "voice": "F",
+  "text": "怒目圆睁。",
+  "speed": 1.08,
+  "heard": "怒目原征",
+  "score": 2
+ },
+ "眨眼": {
+  "voice": "F",
+  "text": "眨眼。",
+  "speed": 1.0,
+  "heard": "眨眼",
+  "score": 3
+ },
+ "眼眶": {
+  "voice": "F",
+  "text": "眼眶。",
+  "speed": 1.0,
+  "heard": "眼眶",
+  "score": 3
+ },
+ "目瞪口呆": {
+  "voice": "F",
+  "text": "目瞪口呆。",
+  "speed": 1.0,
+  "heard": "目瞪口呆",
+  "score": 3
+ },
+ "耳闻目睹": {
+  "voice": "F",
+  "text": "耳闻目睹。",
+  "speed": 0.92,
+  "heard": "耳闻目睹",
+  "score": 3
+ }
+}
