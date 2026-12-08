@@ -144,3 +144,36 @@ test('背单词的备份会带上语文听写的进度', () => {
   const yw = readFileSync(join(root, 'yuwen.html'), 'utf8');
   assert.match(yw, /const KEY = 'yuwen-tingxie-v1'/);
 });
+
+test('读几遍、隔几秒：家长填的数字', () => {
+  assert.equal(YW.numIn('3', 1, 10), 3);
+  assert.equal(YW.numIn(' 7 ', 0, 120), 7);
+  assert.equal(YW.numIn('３', 1, 10), 3, '全角数字也认');
+  assert.equal(YW.numIn('15', 1, 10), 10, '太大取最大');
+  assert.equal(YW.numIn('0', 1, 10), 1, '太小取最小');
+  assert.equal(YW.numIn('0', 0, 120), 0, '隔 0 秒 = 不自动');
+  for (const bad of ['', '  ', 'abc', '2.5', '-1', '1e3', null, undefined]) assert.equal(YW.numIn(bad, 0, 120), null, String(bad));
+  assert.deepEqual(YW.REPS, [1, 10]);
+  assert.deepEqual(YW.GAP, [0, 120]);
+});
+
+test('报词节奏：两个页面都有「读几遍」「隔几秒」，老用户默认还是原来的样子', () => {
+  const en = readFileSync(join(root, 'index.html'), 'utf8');
+  assert.match(en, /name: '', reps: 1, gap: 0 \}/, '背单词默认读 1 遍、不自动');
+  assert.match(en, /data-n="\$\{k\}"/);
+  assert.match(en, /speak\(curItem\(\)\.w, nReps\(\)\)/, '打字默写也按读几遍');
+  const yw = readFileSync(join(root, 'yuwen.html'), 'utf8');
+  assert.match(yw, /reps: 2, gap: 0,/, '语文默认读 2 遍、不自动');
+  assert.match(yw, /data-n="\$\{k\}"/);
+  assert.doesNotMatch(yw, /data-a="reps"/, '旧的 −/+ 按钮去掉了');
+});
+
+test('英文默写只给声音：问的时候不显示图片和中文', () => {
+  const en = readFileSync(join(root, 'index.html'), 'utf8');
+  const paper = en.slice(en.indexOf('function sPaper()'), en.indexOf('function sCheck()'));
+  assert.match(paper, /hearRow\(\)/);
+  assert.doesNotMatch(paper, /askRow|it\.m|picHtml/);
+  assert.match(en, /S\.sub === 'ask' \? hearRow\(\) : askRow\(it\)/, '打字默写：答之前只听，答完再看意思');
+  const hear = en.slice(en.indexOf('const hearRow'), en.indexOf('const askRow'));
+  assert.doesNotMatch(hear, /it\.m|picHtml/);
+});

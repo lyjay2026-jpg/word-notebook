@@ -113,6 +113,16 @@ details.grp[open] summary{margin-bottom:4px}
 .step{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
 .step button{border:0;background:var(--warm);width:46px;height:44px;font-size:22px;font-weight:700;cursor:pointer}
 .step b{min-width:56px;text-align:center;font-size:17px}
+/* 报词：读几遍、隔几秒，家长直接填数字 */
+.nrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:17px;font-weight:700}
+.nrow+.nrow{margin-top:8px}
+.nin{width:62px;height:46px;border:2px solid var(--ink);border-radius:11px;text-align:center;font:700 21px var(--round);background:#fff;color:var(--ink);padding:0;-webkit-appearance:none;appearance:none}
+.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
+.auto{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;font-size:16px;font-weight:700;color:var(--muted);min-height:48px}
+.auto:empty{display:none}
+.auto .cd b{font-family:var(--round);font-size:26px;color:var(--ink);margin-right:2px}
+.cdbar{display:block;width:110px;height:12px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff}
+.cdbar i{display:block;height:100%;background:var(--pri);transition:width 1s linear}
 .lic{font-size:13.5px;color:var(--muted);padding-left:18px;margin:6px 0 0} .lic li{margin-bottom:6px} .lic a{color:var(--ink)}
 
 /* ---------- 底部导航 ---------- */
@@ -215,7 +225,7 @@ const today = () => FAKE || fmt(new Date());
 
 /* ================= 进度（只存在这台设备的浏览器里，「单词小本」导出备份时会一起带上） ================= */
 const KEY = 'yuwen-tingxie-v1';
-const DEF = () => ({ v: 1, settings: { mode: 'listen', write: 'paper', order: 'seq', reps: 2, sfx: true, voice: 'tt' }, sel: [], err: {}, log: [], stars: 0 });
+const DEF = () => ({ v: 1, settings: { mode: 'listen', write: 'paper', order: 'seq', reps: 2, gap: 0, sfx: true, voice: 'tt' }, sel: [], err: {}, log: [], stars: 0 });
 let canSave = true;
 function load() {
   try {
@@ -227,6 +237,9 @@ function load() {
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { canSave = false; } }
 let st = load();
+// 读几遍 1–10，读完隔几秒 0–120（0 = 不自动往下报）
+const fixNums = () => { const s = st.settings; s.reps = YW.numIn(s.reps, YW.REPS[0], YW.REPS[1]) || 2; const g = YW.numIn(s.gap, YW.GAP[0], YW.GAP[1]); s.gap = g == null ? 0 : g; };
+if (typeof YW !== 'undefined') fixNums();
 
 let DATA = null, LES = {};
 const lesName = id => (LES[id] ? LES[id].name : '');
@@ -299,14 +312,14 @@ function sayOnce(text, tok, done) {
   if (p && p.catch) p.catch(e => { if (e && e.name === 'AbortError') return; fb(); });
   t = setTimeout(fb, 3500);
 }
-// 连读 times 遍，中间停一下
-function say(text, times) {
+// 连读 times 遍，中间停一下；全部读完再调 onDone（中途被打断就不调）
+function say(text, times, onDone) {
   stopSpeak();
   const tok = spTok; let n = 0;
   speaking(true);
   const next = () => {
     if (tok !== spTok) return;
-    if (++n >= times) return speaking(false);
+    if (++n >= times) { speaking(false); if (onDone) onDone(); return; }
     setTimeout(() => { if (tok === spTok) sayOnce(text, tok, next); }, 1300);
   };
   sayOnce(text, tok, next);
@@ -365,6 +378,7 @@ function vHome() {
     <div class="ol">方式</div><div class="seg">${segBtn('mode', 'listen', '🔊 听写')}${segBtn('mode', 'pinyin', '🔤 看拼音写词语')}</div>
     <div class="ol">写在哪</div><div class="seg">${segBtn('write', 'paper', '✏️ 本子上')}${segBtn('write', 'screen', '👆 屏幕田字格')}</div>
     <div class="ol">顺序</div><div class="seg">${segBtn('order', 'seq', '按课本')}${segBtn('order', 'shuffle', '打乱')}</div>
+    ${rhythm()}
     <p class="tip" style="margin-top:10px">${s.write === 'paper' ? '写在本子上，全部写完再对答案，写错的点一下就进错词本。' : '在格子里一笔一笔写，会检查笔顺。某一笔连错 3 次会出提示，出了提示或点了「不会写」的词记进错词本。'}</p></div>`;
   const all = DATA.lessons.length === st.sel.length;
   h += `<div class="card"><div class="lh"><h3>选课 <span class="m" style="font-size:14px">可以多选</span></h3><button class="btn sm" data-a="selAll">${all ? '全不选' : '全选'}</button></div><div class="lgrid">${DATA.lessons.map(l => {
@@ -374,6 +388,19 @@ function vHome() {
   h += `<div class="go"><button class="btn big pri" data-a="go" ${n ? '' : 'disabled'}>${n ? `开始${s.mode === 'listen' ? '听写' : '默写'}（${n} 个词）` : '先在上面选课'}</button></div>`;
   return h;
 }
+
+// 报词节奏：每个词读几遍、读完隔几秒自动报下一个。家长直接填数字
+const nin = k => `<input class="nin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-n="${k}" value="${st.settings[k]}" aria-label="${k === 'reps' ? '每个词读几遍' : '隔几秒报下一个'}">`;
+function rhythm() {
+  const s = st.settings, listen = s.mode === 'listen', paper = s.write === 'paper';
+  if (!listen && !paper) return '';
+  const parts = [];
+  if (listen) parts.push(`每个词读 ${nin('reps')} 遍`);
+  if (paper) parts.push(`${listen ? '读完' : '每个词'}隔 ${nin('gap')} 秒${listen ? '报' : '换'}下一个`);
+  return `<div class="ol">${listen ? '报词' : '换词'}</div>${parts.map(x => `<div class="nrow">${x}</div>`).join('')}`
+    + (paper ? `<p class="tip" id="rtip" style="margin-top:6px">${rtip()}</p>` : '');
+}
+const rtip = () => st.settings.gap > 0 ? `到点自动往下${st.settings.mode === 'listen' ? '报' : '换'}，孩子来不及可以点「等一下」。` : '隔 0 秒：不自动，写好了自己点「下一个」。';
 
 function vErr() {
   const list = errList();
@@ -402,7 +429,8 @@ function vSet() {
   h += `<div class="card"><h3>朗读</h3>
     <div class="set"><div class="lb">声音</div><div class="seg">${segBtn('voice', 'tt', '婷婷（慢）')}${segBtn('voice', 'yd', '有道')}${segBtn('voice', 'dev', '手机自带')}</div><div class="ds">默认是提前录好的「婷婷」慢速版，每台手机都一样。「有道」要联网，叠词读不了。「手机自带」看手机，有的手机没有中文声音。<br>这台设备自带的普通话声音：${zhVoice ? esc(zhVoice.name) : '没找到'}</div></div>
     <div class="set"><div class="lb">试听</div><div class="row">${['山坡', '湿润', '急急忙忙'].map(w => `<button class="btn sm" data-a="say" data-w="${w}">🔊 ${w}</button>`).join('')}</div></div></div>`;
-  h += `<div class="card"><div class="set"><div class="lb">听写时每个词读几遍</div><div class="step"><button data-a="reps" data-d="-1" aria-label="少读一遍">−</button><b>${s.reps} 遍</b><button data-a="reps" data-d="1" aria-label="多读一遍">＋</button></div></div>
+  h += `<div class="card"><div class="set"><div class="lb">听写时每个词读几遍</div><div class="nrow">${nin('reps')} 遍</div><div class="ds">填 1 到 10。同一个词两遍之间停 1 秒多。</div></div>
+    <div class="set"><div class="lb">读完隔几秒报下一个</div><div class="nrow">${nin('gap')} 秒</div><div class="ds">写在本子上时，读完最后一遍开始数，到点自动报下一个。填 0 就不自动，写好了自己点「下一个」。在屏幕田字格里写时不自动，写完自己点。</div></div>
     <div class="set"><div class="lb">答对答错的提示音</div><div class="seg">${segBtn('sfx', true, '开')}${segBtn('sfx', false, '关')}</div></div></div>`;
   h += `<div class="card"><h3>数据备份</h3><p class="tip" style="margin-bottom:12px">听写的进度和背单词存在一起，只在这台设备的这个浏览器里。备份时到「背单词 → 设置 → 导出备份」，导出的文件里语文听写的错词本也在。换设备时在那里「导入备份」就都回来了。</p><div class="row"><a class="btn sm" href="./#settings" style="text-decoration:none">去背单词的设置</a></div></div>`;
   const last = st.log[0];
@@ -435,16 +463,49 @@ function showWord() {
   const x = S.list[S.i];
   S.peek = S.mode === 'pinyin'; S.wdone = false; S.ci = 0; S.trace = false;
   S.cs = chars(x).map(() => ({ hinted: false, gaveUp: false, misses: 0, done: false }));
+  stopAuto(); S.paused = false; S.left = 0;
   renderQ();
   if (S.mode === 'listen') {
-    say(x.w, st.settings.reps);
+    sayThen(x.w, st.settings.reps);
     const nx = S.list[S.i + 1];   // 下一个词的音频先下好，点「下一个」马上就能读
     if (nx && st.settings.voice === 'tt') fetch('audio/' + YW.audioFile(nx.w)).catch(() => {});
   }
+  else armAuto();
   if (S.write === 'screen') {
     prefetch(x.w); const nx = S.list[S.i + 1]; if (nx) prefetch(nx.w);
     mountChar();
   }
+}
+/* 自动报下一个：写在本子上、隔的秒数不是 0 时，读完最后一遍开始倒数，到 0 就自动下一个。
+   「等一下」停住倒数；最后一个词不倒数（写完自己点「对答案」） */
+const autoOn = () => !!S && S.phase === 'q' && S.write === 'paper' && st.settings.gap > 0 && S.i < S.list.length - 1;
+function stopAuto() { if (S) { clearInterval(S.cd); S.cd = 0; } }
+function sayThen(w, times) { S.reading = true; paintAuto(); say(w, times, () => { if (!S) return; S.reading = false; armAuto(); }); }
+function armAuto(left) {
+  stopAuto();
+  if (!autoOn() || S.paused || S.reading) return paintAuto();
+  S.left = left || st.settings.gap;
+  const i = S.i;
+  S.cd = setInterval(() => {
+    if (!S || S.i !== i || !S.cd) return;
+    if (--S.left <= 0) { stopAuto(); A.next(); return; }
+    paintAuto();
+  }, 1000);
+  paintAuto();
+}
+function paintAuto() {
+  const el = $('#auto'); if (!el) return;
+  if (!S || S.write !== 'paper' || !(st.settings.gap > 0) || S.i >= S.list.length - 1) { el.innerHTML = ''; return; }
+  const g = st.settings.gap, verb = S.mode === 'listen' ? '报' : '换';
+  if (S.paused) { el.innerHTML = `<span>停住了，写好了点下面的按钮</span><button class="btn sm" data-a="autoGo">▶ 接着自动${verb}</button>`; return; }
+  if (S.cd) {
+    const b = el.querySelector('.cd b'), bar = el.querySelector('.cdbar i'), to = Math.max(0, S.left - 1) / g * 100 + '%';
+    if (b && bar) { b.textContent = S.left; bar.style.width = to; return; }
+    el.innerHTML = `<span class="cd"><b>${S.left}</b>秒后${verb}下一个</span><i class="cdbar"><i style="width:${S.left / g * 100}%"></i></i><button class="btn sm" data-a="autoStop">⏸ 等一下</button>`;
+    requestAnimationFrame(() => { const x = el.querySelector('.cdbar i'); if (x) x.style.width = to; });
+    return;
+  }
+  el.innerHTML = `<span>读完隔 ${g} 秒${verb}下一个</span><button class="btn sm" data-a="autoStop">⏸ 等一下</button>`;
 }
 function slotsHtml() {
   const x = S.list[S.i], py = YW.sylls(x.py), scr = S.write === 'screen';
@@ -468,7 +529,9 @@ function renderQ() {
   if (!scr) mid += `<div class="num">第 ${S.i + 1} 个</div>`;
   mid += `<div class="slots${!scr && listen ? ' ifpeek' : ''}" id="slots">${slotsHtml()}</div>`;
   if (scr) mid += `<div id="hw" class="tzg"></div><div class="msg" id="msg"></div>`;
+  else mid += `<div class="auto" id="auto"></div>`;
   $('#ses').innerHTML = `<div class="s-wrap${S.peek ? ' showpy' : ''}${scr ? '' : ' paper'}" id="sw">${topBar()}<div class="s-mid">${mid}</div><div class="s-bot" id="sbot">${botHtml()}</div></div>`;
+  paintAuto();
 }
 const updSlots = () => { const el = $('#slots'); if (el) el.innerHTML = slotsHtml(); };
 const updBot = () => { const el = $('#sbot'); if (el) el.innerHTML = botHtml(); };
@@ -528,7 +591,7 @@ function charDone() {
   if (ok) beep('ok');
 }
 function closeSes() {
-  stopSpeak(); killWriter();
+  stopAuto(); stopSpeak(); killWriter();
   S = null; $('#ses').hidden = true; $('#ses').innerHTML = '';
   document.body.classList.remove('in-ses'); render(true);
 }
@@ -569,7 +632,6 @@ const A = {
     if (k === 'sfx' && v) beep('ok');
     if (k === 'voice') say('山坡', 1);
   },
-  reps(el) { const s = st.settings; s.reps = Math.min(3, Math.max(1, s.reps + Number(el.dataset.d))); save(); render(); },
   les(el) {
     const id = el.dataset.id, i = st.sel.indexOf(id);
     if (i >= 0) st.sel.splice(i, 1); else st.sel.push(id);
@@ -595,11 +657,13 @@ const A = {
     const keep = st.settings; st = DEF(); st.settings = keep; save(); render(true); toast('已清空');
   },
   // 听写界面
-  replay() { say(S.list[S.i].w, 1); },
+  replay() { stopAuto(); sayThen(S.list[S.i].w, 1); },   // 再听一遍：倒数重新开始
+  autoStop() { S.paused = true; stopAuto(); paintAuto(); },
+  autoGo() { S.paused = false; armAuto(S.left > 0 ? S.left : 0); },
   peek() { S.peek = !S.peek; $('#sw').classList.toggle('showpy', S.peek); $('#ses .peekb').textContent = S.peek ? '藏起拼音' : '听不清？看拼音'; },
   next() {
     if (S.write === 'paper') S.res[S.i] = true;   // 本子上写的，先都算对，对答案时再标错
-    stopSpeak(); killWriter();
+    stopAuto(); stopSpeak(); killWriter();
     S.i++;
     if (S.i >= S.list.length) { S.phase = 'check'; return renderCheck(); }
     showWord();
@@ -636,7 +700,28 @@ document.addEventListener('keydown', e => {
   if (!S || e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return;
   const b = $('#ses .s-primary'); if (b) { e.preventDefault(); b.click(); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeak(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  stopSpeak();
+  if (S && S.phase === 'q' && autoOn()) { S.paused = true; S.reading = false; stopAuto(); paintAuto(); }   // 切出去或锁屏：倒数停住，回来点「接着」
+});
+// 家长填的数字：边打边存；离开输入框时把超出范围的改回范围里
+const NUM = typeof YW === 'undefined' ? {} : { reps: YW.REPS, gap: YW.GAP };
+const updTip = () => { const t = $('#rtip'); if (t) t.textContent = rtip(); };
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.n; if (!NUM[k]) return;
+  const v = YW.numIn(e.target.value, NUM[k][0], NUM[k][1]);
+  if (v != null) { st.settings[k] = v; save(); updTip(); }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.n; if (!NUM[k]) return;
+  const raw = YW.numIn(e.target.value, 0, 1e6), v = YW.numIn(e.target.value, NUM[k][0], NUM[k][1]);
+  if (v == null) { e.target.value = st.settings[k]; return toast('请填一个整数'); }
+  if (raw !== v) toast(k === 'reps' ? '读几遍：填 1 到 10' : '隔几秒：填 0 到 120');
+  st.settings[k] = v; save();
+  document.querySelectorAll(`[data-n=${k}]`).forEach(x => { x.value = v; });
+  updTip();   // 不整页重画：免得刚好点的「开始」按钮被换掉
+});
 
 /* ================= 开始 ================= */
 if (typeof HanziWriter === 'undefined' || typeof YW === 'undefined') {

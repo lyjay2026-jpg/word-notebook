@@ -91,5 +91,13 @@
   // 结果页的星星：全对 3 颗，错得不多 2 颗，其他 1 颗（写完就有）
   const starsFor = (total, wrong) => (wrong === 0 ? 3 : wrong * 5 <= total ? 2 : 1);
 
-  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor };
+  // 家长在框里填的数字（读几遍、隔几秒）：全角数字也认；超出范围就取最近的边；不是整数返回 null
+  const numIn = (raw, min, max) => {
+    const s = String(raw == null ? '' : raw).trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+    if (!/^\d{1,6}$/.test(s)) return null;
+    return Math.min(max, Math.max(min, parseInt(s, 10)));
+  };
+  const REPS = [1, 10], GAP = [0, 120];   // 每个词读 1–10 遍；读完隔 0–120 秒报下一个（0 = 不自动）
+
+  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP };
 });
