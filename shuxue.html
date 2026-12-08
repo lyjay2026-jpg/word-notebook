@@ -66,7 +66,7 @@ p{margin:0}
 /* ---------- 周长实验室 ---------- */
 .lab-q{font-size:17px;margin-bottom:8px}
 .lab-q b{color:var(--peri)}
-.board{width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.board{width:100%;display:block;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none}
 .board text{font-family:var(--round);font-weight:700}
 .handle{cursor:grab}
 .dims{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
@@ -107,7 +107,8 @@ p{margin:0}
 .s-mid.mid{justify-content:center;align-items:center;text-align:center}
 .s-bot{padding-top:8px;display:flex;gap:10px}
 .qt{font-size:18px;line-height:1.6;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px}
-.fig{width:100%;max-height:30vh;display:block}
+.fig{width:100%;max-height:30vh;display:block;overflow:visible}
+.ri{height:1.5em;width:auto;vertical-align:-.45em}
 .fig text{font-family:var(--round);font-weight:700}
 .ans{display:flex;align-items:center;gap:10px}
 .disp{flex:1;min-height:54px;border:2px solid var(--ink);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 14px;font-family:var(--num);font-size:28px;font-weight:700}
@@ -231,8 +232,8 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2400);
 }
 
-/* ================= 画长方形和蚂蚁 =================
-   坐标：一格 = cell 个单位，左上角是 (0,0)。蚂蚁从左上角出发，顺时针走：上边（长）→ 右边（宽）→ 下边（长）→ 左边（宽）。 */
+/* ================= 画长方形和酷洛米 =================
+   坐标：一格 = cell 个单位，左上角是 (0,0)。酷洛米从左上角出发，顺时针飞：上边（长）→ 右边（宽）→ 下边（长）→ 左边（宽）。 */
 // 沿着边走了 s 格时的位置和方向
 function posAt(L, W, s) {
   if (s <= L) return [s, 0, 0];
@@ -245,8 +246,16 @@ function walkedPts(L, W, s) {
   for (let i = 0; i < 4; i++) { if (s >= cum[i]) out.push(corners[i]); else { const p = posAt(L, W, s); out.push([p[0], p[1]]); break; } }
   return out;
 }
-// 自己画的小蚂蚁（头朝右）
-const ANT = `<g stroke="#3B2A20" stroke-width=".55" stroke-linecap="round" fill="none"><path class="legs" d="M-1.2 0L-2.6-2.6M-1.2 0L-2.8 2.6M.3 0L.1-3M.3 0L.1 3M1.4 0L2.8-2.5M1.4 0L2.8 2.5"/><path d="M3.6-.5L5.2-2.2M3.6.5L5.2 2.2"/></g><ellipse cx="-2.5" cy="0" rx="2" ry="1.5" fill="#4A3426"/><ellipse cx=".35" cy="0" rx="1.25" ry=".95" fill="#4A3426"/><circle cx="3" cy="0" r="1.2" fill="#4A3426"/><circle cx="3.5" cy="-.45" r=".3" fill="#fff"/>`;
+// 沿着边飞的是酷洛米骑着巴库（家长给的图抠出来的，透明底；图里脸朝左）
+const RIDER = 'img/kuromi.png', RIDER_AR = 207 / 240;   // 图的 高 ÷ 宽
+new Image().src = RIDER;   // 先载入，第一次飞的时候不会闪一下空白
+function rider(x, y, d, c, tt) {
+  const w = clamp(c * 2.2, 18, 26), h = w * RIDER_AR;
+  const flip = d === 0 || d === 90 ? -1 : 1;        // 往右、往下飞时把图翻过来，脸朝前
+  const tilt = d === 90 || d === 270 ? 12 : 0;       // 竖着飞时头稍微点一下（往下飞低头，往上飞抬头）
+  const bob = Math.sin((tt || 0) * 9) * w * .03;     // 一上一下，像在飞
+  return `<g transform="translate(${x} ${y + bob}) rotate(${tilt}) scale(${flip} 1)"><image href="${RIDER}" x="${-w / 2}" y="${-h * .62}" width="${w}" height="${h}"/></g>`;
+}
 
 // 静态的部分：方格、长方形（蓝色一片）、边长标签
 function figStatic(o) {
@@ -271,7 +280,7 @@ function figStatic(o) {
   if (o.startFlag) s += `<circle cx="0" cy="0" r="${c * .16}" fill="var(--peri)"/><text x="${-fs * .3}" y="${-fs * .7}" text-anchor="end" font-size="${fs * .8}" fill="var(--muted)">起点</text>`;
   return s;
 }
-// 动的部分：走过的橙线、蚂蚁、成对的边高亮
+// 动的部分：飞过的橙线、酷洛米、成对的边高亮
 function figDyn(o, s, hl, tt) {
   const { L, W, cell: c } = o, sw = c * .22;
   let out = '';
@@ -290,8 +299,8 @@ function figDyn(o, s, hl, tt) {
     out += `<path d="M${pts}" fill="none" stroke="var(--peri)" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
   if (s > 0 && s < P && !hl) {
-    const [x, y, d] = posAt(L, W, s), k = c / 10 * 1.15, wig = Math.sin((tt || 0) * 22) * 7;
-    out += `<g transform="translate(${x * c} ${y * c}) rotate(${d}) scale(${k})"><g transform="rotate(${wig * .15})">${ANT}</g></g>`;
+    const [x, y, d] = posAt(L, W, s);
+    out += rider(x * c, y * c, d, c, tt);
   }
   return out;
 }
@@ -315,7 +324,7 @@ function makeClock(draw, onState) {
     skipToEnd() { playing = false; cancelAnimationFrame(raf); t = end; draw(t); onState(); }
   };
 }
-// 蚂蚁走一圈（或半圈），再一步一步出算式
+// 酷洛米飞一圈（或半圈），再一步一步出算式
 function timeline(L, W, kind) {
   const sides = kind === 'half' ? [L, W] : [L, W, L, W], dist = sides.reduce((a, b) => a + b, 0);
   const per = clamp(5.5 / dist, .14, .45), pause = .35, legs = [];
@@ -389,8 +398,8 @@ function labSetup() {
   document.querySelector('[data-k=l][data-d="-1"]').disabled = L <= 1; document.querySelector('[data-k=l][data-d="1"]').disabled = L >= BL;
   document.querySelector('[data-k=w][data-d="-1"]').disabled = W <= 1; document.querySelector('[data-k=w][data-d="1"]').disabled = W >= BW;
   $('#labq').innerHTML = L === W
-    ? `这是一个<b>正方形</b>，每条边都是 ${L} 厘米。小蚂蚁沿着边走一圈，一共走了多远？`
-    : `长方形长 ${L} 厘米，宽 ${W} 厘米。小蚂蚁沿着边走一圈，一共走了多远？`;
+    ? `这是一个<b>正方形</b>，每条边都是 ${L} 厘米。酷洛米沿着边飞一圈，一共飞了多远？`
+    : `长方形长 ${L} 厘米，宽 ${W} 厘米。酷洛米沿着边飞一圈，一共飞了多远？`;
   $('#bst').innerHTML = figStatic({ L, W, cell: CELL, board: true, boardL: BL, boardW: BW, top: L === W ? `边长 ${L} 厘米` : `长 ${L} 厘米`, side: L === W ? `边长 ${W} 厘米` : `宽 ${W} 厘米`, startFlag: true, fs: 5 });
   $('#bhd').innerHTML = `<g class="handle" id="hdl" transform="translate(${L * CELL} ${W * CELL})"><circle r="8" fill="transparent"/><circle r="3.4" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/><path d="M-1.4 1.4L1.4-1.4M-.2 1.4H1.4V-.2" stroke="var(--ink)" stroke-width=".7" fill="none"/></g>`;
   lab.clock.stop();
@@ -408,13 +417,13 @@ function labDraw(t) {
   if (lab.sig && Math.floor(s + 1e-9) > Number(lab.sig.split('|')[0]) && !shown.length) beep('tick');
   lab.sig = sig;
   const P = 2 * (L + W);
-  $('#walk').innerHTML = t > 0 ? `🐜 走了 <b>${Math.floor(s + 1e-9)}</b> 厘米${done === 4 ? '，正好一圈！' : ''}` : '';
+  $('#walk').innerHTML = t > 0 ? `<img class="ri" src="img/kuromi.png" alt=""> 飞了 <b>${Math.floor(s + 1e-9)}</b> 厘米${done === 4 ? '，正好一圈！' : ''}` : '';
   const sides = L === W ? [0, 1, 2, 3].map(() => ['L', L, '边']) : [['L', L, '长'], ['W', W, '宽'], ['L', L, '长'], ['W', W, '宽']];
   const term = ([k, v, n]) => `<span class="t c${k}">${v}<small>${n}</small></span>`;
   const items = [];
   if (t > 0) {
     const parts = sides.slice(0, done).map(term).join(' + ');
-    items.push([cur === 'sum' || !cur, `<div class="f">${parts || '…'}${done === 4 ? ` = ${P}` : done ? ' + …' : ''}</div><div class="n">${done === 4 ? `四条边加起来，周长是 ${P} 厘米` : '蚂蚁每走完一条边，就把这条边加上'}</div>`]);
+    items.push([cur === 'sum' || !cur, `<div class="f">${parts || '…'}${done === 4 ? ` = ${P}` : done ? ' + …' : ''}</div><div class="n">${done === 4 ? `四条边加起来，周长是 ${P} 厘米` : '酷洛米每飞完一条边，就把这条边加上'}</div>`]);
   }
   if (shown.includes('pairs')) items.push([cur === 'pairs', `<div class="f"><span class="cL">${L} × 2</span> + <span class="cW">${W} × 2</span> = ${P}</div><div class="n">两条长一样长，两条宽一样长，所以 长 × 2 + 宽 × 2</div>`]);
   if (shown.includes('half')) items.push([cur === 'half', `<div class="f">（<span class="cL">${L}</span> + <span class="cW">${W}</span>）× 2 = ${P}</div><div class="n">上边加右边正好半圈（长 + 宽），一圈是两个半圈，所以 （长 + 宽）× 2</div>`]);
@@ -444,8 +453,8 @@ function labCtl() {
   const c = lab && lab.clock; if (!c || !$('#ctl')) return;
   let h;
   if (c.playing) h = `<button class="btn big" data-a="labPause">⏸ 暂停</button><button class="btn big" data-a="labSkip">看结果</button>`;
-  else if (c.t === 0) h = `<button class="btn big pri" data-a="labPlay">🐜 让蚂蚁走一圈</button>`;
-  else if (c.done) h = `<button class="btn big pri" data-a="labReplay">↺ 再走一遍</button>`;
+  else if (c.t === 0) h = `<button class="btn big pri" data-a="labPlay"><img class="ri" src="img/kuromi.png" alt=""> 让酷洛米飞一圈</button>`;
+  else if (c.done) h = `<button class="btn big pri" data-a="labReplay">↺ 再飞一遍</button>`;
   else h = `<button class="btn big pri" data-a="labPlay">▶ 继续</button><button class="btn big" data-a="labReplay">↺ 重播</button>`;
   $('#ctl').innerHTML = h;
 }
@@ -479,7 +488,7 @@ const PRAC_N = 10;
 const CODE_NAME = { half: '只算了半圈（长 + 宽），忘了 × 2', onex2: '有一条边忘了 × 2', area: '把周长算成了面积', unit: '单位写错', sqOne: '正方形只算了一条边', sqTwo: '正方形只算了两条边', sideNoHalf: '求宽时没先 ÷ 2', sideHalfOnly: '算到半圈就停了', sideTwoW: '算出两条宽忘了 ÷ 2', sideDiv4: '把长方形当成了正方形', sqsideDiv2: '正方形边长用了 ÷ 2' };
 function vPrac() {
   let h = header();
-  h += `<div class="card pcard" style="text-align:center"><div class="big-ic">✏️</div><h3>周长练习</h3><p class="tip" style="margin:4px 0 14px">一组 ${PRAC_N} 道题：长方形、正方形的周长，还有知道周长求边长。不计时，慢慢想。答错一次给提示，再错就看蚂蚁演示。</p><button class="btn big pri" data-a="pracGo" style="width:100%">开始一组</button></div>`;
+  h += `<div class="card pcard" style="text-align:center"><div class="big-ic">✏️</div><h3>周长练习</h3><p class="tip" style="margin:4px 0 14px">一组 ${PRAC_N} 道题：长方形、正方形的周长，还有知道周长求边长。不计时，慢慢想。答错一次给提示，再错就看酷洛米演示。</p><button class="btn big pri" data-a="pracGo" style="width:100%">开始一组</button></div>`;
   if (st.log.length) {
     h += `<div class="card"><h3>最近的练习</h3><div class="log">${st.log.slice(0, 6).map(x => `<div>${esc(x.d)} · 一次做对 ${x.first}/${x.n} ${'⭐'.repeat(x.stars)}${x.miss && x.miss.length ? `<br><span style="font-size:13px">常错：${x.miss.map(esc).join('、')}</span>` : ''}</div>`).join('')}</div></div>`;
   }
@@ -513,7 +522,7 @@ function renderQ() {
   let fb = '';
   if (S.state === 'hint') fb = `<div class="fb hint"><b>再想想：</b>${esc(SX.hint(q, S.code))}</div>`;
   if (S.state === 'right') fb = `<div class="fb good"><b>✓ 对了！</b><div class="sol">${SX.solution(q).map(x => `<div>${esc(x)}</div>`).join('')}</div></div>`;
-  if (S.state === 'show') fb = `<div class="fb show"><b>看看蚂蚁怎么走：</b><div class="sol" id="demoSol" hidden>${SX.solution(q).map(x => `<div>${esc(x)}</div>`).join('')}<div style="color:var(--ok)">答案：${q.answer} ${esc(q.unit)}</div></div><div class="miniCtl" style="margin-top:8px" id="demoCtl"></div></div>`;
+  if (S.state === 'show') fb = `<div class="fb show"><b>看看酷洛米怎么飞：</b><div class="sol" id="demoSol" hidden>${SX.solution(q).map(x => `<div>${esc(x)}</div>`).join('')}<div style="color:var(--ok)">答案：${q.answer} ${esc(q.unit)}</div></div><div class="miniCtl" style="margin-top:8px" id="demoCtl"></div></div>`;
   const ask = S.state === 'ask' || S.state === 'hint';
   const disp = `<div class="disp${S.shake ? ' bad' : ''}" id="disp">${S.val ? `<span>${esc(S.val)}</span>` : '<span class="ph">点下面的数字</span>'}${S.unit ? `<span class="u">${esc(S.unit)}</span>` : ''}</div>`;
   S.shake = false;
@@ -526,7 +535,7 @@ function renderQ() {
     <div class="s-bot">${bot}</div></div>`;
   if (S.state === 'show') startDemo(q);
 }
-// 第二次答错：蚂蚁在题目的图上走给孩子看
+// 第二次答错：酷洛米在题目的图上飞给孩子看
 function startDemo(q) {
   const o = qFigOpts(q, true), kind = q.type === 'side' ? 'half' : 'demo';
   const tl = timeline(q.l, q.w, kind);

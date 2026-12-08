@@ -126,6 +126,19 @@ test('背单词的备份会带上数学进度；首页有数学入口', async ()
   assert.match(sx, /<script src="js\/shuxue-core\.js"><\/script>/);
 });
 
+test('沿着边飞的是酷洛米（透明底图片），不再是蚂蚁', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const sx = readFileSync(join(root, 'shuxue.html'), 'utf8');
+  assert.match(sx, /const RIDER = 'img\/kuromi\.png'/);
+  assert.ok(existsSync(join(root, 'img/kuromi.png')));
+  const png = readFileSync(join(root, 'img/kuromi.png'));
+  assert.equal(png.readUInt32BE(16), 240, '图宽 240');
+  assert.equal(png.readUInt32BE(20), 207, '图高 207，和 RIDER_AR 对上');
+  assert.match(sx, /RIDER_AR = 207 \/ 240/);
+  assert.doesNotMatch(sx, /蚂蚁|🐜/);
+  assert.doesNotMatch(readFileSync(join(root, 'index.html'), 'utf8'), /小蚂蚁走一圈/);
+});
+
 test('星星', () => {
   assert.equal(SX.starsFor(10, 10), 3);
   assert.equal(SX.starsFor(10, 7), 2);
