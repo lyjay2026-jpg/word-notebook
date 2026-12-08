@@ -177,3 +177,42 @@ test('英文默写只给声音：问的时候不显示图片和中文', () => {
   const hear = en.slice(en.indexOf('const hearRow'), en.indexOf('const askRow'));
   assert.doesNotMatch(hear, /it\.m|picHtml/);
 });
+
+test('写到一半退出：存下来，下次原样接着写', () => {
+  const list = YW.pickWords(DATA, ['1']);
+  const S = { list, i: 4, from: 'sel', mode: 'listen', write: 'paper', res: [true, true, true, true], phase: 'q', tok: 9, cs: [{}] };
+  const o = JSON.parse(JSON.stringify(YW.packRun(S, '2026-12-08')));
+  assert.equal(o.tok, undefined, '不存手写中间状态');
+  const r = YW.unpackRun(o, DATA);
+  assert.equal(r.i, 4); assert.equal(r.list.length, list.length); assert.equal(r.list[0].w, '山坡');
+  assert.deepEqual(r.res.slice(0, 5), [true, true, true, true, undefined]);
+  assert.equal(r.phase, 'q'); assert.equal(r.mode, 'listen'); assert.equal(r.day, '2026-12-08');
+  // 对答案页也能接着
+  const c = YW.unpackRun(JSON.parse(JSON.stringify(YW.packRun({ ...S, i: list.length, res: list.map((_, k) => k !== 2), phase: 'check' }))), DATA);
+  assert.equal(c.phase, 'check'); assert.equal(c.res[2], false);
+});
+
+test('存的记录不对就不接着写', () => {
+  const S = { list: YW.pickWords(DATA, ['1']), i: 0, from: 'sel', mode: 'listen', write: 'paper', res: [], phase: 'q' };
+  const ok = YW.packRun(S);
+  assert.ok(YW.unpackRun(ok, DATA));
+  assert.equal(YW.unpackRun(null, DATA), null);
+  assert.equal(YW.unpackRun({ ...ok, v: 2 }, DATA), null);
+  assert.equal(YW.unpackRun({ ...ok, list: [] }, DATA), null);
+  assert.equal(YW.unpackRun({ ...ok, i: 99 }, DATA), null, '位置越界');
+  assert.equal(YW.unpackRun({ ...ok, list: [{ w: '不在表里' }] }, DATA), null, '词不在词语表里');
+  assert.equal(YW.unpackRun({ ...ok, mode: 'xx' }, DATA), null);
+});
+
+test('写到一半退出：两个页面都先问、都存、首页能接着做', () => {
+  const en = readFileSync(join(root, 'index.html'), 'utf8');
+  const yw = readFileSync(join(root, 'yuwen.html'), 'utf8');
+  for (const [name, h] of [['背单词', en], ['语文', yw]]) {
+    assert.match(h, /const RKEY = KEY \+ '-run'/, name);
+    assert.match(h, /addEventListener\('popstate'/, name + '：返回手势先问');
+    assert.match(h, /confirm\(quitMsg\(\)\)/, name + '：点 ✕ 先问');
+    assert.match(h, /data-a="resume"/, name + '：首页有「接着」');
+    assert.match(h, /clearRun\(\)/, name);
+    assert.doesNotMatch(h, /这一轮不会记下来|这次就不算了/, name + '：旧的「不算了」提示去掉了');
+  }
+});

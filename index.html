@@ -66,6 +66,7 @@ p{margin:0}
 
 /* ---------- 今天的任务 ---------- */
 .task{display:flex;align-items:center;gap:12px}
+.card.resume{background:#FFFBEB;border-color:var(--pri)} .resume .ic{background:var(--warm)}
 .task .ic{width:48px;height:48px;border-radius:13px;border:2px solid var(--ink);display:grid;place-items:center;font-size:23px;flex-shrink:0}
 .task.rev .ic{background:var(--sky)} .task.err .ic{background:var(--badbg)} .task.new .ic{background:var(--warm)}
 .task .tx{flex:1;min-width:0}
@@ -419,6 +420,34 @@ let st = load();
 const PKEY = KEY + '-pics';
 let pics = (() => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) { return {}; } })();
 function savePics() { try { localStorage.setItem(PKEY, JSON.stringify(pics)); return true; } catch (e) { return false; } }
+/* 默写到一半的这一轮：每一步都存，退出、关掉页面、没电了都不丢，下次回来接着做 */
+const RKEY = KEY + '-run';
+const RUN_FIELDS = ['kind', 'gid', 'round', 'stage0', 'items', 'mode', 'phase', 'li', 'q', 'cur', 'pi', 'sub', 'first', 'retry', 'marks', 'wrongTyped', 'note', 'day'];
+function saveRun() {
+  if (!S || S.phase === 'done') return;
+  const o = { v: 1 }; RUN_FIELDS.forEach(k => { if (S[k] !== undefined) o[k] = S[k]; });
+  try { localStorage.setItem(RKEY, JSON.stringify(o)); } catch (e) {}
+}
+const clearRun = () => { try { localStorage.removeItem(RKEY); } catch (e) {} };
+// 读回来先检查：那一组还在、还没做过；词都还在。不对就当没有
+function loadRun() {
+  let o; try { o = JSON.parse(localStorage.getItem(RKEY)); } catch (e) { return null; }
+  if (!o || o.v !== 1 || !Array.isArray(o.items) || !o.items.length || !['learn', 'ready', 'test', 'paper', 'check'].includes(o.phase)) return null;
+  if (!['type', 'paper'].includes(o.mode) || !Array.isArray(o.q)) return null;
+  if (o.kind === 'new') { const inQ = new Set(st.queue.map(q => q.id)); if (!o.items.every(x => inQ.has(x.id))) return null; }
+  else if (o.kind === 'review') { const g = st.groups.find(x => x.id === o.gid); if (!g || g.stage !== o.stage0 || !o.items.every(x => st.words[x.id])) return null; }
+  else if (o.kind === 'err') { if (!o.items.every(x => st.words[x.id])) return null; }
+  else return null;
+  return o;
+}
+const KIND_ZH = { new: '学新词', review: '复习默写', err: '错词加练' };
+function runLabel(o) {
+  const n = o.items.length;
+  const where = o.phase === 'learn' ? `学到第 ${o.li + 1}/${n} 个` : o.phase === 'ready' ? '学完了，还没默写'
+    : o.phase === 'check' ? '默写完了，还没对答案' : o.phase === 'paper' ? `默写到第 ${o.pi + 1}/${o.q.length} 个` : `默写了 ${Object.keys(o.first || {}).length}/${n} 个`;
+  const name = o.kind === 'new' && !['learn', 'ready'].includes(o.phase) ? '默写新词' : KIND_ZH[o.kind];
+  return `${name} · ${o.mode === 'paper' ? '本子上' : '屏幕上打字'} · ${where}`;
+}
 /* 语文听写（yuwen.html）的进度：这里只管备份时一起导出、导入 */
 const YKEY = 'yuwen-tingxie-v1';
 function yuwenData() { try { return JSON.parse(localStorage.getItem(YKEY)) || null; } catch (e) { return null; } }
@@ -605,6 +634,8 @@ function vHome() {
   h += `<div class="modebar"><span>默写方式</span><div class="seg"><button data-a="mode" data-v="type" class="${s.mode === 'type' ? 'on' : ''}">⌨️ 屏幕上打字</button><button data-a="mode" data-v="paper" class="${s.mode === 'paper' ? 'on' : ''}">✏️ 写在本子上</button></div></div>`;
   h += `<button class="rh" data-a="tab" data-v="settings">🔊 每个词读 ${nReps()} 遍${s.mode === 'paper' ? (nGap() ? `，读完隔 ${nGap()} 秒报下一个` : '，写好了自己点下一个') : ''} · <u>改</u></button>`;
 
+  const run = loadRun();
+  if (run) h += `<div class="card resume"><div class="task"><div class="ic">📌</div><div class="tx"><div class="t-title">上次没做完</div><div class="t-sub">${esc(runLabel(run))}${run.day && run.day !== t ? '（' + mdZh(run.day) + '）' : ''}</div></div></div><div class="row" style="margin-top:12px"><button class="btn pri" style="flex:1" data-a="resume">接着做</button><button class="btn sm" data-a="dropRun">不要了</button></div></div>`;
   const todo = [];
   T.due.forEach(g => {
     const late = diffDays(t, g.due);
@@ -823,13 +854,40 @@ function addList(list, front) {
 let S = null;
 function begin(o) {
   if (!o.items.length) return;
-  S = Object.assign({ mode: st.settings.mode, li: 0, q: [], cur: 0, pi: 0, typed: '', shift: false, sub: 'ask', first: {}, retry: {}, marks: {}, timer: 0 }, o);
+  const old = loadRun();
+  if (old && !confirm(`上次还有一组没做完（${runLabel(old)}）。不要那一组了，开始新的吗？`)) return;
+  clearRun();
+  S = Object.assign({ mode: st.settings.mode, li: 0, q: [], cur: 0, pi: 0, typed: '', shift: false, sub: 'ask', first: {}, retry: {}, marks: {}, timer: 0, day: today() }, o);
+  openSes();
   if (S.kind === 'new') showLearn(); else initTest();
 }
+function resumeRun() {
+  const o = loadRun(); if (!o) { render(); return toast('上次的记录找不到了'); }
+  S = Object.assign({ li: 0, q: [], cur: 0, pi: 0, sub: 'ask', first: {}, retry: {}, marks: {} }, o, { typed: '', shift: false, timer: 0 });
+  openSes();
+  if (S.phase === 'learn') return showLearn();
+  if (S.phase === 'test') {
+    if (S.sub === 'right') return nextQ();   // 这个词已经答对了，直接下一个
+    drawSes(); return speak(curItem().w, S.sub === 'ask' ? nReps() : 1);
+  }
+  drawSes();
+  if (S.phase === 'paper') paperSay();
+}
+function openSes() { if (!(history.state && history.state.ses)) pushSesState(); }
+/* 手机的返回手势 / 返回键：默写的过程中不直接离开，先问一句 */
+let popSelf = 0;
+function pushSesState() { try { history.pushState({ ses: 1 }, ''); } catch (e) {} }
+function dropSesState() { try { if (history.state && history.state.ses) { popSelf++; history.back(); } } catch (e) {} }
+const quitMsg = () => `先退出吗？刚才做的已经存好了（${runLabel(S)}）。下次回来在「今天」点「接着做」，从这里接着来。`;
+window.addEventListener('popstate', () => {
+  if (popSelf) { popSelf--; return; }
+  if (!S) return;
+  if (S.phase === 'done' || confirm(quitMsg())) { saveRun(); endSes(true); } else pushSesState();
+});
 function startNew() { const c = plan()[0]; if (!c) return; begin({ kind: 'new', items: st.queue.slice(c.s, c.s + c.n).map(q => ({ id: q.id, w: q.w, m: q.m, u: q.u })) }); }
 function startReview(gid) {
   const g = st.groups.find(x => x.id === gid); if (!g) return;
-  begin({ kind: 'review', gid, round: g.stage + 1, items: g.wids.filter(id => st.words[id]).map(id => ({ id, w: st.words[id].w, m: st.words[id].m })) });
+  begin({ kind: 'review', gid, round: g.stage + 1, stage0: g.stage, items: g.wids.filter(id => st.words[id]).map(id => ({ id, w: st.words[id].w, m: st.words[id].m })) });
 }
 function startErr() { begin({ kind: 'err', items: getTasks().err.map(id => ({ id, w: st.words[id].w, m: st.words[id].m })) }); }
 const typing = () => !!S && ((S.phase === 'learn' && S.mode === 'type') || (S.phase === 'test' && (S.sub === 'ask' || S.sub === 'copy')));
@@ -910,7 +968,7 @@ function finish() {
   }
   S.items.forEach((it, i) => markWord(st.words[it.id], !!S.first[i], t));
   (st.days[t] || (st.days[t] = { s: [] })).s.push({ k: S.kind, r: right, n: total, st: stars, gd: g ? g.date : null, rd: S.round || 0 });
-  st.stars += stars; save();
+  st.stars += stars; save(); clearRun();
   S.res = { right, total, stars, wrongs, g };
   S.phase = 'done'; drawSes(); beep('win');
   if (stars === 3) confetti();
@@ -949,7 +1007,8 @@ function paintAuto() {
   }
   el.innerHTML = `<span>读完隔 ${g} 秒报下一个</span><button class="btn sm" data-a="autoStop">⏸ 等一下</button>`;
 }
-function endSes() {
+function endSes(fromBack) {
+  if (!fromBack) dropSesState();
   stopAuto();
   if (S) clearTimeout(S.timer);
   S = null; spTok++; clearTimeout(spTimer);
@@ -1039,6 +1098,7 @@ function drawSes() {
   const el = $('#ses'); el.hidden = false; document.body.classList.add('in-ses');
   el.innerHTML = `<div class="s-wrap">` + ({ learn: sLearn, ready: sReady, test: sTest, paper: sPaper, check: sCheck, done: sDone })[S.phase]() + `</div>`;
   paintLine(); paintAuto();
+  if (S.phase === 'done') clearRun(); else saveRun();
 }
 
 /* ================= 事件 ================= */
@@ -1050,14 +1110,16 @@ const A = {
   autoStop() { if (!S) return; S.paused = true; stopAuto(); paintAuto(); },
   autoGo() { if (!S) return; S.paused = false; armAuto(S.left > 0 ? S.left : 0); },
   hear(el) { speak(el.dataset.w); },
-  quit() { if (S.phase === 'done' || confirm('现在退出，这一轮不会记下来，下次要重新做。确定退出吗？')) endSes(); },
+  quit() { if (S.phase === 'done' || confirm(quitMsg())) { saveRun(); endSes(); } },
+  resume() { resumeRun(); },
+  dropRun() { if (!confirm('上次没做完的那一组不要了？那一组的词还会留在「今天」里，可以重新做。')) return; clearRun(); render(); },
   close() { endSes(); },
   idk() { if (typing() && S.sub === 'ask') judge(false, ''); },
   lnext() { learnNext(); },
   startTest() { initTest(); },
   pnext() { stopAuto(); S.paused = false; S.left = 0; S.pi++; if (S.pi >= S.q.length) { S.phase = 'check'; spTok++; drawSes(); } else { drawSes(); paperSay(); } },
   pprev() { if (S.pi > 0) { stopAuto(); S.paused = false; S.left = 0; S.pi--; drawSes(); paperSay(); } },
-  mark(el) { const i = el.dataset.i; S.marks[i] = !S.marks[i]; el.classList.toggle('bad', S.marks[i]); el.querySelector('.res').textContent = S.marks[i] ? '✗ 错了' : '✓ 对'; },
+  mark(el) { const i = el.dataset.i; S.marks[i] = !S.marks[i]; el.classList.toggle('bad', S.marks[i]); el.querySelector('.res').textContent = S.marks[i] ? '✗ 错了' : '✓ 对'; saveRun(); },
   checked() { S.items.forEach((_, i) => { S.first[i] = !S.marks[i]; }); finish(); },
   addWords() {
     const { out } = parseInput($('#inp').value);
@@ -1121,7 +1183,7 @@ const A = {
     render();
   },
   importData() { $('#file').click(); },
-  reset() { if (confirm('清空全部单词和进度？这个操作不能恢复。') && confirm('再确认一次：真的全部清空吗？')) { st = DEF(); pics = {}; save(); savePics(); view = 'home'; render(true); } }
+  reset() { if (confirm('清空全部单词和进度？这个操作不能恢复。') && confirm('再确认一次：真的全部清空吗？')) { st = DEF(); pics = {}; save(); savePics(); clearRun(); view = 'home'; render(true); } }
 };
 let picWord = '';
 function openPic(w) {

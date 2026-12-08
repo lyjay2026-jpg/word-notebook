@@ -69,6 +69,7 @@ p{margin:0}
 
 /* ---------- 首页 ---------- */
 .task{display:flex;align-items:center;gap:12px}
+.card.resume{background:#FFFBEB;border-color:var(--pri)}
 .task .ic{width:48px;height:48px;border-radius:13px;border:2px solid var(--ink);display:grid;place-items:center;font-size:23px;flex-shrink:0;background:var(--badbg)}
 .task .tx{flex:1;min-width:0}
 .t-title{font-family:var(--round);font-weight:700;font-size:17px;line-height:1.3}
@@ -241,6 +242,14 @@ let st = load();
 const fixNums = () => { const s = st.settings; s.reps = YW.numIn(s.reps, YW.REPS[0], YW.REPS[1]) || 2; const g = YW.numIn(s.gap, YW.GAP[0], YW.GAP[1]); s.gap = g == null ? 0 : g; };
 if (typeof YW !== 'undefined') fixNums();
 
+/* 写到一半的这一轮：每写一个词就存一次，退出、关掉页面、没电了都不丢，下次回来接着写 */
+const RKEY = KEY + '-run';
+const loadRun = () => { try { return DATA ? YW.unpackRun(JSON.parse(localStorage.getItem(RKEY)), DATA) : null; } catch (e) { return null; } };
+const saveRun = () => { try { if (S && S.phase !== 'done') localStorage.setItem(RKEY, JSON.stringify(YW.packRun(S, S.day || today()))); } catch (e) {} };
+const clearRun = () => { try { localStorage.removeItem(RKEY); } catch (e) {} };
+const dayZh = d => d ? Number(d.slice(5, 7)) + '月' + Number(d.slice(8, 10)) + '日' : '';
+const runLabel = o => `${o.mode === 'listen' ? '听写' : '看拼音写词语'} · ${o.write === 'paper' ? '本子上' : '屏幕田字格'} · ${o.phase === 'check' ? `写完了，还没对答案` : `写到第 ${o.i + 1}/${o.list.length} 个`}${o.from === 'err' ? ' · 错词' : ''}`;
+
 let DATA = null, LES = {};
 const lesName = id => (LES[id] ? LES[id].name : '');
 
@@ -373,6 +382,8 @@ function vHome() {
   const s = st.settings, ne = errList().length, n = selWords().length;
   let h = `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">语文听写</div><div class="dt">三年级上册 · 词语表</div></div><div class="chips"><span class="chip" title="星星">⭐ ${st.stars}</span></div></header>`;
   if (!canSave) h += `<div class="warn">这个浏览器现在存不了进度（可能开了无痕模式）。换成普通模式再用，不然关掉就没了。</div>`;
+  const run = loadRun();
+  if (run) h += `<div class="card resume"><div class="task"><div class="ic">📌</div><div class="tx"><div class="t-title">上次没写完</div><div class="t-sub">${esc(runLabel(run))}${run.day && run.day !== today() ? '（' + dayZh(run.day) + '）' : ''}</div></div></div><div class="row" style="margin-top:12px"><button class="btn pri" style="flex:1" data-a="resume">接着写</button><button class="btn sm" data-a="dropRun">不要了</button></div></div>`;
   if (ne) h += `<div class="card task"><div class="ic">✍️</div><div class="tx"><div class="t-title">错词本里有 ${ne} 个词</div><div class="t-sub">${errList().slice(0, 8).map(x => esc(x.w)).join(' · ')}</div></div><button class="btn pri" data-a="goErr">只练错词</button></div>`;
   h += `<div class="card"><h3>怎么写</h3>
     <div class="ol">方式</div><div class="seg">${segBtn('mode', 'listen', '🔊 听写')}${segBtn('mode', 'pinyin', '🔤 看拼音写词语')}</div>
@@ -449,11 +460,33 @@ const chars = x => YW.charsIn(x.w);
 
 function startRun(list, from) {
   if (!list.length) return toast('没有要写的词');
+  const old = loadRun();
+  if (old && !confirm(`上次还有一轮没写完（${runLabel(old)}）。不要那一轮了，开始新的吗？`)) return;
+  clearRun();
   const s = st.settings;
-  S = { list: s.order === 'shuffle' ? YW.shuffled(list) : list.slice(), i: 0, from, mode: s.mode, write: s.write, res: [], phase: 'q', tok: 0 };
-  document.body.classList.add('in-ses'); $('#ses').hidden = false;
+  S = { list: s.order === 'shuffle' ? YW.shuffled(list) : list.slice(), i: 0, from, mode: s.mode, write: s.write, res: [], phase: 'q', tok: 0, day: today() };
+  openSes();
   showWord();
 }
+function resumeRun() {
+  const o = loadRun(); if (!o) { render(); return toast('上次的记录找不到了'); }
+  S = Object.assign(o, { tok: 0 });
+  openSes();
+  if (S.phase === 'check') renderCheck(); else showWord();
+}
+function openSes() { document.body.classList.add('in-ses'); $('#ses').hidden = false; if (!(history.state && history.state.ses)) pushSesState(); }
+/* 手机的返回手势 / 返回键：写的过程中不直接离开，先问一句 */
+let popSelf = 0;
+function pushSesState() { try { history.pushState({ ses: 1 }, ''); } catch (e) {} }
+function dropSesState() { try { if (history.state && history.state.ses) { popSelf++; history.back(); } } catch (e) {} }
+const quitMsg = () => S.phase === 'check'
+  ? '先退出吗？还没对完答案，已经存好了。下次回来点「接着写」接着对。'
+  : `先退出吗？写到第 ${S.i + 1}/${S.list.length} 个了，已经存好。下次回来点「接着写」，从这个词接着写。`;
+window.addEventListener('popstate', () => {
+  if (popSelf) { popSelf--; return; }
+  if (!S) return;
+  if (S.phase === 'done' || confirm(quitMsg())) { saveRun(); closeSes(true); } else pushSesState();
+});
 function topBar() {
   const n = S.list.length, k = S.phase === 'q' ? S.i : n;
   return `<div class="s-top"><button class="x" data-a="quit" aria-label="退出">✕</button><div class="bar"><i style="width:${k / n * 100}%"></i></div><div class="cnt">${Math.min(S.i + 1, n)}/${n}</div></div>`;
@@ -464,6 +497,7 @@ function showWord() {
   S.peek = S.mode === 'pinyin'; S.wdone = false; S.ci = 0; S.trace = false;
   S.cs = chars(x).map(() => ({ hinted: false, gaveUp: false, misses: 0, done: false }));
   stopAuto(); S.paused = false; S.left = 0;
+  saveRun();
   renderQ();
   if (S.mode === 'listen') {
     sayThen(x.w, st.settings.reps);
@@ -584,19 +618,21 @@ function charDone() {
   S.cs[S.ci].done = true; S.ci++;
   if (S.ci < S.cs.length) { updSlots(); mountChar(); return; }
   S.wdone = true; S.tok++;
-  const ok = YW.wordOk(S.cs); S.res[S.i] = ok;
+  const ok = YW.wordOk(S.cs); S.res[S.i] = ok; saveRun();
   S.peek = true; $('#sw').classList.add('showpy');
   updSlots(); updBot();
   setMsg(ok ? '✓ 写对了！' : '有的字要再练练，这个词记进错词本', ok ? 'good' : 'bad');
   if (ok) beep('ok');
 }
-function closeSes() {
+function closeSes(fromBack) {
+  if (!fromBack) dropSesState();
   stopAuto(); stopSpeak(); killWriter();
   S = null; $('#ses').hidden = true; $('#ses').innerHTML = '';
   document.body.classList.remove('in-ses'); render(true);
 }
 
 function renderCheck() {
+  saveRun();
   const paper = S.write === 'paper';
   const rows = S.list.map((x, i) => `<button class="crow ${S.res[i] ? '' : 'bad'}" data-a="flip" data-i="${i}"><span class="no">${i + 1}</span><span class="cw">${esc(x.w)}</span><span class="zm">${esc(x.py)}</span><span class="res">${S.res[i] ? '✓ 对' : '✗ 错'}</span></button>`).join('');
   $('#ses').innerHTML = `<div class="s-wrap">${topBar()}<div class="s-mid top"><h2 class="ck-h">${paper ? '对答案' : '看看结果'}</h2><p class="hint" style="text-align:center">${paper ? '对照本子，写错的词点一下，变成 ✗' : '屏幕上判的结果。判得不对，点一下就能改'}</p><div class="chk">${rows}</div></div><div class="s-bot"><button class="btn big pri s-primary" data-a="finish">完成</button></div></div>`;
@@ -609,7 +645,7 @@ function finish() {
   st.err = r.err; st.stars += stars;
   st.log.unshift({ d: today(), n: results.length, bad: wrong.length, m: S.mode, w: S.write });
   st.log = st.log.slice(0, 200);
-  save();
+  save(); clearRun();
   S.phase = 'done'; S.wrong = wrong;
   beep(wrong.length ? 'ok' : 'win');
   const chips = ws => `<div class="ws">${ws.map(esc).join('<span></span>')}</div>`;
@@ -654,7 +690,7 @@ const A = {
   },
   reset() {
     if (!confirm('清空语文听写的错词本、星星和记录？背单词不受影响。这个操作不能恢复。')) return;
-    const keep = st.settings; st = DEF(); st.settings = keep; save(); render(true); toast('已清空');
+    const keep = st.settings; st = DEF(); st.settings = keep; save(); clearRun(); render(true); toast('已清空');
   },
   // 听写界面
   replay() { stopAuto(); sayThen(S.list[S.i].w, 1); },   // 再听一遍：倒数重新开始
@@ -681,14 +717,17 @@ const A = {
   flip(el) {
     const i = Number(el.dataset.i); S.res[i] = !S.res[i];
     el.classList.toggle('bad', !S.res[i]); el.querySelector('.res').textContent = S.res[i] ? '✓ 对' : '✗ 错';
+    saveRun();
   },
   finish() { finish(); },
-  again() { const set = new Set(S.wrong), list = S.list.filter(x => set.has(x.w)); closeSes(); startRun(list, 'err'); },
+  again() { const set = new Set(S.wrong), list = S.list.filter(x => set.has(x.w)); closeSes(true); startRun(list, 'err'); },   // 接着用同一条返回记录
   close() { closeSes(); },
   quit() {
-    if (S.phase !== 'done' && !confirm('还没写完，现在退出这次就不算了。退出吗？')) return;
-    closeSes();
-  }
+    if (S.phase !== 'done' && !confirm(quitMsg())) return;
+    saveRun(); closeSes();
+  },
+  resume() { resumeRun(); },
+  dropRun() { if (!confirm('上次没写完的那一轮不要了？')) return; clearRun(); render(); }
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');

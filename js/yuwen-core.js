@@ -99,5 +99,22 @@
   };
   const REPS = [1, 10], GAP = [0, 120];   // 每个词读 1–10 遍；读完隔 0–120 秒报下一个（0 = 不自动）
 
-  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP };
+  // 写到一半退出：把这一轮存下来，下次接着写。只存能原样恢复的东西
+  const packRun = (S, day) => ({
+    v: 1, day, list: S.list.map(x => ({ w: x.w, py: x.py, l: x.l })), i: S.i, from: S.from, mode: S.mode, write: S.write,
+    res: S.list.map((_, k) => S.res[k] === true ? true : S.res[k] === false ? false : null), phase: S.phase === 'check' ? 'check' : 'q'
+  });
+  // 读回来时检查一遍：词还在词语表里、位置没越界，不对就当没有
+  const unpackRun = (o, data) => {
+    if (!o || o.v !== 1 || !Array.isArray(o.list) || !o.list.length) return null;
+    const known = new Map(allWords(data).map(x => [x.w, x]));
+    if (!o.list.every(x => x && known.has(x.w))) return null;
+    const n = o.list.length, i = Number.isInteger(o.i) ? o.i : -1;
+    if (o.phase === 'q' ? !(i >= 0 && i < n) : o.phase !== 'check') return null;
+    if (!['listen', 'pinyin'].includes(o.mode) || !['paper', 'screen'].includes(o.write)) return null;
+    const res = o.list.map((_, k) => (Array.isArray(o.res) && typeof o.res[k] === 'boolean' ? o.res[k] : undefined));
+    return { list: o.list.map(x => ({ w: x.w, py: known.get(x.w).py, l: x.l || known.get(x.w).l })), i: o.phase === 'check' ? n : i, from: o.from === 'err' ? 'err' : 'sel', mode: o.mode, write: o.write, res, phase: o.phase, day: o.day || '' };
+  };
+
+  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP, packRun, unpackRun };
 });
