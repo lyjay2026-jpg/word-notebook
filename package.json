@@ -6,7 +6,8 @@
     "build:yuwen": "node tools/build-yuwen.mjs",
     "audio:yuwen": "echo '朗读音频现在用开源模型生成，步骤见 tools/voice/README.md'",
     "audio:yuwen:tingting": "node tools/make-yuwen-audio.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "audio:juzi": "echo '英语句子的朗读音频用开源模型生成，步骤见 tools/voice/README.md 的「英语句子的朗读」'"
   },
   "devDependencies": {
     "hanzi-writer": "3.7.3",

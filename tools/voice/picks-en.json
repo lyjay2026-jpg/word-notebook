@@ -1,0 +1,686 @@
+{
+ "1-1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "what's your goal i want to speak english well"
+ },
+ "1-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "it's time for school"
+ },
+ "1-3": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "we're back at school"
+ },
+ "1-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "let's study hard and play hard"
+ },
+ "1-5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "this is james he's from new zealand"
+ },
+ "1-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "james what's your goal for the new term"
+ },
+ "1-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i want to make some new friends"
+ },
+ "1-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "let's make a goal leaf okay"
+ },
+ "1-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i want to be a good football player"
+ },
+ "1-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "how can you do it"
+ },
+ "1-11": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "i can make a plan and follow it"
+ },
+ "1-f1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "this is my goal"
+ },
+ "1-f2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i want to speak english well"
+ },
+ "1-f3": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "i can make a plan and follow it"
+ },
+ "1-f4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i can listen and read everyday"
+ },
+ "1-f5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i can do it"
+ },
+ "2-1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i'm good at using the computer"
+ },
+ "2-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i'm good at english"
+ },
+ "2-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "you are good at running"
+ },
+ "2-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "you are good at helping your classmates"
+ },
+ "2-5": {
+  "voice": "af_maple",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "he is good at running"
+ },
+ "2-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "she is good at telling stories"
+ },
+ "2-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "what's wrong"
+ },
+ "2-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "it doesn't matter"
+ },
+ "2-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "it's cool"
+ },
+ "2-10": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "we are proud of you"
+ },
+ "2-f1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.8,
+  "heard": "hello i'm schsion"
+ },
+ "2-f2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i'm good at telling stories"
+ },
+ "2-f3": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 0.857,
+  "heard": "my friendshelpo is good at playing football"
+ },
+ "2-f4": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "he is good at singing two"
+ },
+ "2-f5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.857,
+  "heard": "i'm proud of celbo"
+ },
+ "2-f6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i'm proud of myself"
+ },
+ "3-1": {
+  "voice": "bf_vale",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "what's this it's a carrot plant it has green leaves"
+ },
+ "3-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i can see some orange trees and tomatoes"
+ },
+ "3-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "what's that it's a sunflower"
+ },
+ "3-4": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "bees help the plants"
+ },
+ "3-5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.8,
+  "heard": "let's help the plans too"
+ },
+ "3-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "this place is for trees you can see orange trees here"
+ },
+ "3-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "is it a tomato plant"
+ },
+ "3-8": {
+  "voice": "af_maple",
+  "speed": 0.78,
+  "score": 0.667,
+  "heard": "who like strawberries"
+ },
+ "3-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.889,
+  "heard": "sencition what are you doing"
+ },
+ "3-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "let me grow some t leaves for them"
+ },
+ "3-11": {
+  "voice": "af_maple",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "where are the t leaves"
+ },
+ "3-f1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "this is my school garden"
+ },
+ "3-f2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i can see some flowers in it"
+ },
+ "3-f3": {
+  "voice": "af_maple",
+  "speed": 0.95,
+  "score": 0.75,
+  "heard": "i like this sunflower"
+ },
+ "3-f4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "it is orange"
+ },
+ "3-f5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "it is beautiful"
+ },
+ "4-1": {
+  "voice": "bf_vale",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "i make plants grow"
+ },
+ "4-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i can be ice to keep food nice"
+ },
+ "4-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "there are some water drops on the leaves"
+ },
+ "4-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "it's so cold today"
+ },
+ "4-5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "where does the ice come from it comes from water vapour and water"
+ },
+ "4-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.875,
+  "heard": "when it is hot water becomes water vabor"
+ },
+ "4-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "when it is cold water vapour becomes water"
+ },
+ "4-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "when it is very cold water becomes ice"
+ },
+ "4-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "where do the water drops go"
+ },
+ "4-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "there like sweets"
+ },
+ "4-11": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "water is in the air clouds rain and snow"
+ },
+ "4-f1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "look at picture a"
+ },
+ "4-f2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "this is ice"
+ },
+ "4-f3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "in picture b this is water"
+ },
+ "4-f4": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "it comes from the ice"
+ },
+ "4-f5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "it's so cool"
+ },
+ "5-1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i can help with cooking"
+ },
+ "5-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "when mom and dad are busy i'm ready to help"
+ },
+ "5-3": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "i am young and small but i can help with the chores"
+ },
+ "5-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "take my seat please"
+ },
+ "5-5": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "thank you your welcome"
+ },
+ "5-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "excuse me where is shanghai number one school"
+ },
+ "5-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "oh it's just over there"
+ },
+ "5-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "what are you doing mom"
+ },
+ "5-9": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "i give my old clothes to people in need"
+ },
+ "5-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i can give them my old toys"
+ },
+ "5-11": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "how can you help"
+ },
+ "5-f1": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i'm a good helper"
+ },
+ "5-f2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "at home i can do the dishes"
+ },
+ "5-f3": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "i can clean the table"
+ },
+ "5-f4": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "on the bus i can give my seat to others"
+ },
+ "5-f5": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "at school i can help clean the blackboard"
+ },
+ "5-f6": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "i like helping people"
+ },
+ "6-1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.833,
+  "heard": "sometimes 're happy sometimes your sad"
+ },
+ "6-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "do you like it"
+ },
+ "6-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "are you happy"
+ },
+ "6-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.857,
+  "heard": "i want to try the big will"
+ },
+ "6-5": {
+  "voice": "af_maple",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "what a pity"
+ },
+ "6-6": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "how do you feel i'm happy"
+ },
+ "6-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "how do you feel we're tired"
+ },
+ "6-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i don't know"
+ },
+ "6-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "where is my english book"
+ },
+ "6-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "it's okay to feel unhappy"
+ },
+ "6-11": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "what can i do"
+ },
+ "6-f1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "dear mister tree"
+ },
+ "6-f2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i can't answer this question"
+ },
+ "6-f3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i feel bad"
+ },
+ "6-f4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "what can i do"
+ },
+ "6-f5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "maybe i can ask my friend"
+ },
+ "6-f6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "maybe i can read some books"
+ },
+ "6-f7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.667,
+  "heard": "yours mmman"
+ },
+ "7-1": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "what do you want to be i want to be a police officer"
+ },
+ "7-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "what's your dream job my dream job is a writer i like telling stories"
+ },
+ "7-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i want to make cars trains and spaceships"
+ },
+ "7-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "food brings people together"
+ },
+ "7-5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "they help us learn about space"
+ },
+ "7-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "it's very difficult to be an astronaut"
+ },
+ "7-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.941,
+  "heard": "they live and work on the tanco space station"
+ },
+ "7-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "what are their dream jobs"
+ },
+ "7-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "what do they like doing"
+ },
+ "7-f1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.923,
+  "heard": "in my group shap likes playing football"
+ },
+ "7-f2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "his dream job is a football player"
+ },
+ "7-f3": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 0.4,
+  "heard": "yaya like singing"
+ },
+ "7-f4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "her dream job is a singer"
+ },
+ "7-f5": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 0.8,
+  "heard": "mmman likes cooking"
+ },
+ "7-f6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "his dream job is a chef"
+ }
+}

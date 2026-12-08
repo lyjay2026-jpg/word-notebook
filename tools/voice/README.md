@@ -51,3 +51,19 @@ rm *.tar.bz2
 ```
 
 `npm run audio:yuwen` 会提示用上面的命令。旧的「婷婷」生成脚本还在（`npm run audio:yuwen:tingting`），跑了会把 `audio/` 全部换回婷婷。
+
+## 英语句子的朗读（audio-en/）
+
+`audio-en/` 里每句一个音频，按句子编号起名：`1-3.m4a` 是 Unit 1 主要句型第 3 句，`1-f2.m4a` 是 Unit 1 范文第 2 句（编号规则和 `js/juzi-core.js` 一样）。句子表在 `data/english-3a-juzi.json`。
+
+- 声音：[Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 里的英文女声（Apache-2.0），和上面语文用的是同一个模型文件，不用另外下载。主声音是美音 af_sol（`--eval` 比过三种声音，它识别最准；英音 bf_vale 句首常多出怪音）；识别程序听着不准的句子，再换 af_maple、bf_vale 试。哪句用了哪个声音，记在 `picks-en.json`。
+- 词典里没有的词（what's、classmates、strawberries……）Kokoro 会**直接跳过不读**。脚本会从 what、classmate、strawberry 的读音推出来补上；推不出来的会报错，要在脚本的 `NAMES` 里手动补，或者在句子表里给这一句写 `say`（只影响念法）。
+- 拼音人名（Xiaopu、Shenshen……）按普通话的音写在 `NAMES` 里。
+- `No.1` 这种念法特殊的，在句子表里写 `say`（`Number One`）。
+- 语音识别还是用上面的中文模型，英文只能听个大概，**新做的音频要人听一遍**。
+
+```bash
+~/.cache/word-notebook-voice/venv/bin/python -I tools/voice/make_en_audio.py              # 全部（几分钟）
+~/.cache/word-notebook-voice/venv/bin/python -I tools/voice/make_en_audio.py 1-3 5-f2     # 只重做这几句
+~/.cache/word-notebook-voice/venv/bin/python -I tools/voice/make_en_audio.py --eval       # 比一比几种声音
+```

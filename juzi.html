@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="英语句子">
+<meta name="theme-color" content="#FFF7E8">
+<title>英语句子 · 听写默写</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F9D57'/%3E%3Ctext x='32' y='44' font-size='30' font-weight='700' text-anchor='middle' fill='%23fff' font-family='Arial'%3EAa.%3C/text%3E%3C/svg%3E">
+<!--
+  英语句子：和「单词小本」一样按艾宾浩斯排复习，只是把单词换成句子。
+  句子表在 data/english-3a-juzi.json（3A Unit 1–7 归纳纸上的主要句型和范文）。
+  朗读音频在 audio-en/，用开源语音模型离线生成，步骤见 tools/voice/README.md。
+  进度存在这台设备的浏览器里（juzi-v1），「单词小本」导出备份时一起带上。
+-->
+<style>
+:root{
+  --paper:#FFF7E8; --card:#fff; --ink:#23304A; --muted:#6B7489; --soft:#EFE6D3;
+  --line:#8FC1EC; --base:#F08C8C;
+  --pri:#FF9A4D; --warm:#FFE9C7; --ok:#1F9D57; --okbg:#DFF5E8; --bad:#D63A40; --badbg:#FFE4E2; --star:#FFC83D; --sky:#E1F1FF;
+  --zh:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --round:"Yuanti SC","YouYuan",var(--zh);
+  --en:"Chalkboard SE","Comic Sans MS","Comic Neue","Andika","Century Gothic",ui-rounded,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--zh);color:var(--ink);background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+body.in-ses{overflow:hidden}
+button{font-family:inherit;color:inherit;touch-action:manipulation}
+h1,h2,h3{font-family:var(--round);margin:0}
+p{margin:0}
+
+/* ---------- 页面骨架 ---------- */
+#app{max-width:720px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.back{display:inline-block;font-size:14px;font-weight:700;color:var(--muted);text-decoration:none;padding:2px 0 4px}
+.hi{font-family:var(--round);font-size:25px;font-weight:700;line-height:1.25}
+.dt{color:var(--muted);font-size:14px;margin-top:2px}
+.chips{display:flex;gap:6px;flex-shrink:0}
+.chip{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.pg{font-size:25px;margin-bottom:6px}
+.pg small{font-size:14px;color:var(--muted);font-weight:500;margin-left:6px}
+.lead{color:var(--muted);font-size:14.5px;margin-bottom:14px}
+.sec{font-family:var(--round);font-size:15px;font-weight:700;color:var(--muted);margin:24px 2px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;box-shadow:0 4px 0 var(--ink);margin-bottom:16px}
+.card h3{font-size:18px;margin-bottom:6px}
+.tip{font-size:13.5px;color:var(--muted)}
+.m{color:var(--muted);font-weight:400}
+.late{color:var(--bad);font-weight:700}
+.warn{background:var(--badbg);border:2px solid var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+
+.btn{font-family:var(--round);font-size:17px;font-weight:700;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:10px 18px;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .06s,box-shadow .06s;white-space:nowrap}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--pri)}
+.btn.big{font-size:19px;padding:13px 22px;flex:1}
+.btn.sm{font-size:14px;padding:5px 12px;border-radius:10px;box-shadow:0 3px 0 var(--ink)}
+.btn.ghost{box-shadow:none;border-color:transparent;background:none;color:var(--muted);text-decoration:underline;font-weight:500}
+.btn.ghost:active{transform:none}
+.btn.danger{color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--pri)}
+.modebar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.modebar span{font-size:14px;color:var(--muted);font-weight:600;min-width:4.5em}
+.modebar+.rh{margin-top:4px}
+
+/* ---------- 今天的任务 ---------- */
+.task{display:flex;align-items:center;gap:12px}
+.card.resume{background:#FFFBEB;border-color:var(--pri)} .resume .ic{background:var(--warm)}
+.task .ic{width:48px;height:48px;border-radius:13px;border:2px solid var(--ink);display:grid;place-items:center;font-size:23px;flex-shrink:0}
+.task.rev .ic{background:var(--sky)} .task.err .ic{background:var(--badbg)} .task.new .ic{background:var(--warm)}
+.task .tx{flex:1;min-width:0}
+.t-title{font-family:var(--round);font-weight:700;font-size:17px;line-height:1.3}
+.t-sub{font-size:13.5px;color:var(--muted);margin-top:2px}
+.t-words{font-family:var(--en);font-size:14px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task.done{box-shadow:none;border-style:dashed;background:rgba(255,255,255,.55);padding:11px 16px;margin-bottom:10px}
+.task.done .ic{width:36px;height:36px;font-size:17px;background:var(--okbg);color:var(--ok);font-weight:700}
+.task.done .t-title{font-size:15.5px}
+.allok{text-align:center;background:var(--okbg)}
+.allok .emo{font-size:44px;line-height:1.1}
+.allok h2{font-size:21px;margin:4px 0}
+.next{font-size:14.5px;color:var(--muted);text-align:center;margin-top:6px}
+.ob{text-align:center}
+.ob .emo,.mid .emo{font-size:52px;line-height:1.1}
+.ob h2{margin:6px 0 10px;font-size:22px}
+.ob ol{text-align:left;padding-left:22px;margin:0 0 16px;font-size:15.5px}
+.ob li{margin-bottom:8px}
+
+/* ---------- 计划表 ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats div{background:#fff;border:2px solid var(--ink);border-radius:12px;text-align:center;padding:8px 4px;font-size:13px;color:var(--muted)}
+.stats b{display:block;font-size:22px;color:var(--ink);font-family:var(--round);line-height:1.2}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.day{flex:0 0 84px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;color:var(--muted)}
+.day.t{background:var(--warm)}
+.day b{display:block;font-size:16px;color:var(--ink);font-family:var(--round)}
+.day em{display:block;font-style:normal;font-size:12.5px;font-weight:700;border-radius:6px;margin-top:4px;padding:1px 0;color:var(--ink)}
+.day em.r{background:var(--sky)} .day em.n{background:var(--pri)} .day em.z{font-weight:400;color:var(--muted)}
+.tblw{overflow-x:auto;border:2px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 4px 0 var(--ink);-webkit-overflow-scrolling:touch}
+table.plan{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+.plan th,.plan td{padding:9px 10px;text-align:center;border-bottom:1.5px solid var(--soft)}
+.plan tr:last-child td{border-bottom:0}
+.plan th{background:var(--sky);font-weight:700;border-bottom:2px solid var(--ink)}
+.plan th:first-child,.plan td:first-child{text-align:left;position:sticky;left:0;z-index:1;border-right:2px solid var(--ink)}
+.plan td:first-child{background:#fff}
+.c-done{color:var(--ok);font-weight:700}
+.c-today{background:var(--warm);font-weight:700}
+.c-late{background:var(--badbg);color:var(--bad);font-weight:700}
+.c-plan{color:var(--muted)}
+.legend{font-size:12.5px;color:var(--muted);margin-top:10px;display:flex;gap:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:4px}
+table.sched td:nth-child(2){text-align:left}
+table.sched tr.c-today td{background:var(--warm)}
+
+/* ---------- 句库 ---------- */
+textarea{font:inherit;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;width:100%;background:#fff;color:var(--ink);min-height:120px;resize:vertical;margin:10px 0 6px;line-height:1.6}
+input[type=text]{font:inherit;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;width:100%;background:#fff;color:var(--ink)}
+textarea:focus,input:focus{outline:3px solid var(--star);outline-offset:1px}
+.pv{font-size:13.5px;color:var(--muted);min-height:20px;margin-bottom:8px}
+.pv b{color:var(--ink)} .pv .bad{color:var(--bad)}
+.ck{display:flex;align-items:center;gap:8px;font-size:14.5px;margin-bottom:12px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--pri)}
+.qh{font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 2px}
+.qh:first-of-type{margin-top:4px}
+/* 一行一句：英文在上，中文在下 */
+.wrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1.5px solid var(--soft)}
+.wrow:last-child{border-bottom:0}
+.wrow .tx{flex:1;min-width:0}
+.wrow .en{display:block;font-family:var(--en);font-size:16.5px;line-height:1.4;overflow-wrap:anywhere}
+.wrow .zm{display:block;color:var(--muted);font-size:13.5px}
+.wrow .zm i{color:#B9B2A2}
+.wrow .meta{display:block;font-size:12.5px;margin-top:2px}
+.star{color:#E39B00;font-weight:700;margin-right:4px;font-family:var(--zh)}
+.bdg{font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--badbg);color:var(--bad);white-space:nowrap}
+.del,.say{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:15px;line-height:1;cursor:pointer;flex-shrink:0;display:grid;place-items:center;padding:0}
+.say{background:var(--star)} .say svg{width:17px;height:17px}
+.mk{font-size:12.5px;font-weight:700;border:1.5px solid var(--bad);color:var(--bad);background:#fff;border-radius:8px;padding:2px 8px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.mk.on{border-color:transparent;background:var(--badbg);cursor:default}
+details.grp{border-bottom:1.5px solid var(--soft);padding:10px 0}
+details.grp:last-child{border-bottom:0}
+details.grp summary{cursor:pointer;font-weight:700;font-family:var(--round)}
+details.grp summary .m{font-size:13.5px;font-family:var(--zh);margin-left:6px}
+#errcard details.grp{border-bottom:0;padding:6px 0 4px}
+.urow{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--soft)}
+.urow:last-child{border-bottom:0}
+.urow details{flex:1;min-width:0}
+.urow summary{cursor:pointer;font-family:var(--round);font-size:16px;padding:4px 0}
+.urow summary .un{font-family:var(--en);font-size:14.5px;font-weight:400;margin-left:4px}
+.urow summary .m{font-family:var(--zh);font-size:13.5px;margin-left:8px}
+.urow.in summary b{color:var(--ok)}
+.urow.ess summary b{color:#8A5A00}
+.ud{font-size:13.5px;font-weight:700;color:var(--ok);white-space:nowrap;padding-top:6px}
+.uws{padding:2px 0 4px}
+
+/* ---------- 设置 ---------- */
+.set{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:13px 0;border-bottom:1.5px solid var(--soft);flex-wrap:wrap}
+.set:last-child{border:0;padding-bottom:0} .set:first-of-type{padding-top:4px}
+.set .lb{font-weight:700}
+.set .ds{font-size:13px;color:var(--muted);flex-basis:100%}
+.nrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:17px;font-weight:700}
+.nrows{flex-basis:100%} .nrow+.nrow{margin-top:8px}
+input.nin{width:62px;height:46px;border:2px solid var(--ink);border-radius:11px;text-align:center;font:700 21px var(--round);background:#fff;color:var(--ink);padding:0;-webkit-appearance:none;appearance:none}
+input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
+.rh{display:block;border:0;background:none;padding:0;margin:0 0 16px;font-size:14px;color:var(--muted);font-weight:600;text-align:left;cursor:pointer;min-height:32px}
+.rh u{color:var(--ink)}
+.auto{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;font-size:16px;font-weight:700;color:var(--muted);min-height:48px}
+.auto:empty{display:none}
+.auto .cd b{font-family:var(--round);font-size:26px;color:var(--ink);margin-right:2px}
+.cdbar{display:block;width:110px;height:12px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff}
+.cdbar i{display:block;height:100%;background:var(--pri);transition:width 1s linear}
+.step{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.step button{border:0;background:var(--warm);width:42px;height:38px;font-size:22px;font-weight:700;cursor:pointer}
+.step b{min-width:46px;text-align:center;font-size:18px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:10px 12px;margin-top:8px;cursor:pointer;font-size:15px}
+.opt b{font-family:var(--round)} .opt span{display:block;font-size:13px;color:var(--muted)}
+.opt.on{background:var(--warm);box-shadow:0 3px 0 var(--ink)}
+.how{font-size:14.5px;padding-left:20px;margin:6px 0 0} .how li{margin-bottom:6px}
+
+/* ---------- 底部导航 ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:2px solid var(--ink);display:flex;justify-content:center;padding:0 8px env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:170px;border:0;background:none;padding:7px 0 6px;font-size:12.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+.tabs svg{width:26px;height:26px;padding:3px 10px;box-sizing:content-box;border-radius:10px}
+.tabs button.on{color:var(--ink)} .tabs button.on svg{background:var(--pri)}
+
+/* ---------- 默写 / 学习界面 ---------- */
+#ses{position:fixed;inset:0;z-index:20;background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;display:flex;justify-content:center;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+.s-wrap{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.s-top{display:flex;align-items:center;gap:10px}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:17px;line-height:1;cursor:pointer;flex-shrink:0;padding:0}
+.bar{flex:1;height:16px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.cnt{font-weight:700;font-size:14.5px;min-width:44px;text-align:right}
+.s-mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px;overflow-y:auto;padding:10px 2px}
+.s-mid.mid{align-items:center;text-align:center}
+.s-mid.top{justify-content:flex-start}
+.s-bot{display:flex;gap:10px;padding-top:8px}
+.tag{align-self:center;font-size:13px;font-weight:700;background:var(--sky);border:2px solid var(--ink);border-radius:99px;padding:1px 12px}
+.tag.new{background:var(--warm)} .tag.err{background:var(--badbg)}
+.ask{display:flex;align-items:center;justify-content:center;gap:12px}
+.zs{font-family:var(--round);font-size:20px;font-weight:700;line-height:1.45;text-align:center}
+.zs.big{font-size:24px}
+.zh.dim{font-family:var(--round);color:var(--muted);font-size:21px;font-weight:700;text-align:center}
+.spk{width:56px;height:56px;border-radius:50%;border:2px solid var(--ink);background:var(--star);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;cursor:pointer;flex-shrink:0;padding:0}
+.spk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.spk.lg{width:88px;height:88px} .spk.lg svg{width:40px;height:40px}
+.hear{display:flex;flex-direction:column;align-items:center;gap:10px}
+.nm{font-size:15px;color:var(--muted);text-align:center} .nm b{font-family:var(--en);color:var(--ink);font-size:19px;font-weight:400;margin:0 3px}
+.itip{align-self:center;font-size:14px;background:var(--warm);border-radius:10px;padding:5px 12px;text-align:center}
+.num{font-family:var(--round);font-size:40px;font-weight:700;line-height:1.1}
+.hint{text-align:center;font-size:14.5px;color:var(--muted)}
+.fb{text-align:center;font-size:16px;font-weight:700}
+.fb.good{color:var(--ok);font-size:19px} .fb.bad{color:var(--bad)}
+.you{font-family:var(--en);font-size:18px;color:var(--ink);font-weight:400} .you s{color:var(--bad)}
+.s-act{text-align:center}
+
+/* 句子写在横线上，长了自动换行 */
+.sl{--fs:28px;--lh:50px;font-family:var(--en);font-size:var(--fs);line-height:var(--lh);padding:4px 14px 8px;min-height:calc(var(--lh) + 14px);
+  background:#fff repeating-linear-gradient(to bottom,transparent 0 calc(var(--lh) - 13px),var(--line) calc(var(--lh) - 13px) calc(var(--lh) - 11px),transparent calc(var(--lh) - 11px) var(--lh)) 0 4px;
+  border:2px solid var(--ink);border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;flex-shrink:0}
+.sl.sz2{--fs:24px;--lh:44px} .sl.sz3{--fs:20px;--lh:38px}
+.sl.model{background-color:#FFFBEB} .sl.model b{font-weight:400;color:var(--bad);background:var(--badbg);border-radius:4px}
+.sl.ok{border-color:var(--ok);color:var(--ok);background-color:var(--okbg)}
+.sl .caret{display:inline-block;width:3px;height:1.05em;background:var(--pri);border-radius:2px;vertical-align:-.15em;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.shake{animation:shake .32s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+/* 自带键盘：不弹系统键盘，就不会有联想词提示拼写 */
+.kb{display:flex;flex-direction:column;gap:7px;padding-top:8px}
+.kb.off{opacity:.45;pointer-events:none}
+.kr{display:flex;justify-content:center;gap:5px}
+.kr.r2{padding:0 5%}
+.k{flex:1;min-width:0;height:46px;border:2px solid var(--ink);border-radius:9px;background:#fff;box-shadow:0 3px 0 var(--ink);font-family:var(--en);font-size:22px;padding:0;cursor:pointer}
+.k.down{transform:translateY(2px);box-shadow:0 1px 0 var(--ink);background:var(--warm)}
+.k-fn{flex:1.5;background:var(--soft);font-family:var(--zh);font-size:19px}
+.k-sp{flex:5;font-family:var(--zh);font-size:15px;color:var(--muted)}
+.k-ok{flex:3.2;background:var(--pri);font-family:var(--round);font-size:18px;font-weight:700}
+.k-sm{flex:1.3}
+.kb.up .k-l{text-transform:uppercase} .kb.up [data-k=shift]{background:var(--star)}
+
+/* 本子上默写的批改 */
+.chk{display:flex;flex-direction:column;gap:7px}
+.crow{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:12px;background:var(--okbg);padding:9px 12px;font-size:15px;cursor:pointer;text-align:left;width:100%}
+.crow.bad{background:var(--badbg)}
+.crow .no{width:22px;color:var(--muted);font-weight:700;flex-shrink:0}
+.crow .tx{flex:1;min-width:0}
+.crow .en{display:block;font-family:var(--en);font-size:17px;line-height:1.4}
+.crow .zm{display:block;color:var(--muted);font-size:13px}
+.crow .res{font-weight:700;color:var(--ok);white-space:nowrap} .crow.bad .res{color:var(--bad)}
+
+/* 结果页 */
+.stars{font-size:54px;line-height:1.1;letter-spacing:6px}
+.stars span{display:inline-block;animation:pop .45s backwards}
+.stars span:nth-child(2){animation-delay:.18s} .stars span:nth-child(3){animation-delay:.36s}
+.stars .no{filter:grayscale(1);opacity:.28}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}}
+.res-h{font-size:26px;margin-top:6px}
+.res-p{font-size:17px}
+.wl{width:100%;max-width:420px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 12px;text-align:left;margin-top:6px}
+.wl-h{font-size:13.5px;font-weight:700;color:var(--bad);padding:6px 0 2px}
+.cf{position:fixed;top:-24px;width:10px;height:14px;z-index:30;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-size:14.5px;z-index:40;max-width:86vw;text-align:center}
+
+@media (max-height:700px){ .k{height:40px;font-size:20px} .kb{gap:6px} .spk{width:48px;height:48px} .spk.lg{width:72px;height:72px} .s-mid{gap:7px} .sl{--fs:24px;--lh:44px} .sl.sz2{--fs:21px;--lh:38px} .sl.sz3{--fs:18px;--lh:33px} }
+@media (max-width:420px){ .stats b{font-size:19px} .hi{font-size:22px} .task .btn{padding:9px 14px} }
+@media (max-width:350px){ .hi{font-size:19px} .chip{padding:2px 8px;font-size:13px} .card{padding:13px} .task{gap:10px} .task .ic{width:40px;height:40px;font-size:19px} .t-title{font-size:16px} .seg button{padding:8px 10px;font-size:14px} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+@media print{
+  body{background:#fff} .tabs,.noprint,#toast{display:none!important} #app{max-width:none;padding:0}
+  .tblw,.card{box-shadow:none} .tblw{overflow:visible} .days{flex-wrap:wrap}
+  .plan th:first-child,.plan td:first-child{position:static}
+}
+
+/* 确认框：画在页面里（浏览器自带的弹窗在有的手机内置浏览器里不出来，会直接当成「取消」） */
+#dlg{position:fixed;inset:0;z-index:60;background:rgba(35,48,74,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg-box{width:100%;max-width:360px;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:18px 16px 16px;animation:dlgIn .16s ease-out}
+#dlg-msg{font-size:17px;line-height:1.6;margin:0 0 16px}
+.dlg-row{display:flex;gap:10px}
+.dlg-row .btn{flex:1;min-height:52px;font-size:17px;white-space:normal;padding:8px 10px}
+.dlg-row .btn.warn{background:var(--bad);color:#fff}
+@keyframes dlgIn{from{transform:scale(.94);opacity:0}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+<div id="ses" hidden></div>
+<div id="dlg" hidden><div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="dlg-msg"><p id="dlg-msg"></p><div class="dlg-row"><button class="btn" id="dlg-no" type="button"></button><button class="btn pri" id="dlg-yes" type="button"></button></div></div></div>
+<div id="toast" hidden></div>
+
+<script src="js/juzi-core.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ================= 小工具 ================= */
+const $ = s => document.querySelector(s);
+/* 确认框（代替浏览器自带的 confirm）：返回 Promise，点右边的按钮是 true。
+   开着的时候键盘只认 Enter（= 右边）和 Esc（= 左边），不会打进默写的格子里 */
+let dlgEnd = null;
+function ask(msg, yes, no, warn) {
+  if (dlgEnd) dlgEnd(false);
+  return new Promise(res => {
+    const d = $('#dlg'), y = $('#dlg-yes'), n = $('#dlg-no');
+    $('#dlg-msg').textContent = msg; y.textContent = yes || '确定'; n.textContent = no || '取消';
+    y.classList.toggle('warn', !!warn); y.classList.toggle('pri', !warn);
+    const key = e => { e.stopImmediatePropagation(); if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); end(e.key === 'Enter'); } };
+    const end = v => { if (dlgEnd !== end) return; dlgEnd = null; d.hidden = true; y.onclick = n.onclick = d.onclick = null; document.removeEventListener('keydown', key, true); res(v); };
+    dlgEnd = end;
+    y.onclick = () => end(true); n.onclick = () => end(false);
+    d.onclick = e => { if (e.target === d) end(false); };   // 点框外面 = 左边的按钮
+    document.addEventListener('keydown', key, true);
+    d.hidden = false;
+  });
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return fmt(d); };
+const diffDays = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
+const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return /^\d{4}-\d\d-\d\d$/.test(v) ? v : null; })();
+const today = () => FAKE || fmt(new Date());
+const WK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const wk = s => WK[parse(s).getDay()];
+const md = s => { const d = parse(s); return (d.getMonth() + 1) + '/' + d.getDate(); };
+const mdZh = s => { const d = parse(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日'; };
+const rel = s => { const n = diffDays(s, today()); return n === 0 ? '今天' : n === 1 ? '明天' : n === 2 ? '后天' : n === -1 ? '昨天' : n > 0 ? n + ' 天后' : (-n) + ' 天前'; };
+const norm = JZ.norm;
+const kOf = w => JZ.bare(w).toLowerCase();   // 同一句话（不管标点、大小写）
+const PUNCT = /[?!.,;:…]/;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ================= 句子表（data/english-3a-juzi.json，打开页面时读进来） ================= */
+let BOOK = [], BY = {}, bookErr = false;   // BOOK：按单元分好的几块；BY：编号 → 句子
+const X = it => (it && it.sid && BY[it.sid]) || {};   // 句子表里这一句的重点标记、提醒、另一种写法
+
+/* ================= 数据（只存在这台设备的浏览器里） ================= */
+const KEY = 'juzi-v1';
+const DEF = () => ({ v: 1, seq: 1, settings: { perDay: 5, mode: 'paper', ask: 'hear', sfx: true, intervals: [1, 2, 4, 7, 15, 30], reps: 2, gap: 0 }, queue: [], groups: [], sents: {}, days: {}, stars: 0 });
+let canSave = true;
+function load() {
+  try {
+    localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t');
+    const raw = localStorage.getItem(KEY);
+    if (raw) return adopt(JSON.parse(raw));
+  } catch (e) { canSave = false; }
+  return DEF();
+}
+function adopt(s) { const d = DEF(); return Object.assign(d, s, { settings: Object.assign(d.settings, s.settings || {}) }); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { canSave = false; } }
+let st = load();
+// 孩子的名字在「单词小本」的设置里填
+const NAME = (() => { try { const d = JSON.parse(localStorage.getItem('danci-xiaoben-v1')); return (d && d.settings && d.settings.name) || ''; } catch (e) { return ''; } })();
+
+/* 默写到一半的这一轮：每一步都存，退出、关掉页面、没电了都不丢，下次回来接着做 */
+const RKEY = KEY + '-run';
+const RUN_FIELDS = ['kind', 'gid', 'round', 'stage0', 'items', 'mode', 'ask', 'phase', 'li', 'q', 'cur', 'pi', 'sub', 'first', 'retry', 'marks', 'wrongTyped', 'note', 'day'];
+function saveRun() {
+  if (!S || S.phase === 'done') return;
+  const o = { v: 1 }; RUN_FIELDS.forEach(k => { if (S[k] !== undefined) o[k] = S[k]; });
+  try { localStorage.setItem(RKEY, JSON.stringify(o)); } catch (e) {}
+}
+const clearRun = () => { try { localStorage.removeItem(RKEY); } catch (e) {} };
+// 读回来先检查：那一组还在、还没做过；句子都还在。不对就当没有
+function loadRun() {
+  let o; try { o = JSON.parse(localStorage.getItem(RKEY)); } catch (e) { return null; }
+  if (!o || o.v !== 1 || !Array.isArray(o.items) || !o.items.length || !['learn', 'ready', 'test', 'paper', 'check'].includes(o.phase)) return null;
+  if (!['type', 'paper'].includes(o.mode) || !Array.isArray(o.q)) return null;
+  if (o.kind === 'new') { const inQ = new Set(st.queue.map(q => q.id)); if (!o.items.every(x => inQ.has(x.id))) return null; }
+  else if (o.kind === 'review') { const g = st.groups.find(x => x.id === o.gid); if (!g || g.stage !== o.stage0 || !o.items.every(x => st.sents[x.id])) return null; }
+  else if (o.kind === 'err') { if (!o.items.every(x => st.sents[x.id])) return null; }
+  else return null;
+  return o;
+}
+const KIND_ZH = { new: '学新句子', review: '复习默写', err: '错句加练' };
+function runLabel(o) {
+  const n = o.items.length;
+  const where = o.phase === 'learn' ? `学到第 ${o.li + 1}/${n} 句` : o.phase === 'ready' ? '学完了，还没默写'
+    : o.phase === 'check' ? '默写完了，还没对答案' : o.phase === 'paper' ? `默写到第 ${o.pi + 1}/${o.q.length} 句` : `默写了 ${Object.keys(o.first || {}).length}/${n} 句`;
+  const name = o.kind === 'new' && !['learn', 'ready'].includes(o.phase) ? '默写新句子' : KIND_ZH[o.kind];
+  return `${name} · ${o.mode === 'paper' ? '本子上' : '屏幕上打字'} · ${where}`;
+}
+
+/* ================= 艾宾浩斯排期（和背单词一样） =================
+   每组句子有 stage（已完成的复习次数）和 due（下次该默的日期）。
+   intervals 是「学后第几天」：[1,2,4,7,15,30]。晚了几天，后面的日期顺延，不会一下子堆出好几轮。 */
+function nextDue(g) {
+  const off = st.settings.intervals;
+  if (g.stage >= off.length) return null;
+  return addDays(g.last, off[g.stage] - (g.stage ? off[g.stage - 1] : 0));
+}
+/* 错句本：默错 → 明天加练；连续 3 次一遍写对（间隔 1、2、4 天）才毕业 */
+function markSent(w, ok, t) {
+  if (!w) return;
+  w.last = t;
+  if (ok) {
+    w.right = (w.right || 0) + 1;
+    if (w.err) { w.err.streak++; if (w.err.streak >= 3) w.err = null; else w.err.due = addDays(t, w.err.streak === 1 ? 2 : 4); }
+  } else {
+    w.wrong = (w.wrong || 0) + 1;
+    w.err = { streak: 0, due: addDays(t, 1) };
+  }
+}
+function getTasks() {
+  const t = today();
+  const due = st.groups.filter(g => g.due && g.due <= t).sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : 0);
+  const dueIds = new Set(due.map(g => g.id));
+  // 今天要整组复习的句子，错句加练里就不重复出现了
+  const err = Object.keys(st.sents).filter(id => { const w = st.sents[id]; return w.err && w.err.due <= t && !dueIds.has(w.gid); });
+  const c0 = plan()[0];
+  return { t, due, err, learnedToday: st.groups.some(g => g.date === t), fresh: c0 ? st.queue.slice(c0.s, c0.s + c0.n) : [], freshLabel: c0 ? cLabel(c0) : '', done: (st.days[t] || { s: [] }).s };
+}
+/* 待学队列怎么分成每天一组：
+   同一个单元（句型、范文各算一块）放在一起，不和别的混；超过每天的量，就平均分成几天（11 句、每天 5 句 → 4 + 4 + 3）。
+   自己加的句子照旧每天取前 N 句。 */
+function plan() {
+  const q = st.queue, per = st.settings.perDay, out = [], learned = {};
+  Object.values(st.sents).forEach(w => { if (w.u) learned[w.u] = (learned[w.u] || 0) + 1; });
+  let i = 0;
+  while (i < q.length) {
+    const u = q[i].u || '';
+    let j = i; while (j < q.length && (q[j].u || '') === u) j++;
+    if (!u) for (let k = i; k < j; k += per) out.push({ s: k, n: Math.min(per, j - k), u: '' });
+    else {
+      const L = learned[u] || 0, T = L + (j - i), parts = Math.ceil(T / per), base = Math.floor(T / parts), extra = T % parts;
+      let b = 0, k = i;
+      for (let p = 0; p < parts && k < j; p++) {
+        const e = b + base + (p < extra ? 1 : 0);
+        if (e > L) { const n = Math.min(e - Math.max(b, L), j - k); out.push({ s: k, n, u, p: p + 1, of: parts }); k += n; }
+        b = e;
+      }
+      if (k < j) out.push({ s: k, n: j - k, u, p: parts, of: parts });
+      learned[u] = T;
+    }
+    i = j;
+  }
+  return out;
+}
+const cLabel = c => c.u ? c.u + (c.of > 1 ? `（第 ${c.p} 部分，共 ${c.of} 部分）` : '（整块）') : '';
+const cShort = c => c.u ? c.u + (c.of > 1 ? ` · ${c.p}/${c.of}` : '') : '自己加的句子';
+function forecast(n) {
+  const t = today(), off = st.settings.intervals;
+  const days = Array.from({ length: n }, (_, i) => ({ d: addDays(t, i), review: 0, fresh: 0 }));
+  const add = (d, c) => { const i = diffDays(d, t); if (i >= 0 && i < n) days[i].review += c; };
+  st.groups.forEach(g => {
+    if (!g.due) return;
+    let d = g.due < t ? t : g.due;
+    add(d, g.wids.length);
+    for (let s = g.stage + 1; s < off.length; s++) { d = addDays(d, off[s] - off[s - 1]); add(d, g.wids.length); }
+  });
+  const learned = st.groups.some(g => g.date === t), cs = plan();
+  for (let i = learned ? 1 : 0, ci = 0; i < n && ci < cs.length; i++, ci++) {
+    const c = cs[ci].n; days[i].fresh = c; days[i].fu = cShort(cs[ci]);
+    off.forEach(o => add(addDays(days[i].d, o), c));
+  }
+  return days;
+}
+function streak() {
+  let d = today(), n = 0;
+  const has = x => st.days[x] && st.days[x].s.length;
+  if (!has(d)) d = addDays(d, -1);
+  while (has(d)) { n++; d = addDays(d, -1); }
+  return n;
+}
+
+/* ================= 朗读：课本句子用提前做好的音频（audio-en/），放不出来或自己加的句子用设备自带朗读 ================= */
+const player = new Audio();
+let spTok = 0, spTimer = 0;
+function tts(text, onEnd) {
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = .8; if (onEnd) { u.onend = onEnd; u.onerror = onEnd; } speechSynthesis.speak(u); } catch (e) { if (onEnd) onEnd(); }
+}
+// 读 times 遍（默认 1 遍），两遍中间停一下；全部读完再调 onDone，中途被别的朗读打断就不调
+function speak(it, times, onDone) {
+  const tok = ++spTok; clearTimeout(spTimer);
+  try { speechSynthesis.cancel(); } catch (e) {}
+  try { player.pause(); } catch (e) {}
+  let n = 0;
+  const after = () => {
+    if (tok !== spTok) return;
+    if (++n >= (times || 1)) { if (onDone) onDone(); return; }
+    spTimer = setTimeout(() => { if (tok === spTok) sayOnce(it, tok, after); }, 1800);
+  };
+  sayOnce(it, tok, after);
+}
+function sayOnce(it, tok, done) {
+  let fin = false;
+  const text = X(it).say || it.w;
+  const end = () => { if (fin || tok !== spTok) return; fin = true; clearTimeout(spTimer); done(); };
+  // 设备朗读：有的手机读完不报，到点自己往下走
+  const viaTts = () => { clearTimeout(spTimer); tts(text, end); spTimer = setTimeout(end, 3000 + text.length * 130); };
+  if (!it.sid) return viaTts();
+  let fell = false;
+  const fb = () => { if (fell || fin || tok !== spTok) return; fell = true; clearTimeout(spTimer); try { player.pause(); } catch (e) {} viaTts(); };
+  player.onerror = fb;
+  player.onplaying = () => { if (tok === spTok && !fell) { clearTimeout(spTimer); spTimer = setTimeout(end, 30000); } };
+  player.onended = () => { if (tok === spTok && !fell) end(); };
+  player.src = JZ.audioFile(it.sid);
+  const p = player.play();
+  if (p && p.catch) p.catch(e => { if (e && e.name === 'AbortError') return; fb(); });
+  spTimer = setTimeout(fb, 8000);
+}
+const prefetch = it => { if (it && it.sid) fetch(JZ.audioFile(it.sid)).catch(() => {}); };
+let actx;
+function beep(kind) {
+  if (!st.settings.sfx) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const now = actx.currentTime;
+    const notes = kind === 'ok' ? [[880, 0], [1175, .09]] : kind === 'bad' ? [[185, 0]] : [[523, 0], [659, .11], [784, .22], [1047, .33]];
+    notes.forEach(([f, dl]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === 'bad' ? 'triangle' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, now + dl); g.gain.exponentialRampToValueAtTime(.14, now + dl + .02); g.gain.exponentialRampToValueAtTime(.0001, now + dl + .26);
+      o.connect(g); g.connect(actx.destination); o.start(now + dl); o.stop(now + dl + .3);
+    });
+  } catch (e) {}
+}
+
+/* ================= 图标 ================= */
+const svg = (d, extra) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ' + (extra || '') + '>' + d + '</svg>';
+const I = {
+  spk: svg('<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/>', 'width="28" height="28"'),
+  home: svg('<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.7 2.7 4.9-5.6"/>'),
+  plan: svg('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M9.2 10v10M14.8 10v10M8 3v3.5M16 3v3.5"/>'),
+  lib: svg('<path d="M12 6.6C10 5.1 7 4.6 4 5.1v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6.6v13"/>'),
+  settings: svg('<path d="M4.5 7h8M17.5 7h2M4.5 12h2.5M11.5 12h8M4.5 17h7M16.5 17h3"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="14" cy="17" r="2.2"/>')
+};
+const sayBtn = x => `<button class="say" data-a="hear" ${x.sid ? `data-sid="${esc(x.sid)}"` : ''} data-w="${esc(x.w)}" aria-label="听读音">${I.spk}</button>`;
+const enHtml = x => (X(x).core ? '<span class="star" title="加粗的核心重点句">★</span>' : '') + esc(x.w);
+
+/* ================= 页面 ================= */
+let view = ['settings', 'lib', 'plan'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home', draft = '', errDraft = '';
+const TABS = [['home', '今天'], ['plan', '计划表'], ['lib', '句库'], ['settings', '设置']];
+function render(toTop) {
+  $('#app').innerHTML = ({ home: vHome, plan: vPlan, lib: vLib, settings: vSettings })[view]();
+  $('#tabs').innerHTML = TABS.map(([v, n]) => `<button data-a="tab" data-v="${v}" class="${v === view ? 'on' : ''}">${I[v]}${n}</button>`).join('');
+  if (view === 'lib') { const ta = $('#inp'); if (ta) { ta.value = draft; preview(); } const te = $('#errInp'); if (te) te.value = errDraft; }
+  if (toTop) window.scrollTo(0, 0);
+}
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2400);
+}
+const starStr = n => '⭐'.repeat(n);
+const BOOK_RANGE = () => BOOK.length ? `Unit 1–${BOOK[BOOK.length - 1].u.match(/\d+/)[0]}` : 'Unit 1–7';
+
+function vHome() {
+  const T = getTasks(), t = T.t, s = st.settings, off = s.intervals;
+  let h = `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">英语句子</div><div class="dt">${NAME ? esc(NAME) + ' · ' : ''}${mdZh(t)} ${wk(t)}</div></div><div class="chips"><span class="chip" title="连续打卡">🔥 ${streak()} 天</span><span class="chip" title="星星">⭐ ${st.stars}</span></div></header>`;
+  if (!canSave) h += `<div class="warn">这个浏览器现在存不了进度（可能开了无痕模式）。换成普通模式再用，不然关掉就没了。</div>`;
+  if (!st.queue.length && !st.groups.length) {
+    return h + `<div class="card ob"><div class="emo">💬</div><h2>听写、默写英语句子</h2><ol><li><b>家长</b>先到「句库」把要练的句子放进去。课本 ${BOOK_RANGE()} 的主要句型和范文已经整理好了，点一下就能加。</li><li>孩子每天打开「今天」，这里会自动发 ${s.perDay} 句新句子，并排好该复习的旧句子。</li><li>每组句子学完后，在第 ${off.join('、')} 天各默写一次，和背单词一样用艾宾浩斯记忆法。</li></ol><div class="row" style="justify-content:center"><button class="btn pri" data-a="addBook">一键加入 ${BOOK_RANGE()} 的句子</button><button class="btn" data-a="tab" data-v="lib">去句库挑</button></div></div>`;
+  }
+  const seg = (act, cur, opts) => `<div class="seg">` + opts.map(([v, n]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${n}</button>`).join('') + `</div>`;
+  h += `<div class="modebar"><span>怎么出题</span>${seg('ask', s.ask, [['hear', '🎧 听写'], ['zh', '📝 看中文默写']])}</div>`;
+  h += `<div class="modebar"><span>写在哪里</span>${seg('mode', s.mode, [['paper', '✏️ 本子上'], ['type', '⌨️ 屏幕上打字']])}</div>`;
+  const pace = s.ask === 'zh' ? (s.mode === 'paper' ? (nGap() ? `看中文写，每句给 ${nGap()} 秒` : '看中文写，写好了自己点下一句') : '看中文写，不读句子')
+    : `每句读 ${nReps()} 遍${s.mode === 'paper' ? (nGap() ? `，读完隔 ${nGap()} 秒报下一句` : '，写好了自己点下一句') : ''}`;
+  h += `<button class="rh" data-a="tab" data-v="settings">🔊 ${pace} · <u>改</u></button>`;
+
+  const run = loadRun();
+  if (run) h += `<div class="card resume"><div class="task"><div class="ic">📌</div><div class="tx"><div class="t-title">上次没做完</div><div class="t-sub">${esc(runLabel(run))}${run.day && run.day !== t ? '（' + mdZh(run.day) + '）' : ''}</div></div></div><div class="row" style="margin-top:12px"><button class="btn pri" style="flex:1" data-a="resume">接着做</button><button class="btn sm" data-a="dropRun">不要了</button></div></div>`;
+  const todo = [];
+  T.due.forEach(g => {
+    const late = diffDays(t, g.due);
+    todo.push(`<div class="card task rev"><div class="ic">🔁</div><div class="tx"><div class="t-title">复习 ${mdZh(g.date)}的句子</div><div class="t-sub">${g.wids.length} 句 · 第 ${g.stage + 1} 次复习（共 ${off.length} 次）${late > 0 ? ` · <span class="late">晚了 ${late} 天</span>` : ''}</div></div><button class="btn pri" data-a="goRev" data-id="${g.id}">开始</button></div>`);
+  });
+  if (T.err.length) todo.push(`<div class="card task err"><div class="ic">✍️</div><div class="tx"><div class="t-title">错句加练 ${T.err.length} 句</div><div class="t-sub">上次默错的句子，再来一遍</div></div><button class="btn pri" data-a="goErr">开始</button></div>`);
+  if (T.fresh.length && !T.learnedToday) todo.push(`<div class="card task new"><div class="ic">🌱</div><div class="tx"><div class="t-title">今天的新句子 ${T.fresh.length} 句</div><div class="t-sub">${T.freshLabel ? esc(T.freshLabel) : '先学一遍，再默写'}</div><div class="t-words">${T.fresh.map(x => esc(x.w)).join(' · ')}</div></div><button class="btn pri" data-a="goNew">开始</button></div>`);
+
+  if (todo.length) h += `<div class="sec">今天要做的（${todo.length} 项）</div>` + todo.join('');
+  else if (T.done.length) h += `<div class="card allok"><div class="emo">🎉</div><h2>今天的任务全部完成！</h2><p>明天记得再来哦。</p></div>`;
+  else {
+    const nx = st.groups.filter(g => g.due).map(g => g.due).sort()[0];
+    h += `<div class="card allok"><div class="emo">🎈</div><h2>今天没有任务</h2><p>${nx ? '下次复习：' + mdZh(nx) + '（' + rel(nx) + '）' : '所有句子都复习完了'}</p></div>`;
+  }
+  if (T.done.length) {
+    h += `<div class="sec">今天已完成</div>` + T.done.map(x => {
+      const name = x.k === 'new' ? `学了 ${x.n} 句新句子` : x.k === 'review' ? `复习 ${x.gd ? mdZh(x.gd) : ''}的句子（第 ${x.rd} 次）` : `错句加练 ${x.n} 句`;
+      return `<div class="card task done"><div class="ic">✓</div><div class="tx"><div class="t-title">${name}</div><div class="t-sub">一次写对 ${x.r}/${x.n} ${starStr(x.st)}</div></div></div>`;
+    }).join('');
+  }
+  if (T.learnedToday && st.queue.length && !todo.length) h += `<div class="next"><button class="btn sm" data-a="goNew">还想再学一组新句子</button></div>`;
+  if (!st.queue.length) h += `<div class="next">待学的新句子用完了，<button class="btn ghost sm" data-a="tab" data-v="lib">去句库加一些</button></div>`;
+  const tm = forecast(2)[1];
+  if (tm.review || tm.fresh) h += `<div class="next">明天：${tm.review ? '复习 ' + tm.review + ' 句' : ''}${tm.review && tm.fresh ? ' + ' : ''}${tm.fresh ? '新句子 ' + tm.fresh + ' 句' : ''}</div>`;
+  return h;
+}
+
+function vPlan() {
+  const t = today(), off = st.settings.intervals, f = forecast(14);
+  const ws = Object.values(st.sents), nErr = ws.filter(w => w.err).length;
+  const grad = st.groups.filter(g => !g.due).reduce((a, g) => a + g.wids.length, 0);
+  let h = `<h1 class="pg">计划表</h1><p class="lead">每组句子学完后，在第 ${off.join('、')} 天各默写一次。默错的句子进错句本，第二天加练。</p>`;
+  h += `<div class="stats"><div><b>${ws.length}</b>已学</div><div><b>${st.queue.length}</b>待学</div><div><b>${nErr}</b>错句本</div><div><b>${grad}</b>已毕业</div></div>`;
+  h += `<div class="sec">未来两周每天要默多少句</div><div class="days">` + f.map((d, i) => `<div class="day ${i ? '' : 't'}"><span>${i === 0 ? '今天还剩' : i === 1 ? '明天' : wk(d.d)}</span><b>${md(d.d)}</b>${d.review ? `<em class="r">复习 ${d.review}</em>` : ''}${d.fresh ? `<em class="n">新句 ${d.fresh}</em>` : ''}${d.fu ? `<em class="z">${esc(d.fu)}</em>` : ''}${!d.review && !d.fresh ? '<em class="z">休息</em>' : ''}</div>`).join('') + `</div>`;
+  const cs = plan();
+  if (cs.length) {
+    const s0 = st.groups.some(g => g.date === t) ? 1 : 0, MAX = 30;
+    h += `<div class="sec">新句子安排（每天一组，共 ${cs.length} 组）</div><div class="tblw"><table class="plan sched"><thead><tr><th>日期</th><th>学什么</th><th>句数</th></tr></thead><tbody>` +
+      cs.slice(0, MAX).map((c, k) => { const d = addDays(t, s0 + k); return `<tr${k === 0 ? ' class="c-today"' : ''}><td><b>${md(d)}</b> <span class="m">${k + s0 === 0 ? '今天' : k + s0 === 1 ? '明天' : wk(d)}</span></td><td>${esc(cShort(c))}</td><td>${c.n}</td></tr>`; }).join('') +
+      (cs.length > MAX ? `<tr><td colspan="3" class="m">……后面还有 ${cs.length - MAX} 组</td></tr>` : '') +
+      `</tbody></table></div><p class="tip" style="margin-top:8px">每天都学的话，${mdZh(addDays(t, s0 + cs.length - 1))}学完所有新句子。哪天没学，后面整体往后顺延一天。</p>`;
+  }
+  if (!st.groups.length) return h + `<div class="card" style="margin-top:16px"><p class="tip">还没有学过的句子。学完第一组后，这里会出现它的复习表。</p></div>`;
+  h += `<div class="sec"><span>每组句子的复习表</span><button class="btn sm noprint" data-a="print">打印</button></div><div class="tblw"><table class="plan"><thead><tr><th>学习日</th>${off.map(o => `<th>${o} 天后</th>`).join('')}</tr></thead><tbody>`;
+  st.groups.slice().reverse().forEach(g => {
+    h += `<tr><td><b>${md(g.date)}</b> <span class="m">${g.u ? esc(g.u) + ' · ' : ''}${g.wids.length} 句</span></td>`;
+    const base = g.due && g.due < t ? t : g.due;
+    for (let k = 1; k <= off.length; k++) {
+      if (k <= g.stage) { const x = g.hist[k]; h += `<td class="c-done">${x ? md(x.d) : ''} ✓</td>`; }
+      else if (k === g.stage + 1) h += g.due < t ? `<td class="c-late">欠 ${md(g.due)}</td>` : g.due === t ? `<td class="c-today">今天</td>` : `<td class="c-plan">${md(g.due)}</td>`;
+      else h += `<td class="c-plan">${md(addDays(base, off[k - 1] - off[g.stage]))}</td>`;
+    }
+    h += `</tr>`;
+  });
+  h += `</tbody></table></div><div class="legend"><span><i style="background:var(--okbg)"></i>✓ 已默</span><span><i style="background:var(--warm)"></i>今天该默</span><span><i style="background:var(--badbg)"></i>欠着没默</span><span>灰色 = 计划日期（晚默了会顺延）</span></div>`;
+  return h;
+}
+
+const haveSet = () => { const s = new Set(st.queue.map(q => kOf(q.w))); Object.values(st.sents).forEach(w => s.add(kOf(w.w))); return s; };
+function vBook(per, have) {
+  if (!BOOK.length) return `<div class="card"><h3>📘 课本句子</h3><p class="tip">${bookErr ? '句子表没加载出来，检查一下网络。' : '正在加载句子表……'}</p>${bookErr ? '<button class="btn sm" data-a="reloadBook" style="margin-top:10px">再试一次</button>' : ''}</div>`;
+  let total = 0, days = 0, left = 0;
+  const rows = BOOK.map((b, i) => {
+    const n = b.list.length, d = Math.ceil(n / per), inN = b.list.filter(x => have.has(kOf(x.w))).length;
+    total += n; days += d; left += n - inN;
+    const btn = inN === n ? '<span class="ud">✓ 已加入</span>' : `<button class="btn sm" data-a="addUnit" data-i="${i}">${inN ? '加入剩下 ' + (n - inN) + ' 句' : '加入'}</button>`;
+    const list = b.list.map(x => `<div class="wrow">${sayBtn(x)}<span class="tx"><span class="en">${enHtml(x)}</span><span class="zm">${esc(x.m)}${x.tip ? ' · ' + esc(x.tip) : ''}</span></span></div>`).join('');
+    return `<div class="urow${inN === n ? ' in' : ''}${b.essay ? ' ess' : ''}"><details><summary><b>${esc(b.u)}</b>${b.name && !b.essay ? `<span class="un">${esc(b.name)}</span>` : ''}<span class="m">${n} 句 · ${d > 1 ? '分 ' + d + ' 天' : '1 天'}</span></summary><div class="uws">${list}</div></details>${btn}</div>`;
+  }).join('');
+  return `<div class="card"><h3>📘 课本句子<span class="m" style="font-size:14px;font-weight:500;margin-left:6px">${BOOK_RANGE()} · ${total} 句</span></h3>
+    <p class="tip">按 3A 每个单元归纳纸上的「主要句型」和「范文」整理，<span class="star">★</span>是加粗的核心重点句。每块单独成组，不和别的混；超过每天 ${per} 句，就平均分成几天学。点单元名可以看句子、听读音。范文里和句型一模一样的句子会自动跳过。</p>
+    <div class="units">${rows}</div>
+    ${left ? `<button class="btn pri" data-a="addBook" style="margin-top:12px">按顺序全部加入（Unit 1 → ${BOOK_RANGE().slice(7)}）</button>` : ''}
+    <p class="tip" style="margin-top:10px">按每天 ${per} 句新句子，课本句子一共要 <b>${days}</b> 天学完；每组学完后还会按第 ${st.settings.intervals.join('、')} 天回来复习。</p></div>`;
+}
+function vLib() {
+  const per = st.settings.perDay, off = st.settings.intervals, have = haveSet();
+  const errs = Object.keys(st.sents).filter(id => st.sents[id].err).sort((a, b) => st.sents[a].err.due < st.sents[b].err.due ? -1 : 1);
+  let h = `<h1 class="pg">句库<small>家长管理</small></h1>`;
+  h += vBook(per, have);
+  h += `<div class="card"><h3>自己加句子</h3><p class="tip">学校里要默的其他句子可以加在这里。一行一句：英文在前，中文在后（中文可以不写）。自己加的句子用手机自带的声音朗读。</p><textarea id="inp" placeholder="How are you? 你好吗？&#10;I like apples. 我喜欢苹果。" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="pv" id="pv"></div><label class="ck"><input type="checkbox" id="front">排到最前面（下一组就学这些）</label><button class="btn pri" data-a="addSents">加入待学队列</button></div>`;
+  h += `<div class="card" id="errcard"><h3>错句本（${errs.length}）</h3><p class="tip">在这里默错的句子会自动进来，连续 3 次一遍写对才会离开。学校默写里写错的句子，可以在下面自己加。</p>
+    <details class="grp" ${errDraft ? 'open' : ''}><summary>✍️ 把学校写错的句子加进来</summary>
+      <p class="tip" style="margin-top:6px">一行一句，和上面的写法一样。课本里有的句子会自动配上读音。加进来的句子今天就出现在「错句加练」里。</p>
+      <textarea id="errInp" placeholder="It's time for school. 该上学了。" autocapitalize="off" autocorrect="off" spellcheck="false" style="min-height:96px"></textarea>
+      <button class="btn pri" data-a="addErr">加入错句本</button>
+    </details>` +
+    (errs.length ? errs.map(id => { const w = st.sents[id]; return `<div class="wrow">${sayBtn(w)}<span class="tx"><span class="en">${enHtml(w)}</span><span class="zm">${esc(w.m)}<span class="meta"><span class="bdg">错 ${w.wrong} 次</span> ${w.err.due <= today() ? '今天练' : rel(w.err.due) + '练'}</span></span></span><button class="del" data-a="unErr" data-id="${id}" aria-label="移出错句本">✕</button></div>`; }).join('') : '<p class="tip" style="margin-top:8px">现在错句本是空的。</p>') + `</div>`;
+  h += `<div class="card"><h3>待学队列（${st.queue.length}）</h3>`;
+  if (!st.queue.length) h += `<p class="tip">空的。在上面加句子，孩子明天就有新句子学了。</p>`;
+  else {
+    const heads = {}; plan().forEach((c, k) => { heads[c.s] = `第 ${k + 1} 组 · ${cShort(c)} · ${c.n} 句${k === 0 ? '（下一组要学的）' : ''}`; });
+    st.queue.forEach((q, i) => {
+      if (heads[i]) h += `<div class="qh">${esc(heads[i])}</div>`;
+      h += `<div class="wrow"><span class="tx"><span class="en">${enHtml(q)}</span><span class="zm">${q.m ? esc(q.m) : '<i>没填中文</i>'}</span></span><button class="del" data-a="delQ" data-id="${q.id}" aria-label="删除这一句">✕</button></div>`;
+    });
+    h += `<div style="margin-top:10px"><button class="btn ghost sm" data-a="clearQ">清空待学队列</button></div>`;
+  }
+  h += `</div>`;
+  if (st.groups.length) {
+    h += `<div class="card"><h3>已学句子（${Object.keys(st.sents).length}）</h3>` + st.groups.slice().reverse().map(g => {
+      const rows = g.wids.filter(id => st.sents[id]).map(id => { const w = st.sents[id]; return `<div class="wrow">${sayBtn(w)}<span class="tx"><span class="en">${enHtml(w)}</span><span class="zm">${esc(w.m)}${w.wrong ? `<span class="meta"><span class="bdg">错 ${w.wrong} 次</span></span>` : ''}</span></span>${w.err ? '<span class="mk on">在错句本</span>' : `<button class="mk" data-a="markErr" data-id="${id}">写错了</button>`}</div>`; }).join('');
+      return `<details class="grp"><summary>${mdZh(g.date)} · ${g.u ? esc(g.u) + ' · ' : ''}${g.wids.length} 句<span class="m">${g.due ? `已复习 ${g.stage}/${off.length} 次，${g.due < today() ? '该复习了' : '下次：' + rel(g.due)}` : '全部复习完成 🎓'}</span></summary>${rows}<div style="margin-top:8px"><button class="btn ghost sm danger" data-a="delG" data-id="${g.id}">删除这一组</button></div></details>`;
+    }).join('') + `</div>`;
+  }
+  return h;
+}
+
+// 报句节奏：每句读几遍（1–10）、读完隔几秒自动报下一句（0–180，0 = 不自动）
+const numIn = (raw, min, max) => {
+  const t = String(raw == null ? '' : raw).trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  if (!/^\d{1,6}$/.test(t)) return null;
+  return Math.min(max, Math.max(min, parseInt(t, 10)));
+};
+const NUM = { reps: [1, 10], gap: [0, 180] };
+const nReps = () => numIn(st.settings.reps, 1, 10) || 1;
+const nGap = () => numIn(st.settings.gap, 0, 180) || 0;
+const nin = (k, v) => `<input class="nin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-n="${k}" value="${v}" aria-label="${k === 'reps' ? '每句读几遍' : '隔几秒报下一句'}">`;
+
+function vSettings() {
+  const s = st.settings, off = s.intervals, iv = off.join(',');
+  const pre = iv === '1,2,4,7,15,30' ? 'std' : iv === '2,7,15,30' ? 'lite' : 'custom';
+  const seg = (act, cur, opts) => `<div class="seg">` + opts.map(([v, n]) => `<button data-a="${act}" data-v="${v}" class="${String(cur) === v ? 'on' : ''}">${n}</button>`).join('') + `</div>`;
+  let h = `<h1 class="pg">设置<small>家长用</small></h1>`;
+  h += `<div class="card">
+    <div class="set"><span class="lb">每天新句子</span><div class="step"><button data-a="per" data-d="-1" aria-label="减少">−</button><b>${s.perDay}</b><button data-a="per" data-d="1" aria-label="增加">+</button></div><span class="ds">按现在的节奏，坚持一个月后每天大约要默 ${s.perDay * (off.length + 1)} 句（新句子 ${s.perDay} + 复习 ${s.perDay * off.length}）。句子比单词费时间，觉得多就调小。</span></div>
+    <div class="set"><span class="lb">怎么出题</span>${seg('ask', s.ask, [['hear', '听写'], ['zh', '看中文默写']])}<span class="ds">听写：只读英文句子，不给中文。看中文默写：只给中文，不读句子（实在想不起来可以点「听一遍」）。</span></div>
+    <div class="set"><span class="lb">写在哪里</span>${seg('mode', s.mode, [['paper', '本子上'], ['type', '屏幕上打字']])}<span class="ds">本子上：系统报句子，写完后对答案，家长或孩子自己批。屏幕上打字：系统自动判对错，标点不用打；大小写不对、缩写写全了都算对，但会提醒。</span></div>
+    <div class="set"><span class="lb">报句子</span><div class="nrows"><div class="nrow">每句读 ${nin('reps', nReps())} 遍</div><div class="nrow">读完隔 ${nin('gap', nGap())} 秒报下一句</div></div><span class="ds">读几遍填 1 到 10，两遍之间停 2 秒左右。隔几秒填 0 到 180：写在本子上时，读完最后一遍开始数，到点自动报下一句，孩子来不及可以点「等一下」；填 0 就不自动，写好了自己点。看中文默写时不读句子，「隔几秒」从出题就开始数。</span></div>
+    <div class="set"><span class="lb">朗读</span><button class="btn sm" data-a="hear" data-sid="1-1" data-w="What's your goal? I want to speak English well.">试听</button><span class="ds">课本里的句子用提前做好的女声朗读（美式发音），每台手机都一样。自己加的句子用手机自带的声音。</span></div>
+    <div class="set"><span class="lb">音效</span>${seg('sfx', s.sfx, [['true', '开'], ['false', '关']])}</div>
+  </div>`;
+  h += `<div class="card"><h3>复习节奏</h3><p class="tip">学完一组句子后，第几天再默。改了以后，已学的句子也按新节奏往后排。</p>
+    <button class="opt ${pre === 'std' ? 'on' : ''}" data-a="preset" data-v="1,2,4,7,15,30"><b>标准（推荐）</b><span>第 1、2、4、7、15、30 天，共 6 次。头两天忘得最快，所以前面排得密。</span></button>
+    <button class="opt ${pre === 'lite' ? 'on' : ''}" data-a="preset" data-v="2,7,15,30"><b>轻松</b><span>第 2、7、15、30 天，共 4 次。每天量少，但第二天不复习，容易忘得多一些。</span></button>
+    <div class="opt ${pre === 'custom' ? 'on' : ''}" style="cursor:default"><b>自己定</b><span>用逗号隔开，例如 1,3,7,14,30</span><input type="text" data-c="custom" value="${pre === 'custom' ? iv : ''}" placeholder="1,3,7,14,30" inputmode="numeric" style="margin-top:8px"></div>
+  </div>`;
+  h += `<div class="card"><h3>数据备份</h3><p class="tip" style="margin-bottom:12px">句子的进度和背单词存在一起，只在这台设备的这个浏览器里。备份时到「背单词 → 设置 → 导出备份」，导出的文件里英语句子的进度也在。换设备时在那里「导入备份」就都回来了。</p><div class="row"><a class="btn sm" href="./#settings" style="text-decoration:none">去背单词的设置</a><button class="btn sm danger" data-a="reset">清空句子进度</button></div></div>`;
+  h += `<div class="card"><h3>它是怎么安排的</h3><ol class="how"><li>句库里的句子排成一队，每天自动取前 ${s.perDay} 句当新句子：先看、听、读，再照着抄，然后合上默写。</li><li>这一组句子会在第 ${off.join('、')} 天各回来默一次，到期自动出现在「今天」。</li><li>哪天没做，任务会留着并标红；补做后，后面的日期自动顺延。</li><li>默错的句子要照着再写一遍，并进错句本，第二天加练；连续 3 次写对才离开。</li></ol></div>`;
+  h += `<div class="card"><h3>关于</h3><p class="tip">句子按 3A 各单元归纳纸整理，中文意思是自己写的。朗读用开源语音模型 Kokoro（Apache-2.0）在电脑上提前生成，不联网也不收费。</p></div>`;
+  return h;
+}
+
+/* ================= 加句子 ================= */
+function preview() {
+  const ta = $('#inp'), pv = $('#pv'); if (!ta || !pv) return;
+  draft = ta.value;
+  if (!draft.trim()) { pv.innerHTML = ''; return; }
+  const { out, bad } = JZ.parseLines(draft), have = haveSet();
+  const fresh = out.filter(x => !have.has(kOf(x.w))), dup = out.length - fresh.length, noM = fresh.filter(x => !x.m).length;
+  pv.innerHTML = `认出 <b>${fresh.length}</b> 句新句子` + (dup ? `，${dup} 句已经有了会跳过` : '') + (noM ? `，${noM} 句没有中文` : '') + (bad.length ? `<br><span class="bad">看不懂这几行：${bad.slice(0, 3).map(esc).join('、')}${bad.length > 3 ? ' 等' : ''}</span>` : '');
+}
+// 课本里有的句子，配上编号（有读音、提醒、加粗标记）
+const bookMatch = w => { const k = kOf(w); for (const b of BOOK) { const x = b.list.find(y => kOf(y.w) === k); if (x) return x; } return null; };
+/* 学校里写错的句子直接进错句本：
+   已经学过的 → 标成错句；还在待学队列里的 → 从队列拿出来直接加练；完全没见过的 → 新建，只用来加练。 */
+function addErrSents(list) {
+  const t = today(), byW = {};
+  Object.keys(st.sents).forEach(id => { byW[kOf(st.sents[id].w)] = id; });
+  list.forEach(x => {
+    const k = kOf(x.w);
+    let id = byW[k];
+    if (!id) {
+      const qi = st.queue.findIndex(q => kOf(q.w) === k);
+      if (qi >= 0) { const q = st.queue.splice(qi, 1)[0]; id = q.id; st.sents[id] = { w: q.w, m: q.m || x.m, sid: q.sid, gid: null, right: 0, wrong: 0, err: null, last: t, u: q.u || '' }; }
+      else { const b = bookMatch(x.w); id = 's' + (st.seq++); st.sents[id] = Object.assign({ w: b ? b.w : x.w, m: b ? b.m : x.m, gid: null, right: 0, wrong: 0, err: null, last: t, u: '' }, b ? { sid: b.sid } : {}); }
+      byW[k] = id;
+    }
+    const w = st.sents[id];
+    if (x.m && !w.m) w.m = x.m;
+    w.wrong = (w.wrong || 0) + 1; w.err = { streak: 0, due: t };
+  });
+  save(); return list.length;
+}
+function addList(list, front) {
+  const have = haveSet(), seen = new Set();
+  const items = list.filter(x => { const k = kOf(x.w); if (have.has(k) || seen.has(k)) return false; seen.add(k); return true; })
+    .map(x => { const b = x.sid ? x : bookMatch(x.w); return Object.assign({ id: 's' + (st.seq++), w: b ? b.w : x.w, m: b ? b.m : x.m }, b ? { sid: b.sid } : {}, x.u ? { u: x.u } : {}); });
+  if (front) st.queue = items.concat(st.queue); else st.queue = st.queue.concat(items);
+  save(); return items.length;
+}
+// 句子表改过错字的话，已经加进来的句子也跟着改
+function syncBook() {
+  let n = 0;
+  st.queue.concat(Object.values(st.sents)).forEach(x => { const b = x.sid && BY[x.sid]; if (b && (x.w !== b.w || x.m !== b.m)) { x.w = b.w; x.m = b.m; n++; } });
+  if (n) save();
+}
+function loadBook() {
+  bookErr = false;
+  fetch('data/english-3a-juzi.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    BOOK = JZ.sections(d); BY = {}; BOOK.forEach(b => b.list.forEach(x => { BY[x.sid] = x; }));
+    syncBook(); if (!S) render();
+  }).catch(() => { bookErr = true; if (!S) render(); });
+}
+
+/* ================= 默写 / 学习流程 ================= */
+let S = null;
+async function begin(o) {
+  if (!o.items.length) return;
+  const old = loadRun();
+  if (old && !(await ask(`上次还有一组没做完（${runLabel(old)}）。不要那一组了，开始新的吗？`, '开始新的', '先不'))) return;
+  clearRun();
+  S = Object.assign({ mode: st.settings.mode, ask: st.settings.ask, li: 0, q: [], cur: 0, pi: 0, typed: '', shift: false, sub: 'ask', first: {}, retry: {}, marks: {}, timer: 0, day: today() }, o);
+  openSes();
+  if (S.kind === 'new') showLearn(); else initTest();
+}
+function resumeRun() {
+  const o = loadRun(); if (!o) { render(); return toast('上次的记录找不到了'); }
+  S = Object.assign({ ask: 'hear', li: 0, q: [], cur: 0, pi: 0, sub: 'ask', first: {}, retry: {}, marks: {} }, o, { typed: '', shift: false, timer: 0 });
+  openSes();
+  if (S.phase === 'learn') return showLearn();
+  if (S.phase === 'test') {
+    if (S.sub === 'right') return nextQ();   // 这一句已经答对了，直接下一句
+    drawSes();
+    if (S.sub !== 'ask') return speak(curItem());
+    if (qMode(curItem()) === 'hear') speak(curItem(), nReps());
+    return;
+  }
+  drawSes();
+  if (S.phase === 'paper') paperSay();
+}
+function openSes() { if (!(history.state && history.state.ses)) pushSesState(); }
+/* 手机的返回手势 / 返回键：默写的过程中不直接离开，先问一句 */
+let popSelf = 0;
+function pushSesState() { try { history.pushState({ ses: 1 }, ''); } catch (e) {} }
+function dropSesState() { try { if (history.state && history.state.ses) { popSelf++; history.back(); } } catch (e) {} }
+const quitMsg = () => `先退出吗？刚才做的已经存好了（${runLabel(S)}）。下次回来在「今天」点「接着做」，从这里接着来。`;
+// 弹框问的时候，先停住「自动报下一句」的倒数；选了接着做，再从停的地方接着数
+function holdAuto() { if (!S || !S.cd) return () => {}; const left = S.left; stopAuto(); paintAuto(); return () => { if (S && !S.paused && !S.cd) armAuto(left); }; }
+async function askQuit() {
+  if (!S) return;
+  if (S.phase === 'done') return endSes();
+  const resume = holdAuto();
+  if (await ask(quitMsg(), '先退出', '接着做')) { if (S) { saveRun(); endSes(); } } else resume();
+}
+window.addEventListener('popstate', () => {
+  if (popSelf) { popSelf--; return; }
+  if (!S) return;
+  pushSesState();   // 先留在原地，等回答
+  askQuit();
+});
+const pick = x => Object.assign({ id: x.id, w: x.w, m: x.m }, x.sid ? { sid: x.sid } : {}, x.u ? { u: x.u } : {});
+function startNew() { const c = plan()[0]; if (!c) return; begin({ kind: 'new', items: st.queue.slice(c.s, c.s + c.n).map(pick) }); }
+function startReview(gid) {
+  const g = st.groups.find(x => x.id === gid); if (!g) return;
+  begin({ kind: 'review', gid, round: g.stage + 1, stage0: g.stage, items: g.wids.filter(id => st.sents[id]).map(id => pick(Object.assign({ id }, st.sents[id]))) });
+}
+function startErr() { begin({ kind: 'err', items: getTasks().err.map(id => pick(Object.assign({ id }, st.sents[id]))) }); }
+const typing = () => !!S && ((S.phase === 'learn' && S.mode === 'type') || (S.phase === 'test' && (S.sub === 'ask' || S.sub === 'copy')));
+const curItem = () => S.items[S.phase === 'paper' ? S.q[S.pi] : S.cur];
+// 这一句怎么出题：看中文默写，但没有中文的句子只能听写
+const qMode = it => S.ask === 'zh' && it.m ? 'zh' : 'hear';
+const judgeOf = (typed, it) => JZ.judge(typed, { w: it.w, alt: X(it).alt });
+
+function showLearn() { S.phase = 'learn'; S.cur = S.li; S.typed = ''; S.shift = false; drawSes(); speak(curItem()); prefetch(S.items[S.li + 1]); }
+function learnNext() { S.li++; if (S.li >= S.items.length) { S.phase = 'ready'; drawSes(); } else showLearn(); }
+function initTest() {
+  const idx = S.items.map((_, i) => i);
+  // 范文的句子按原来的顺序默，连起来就是一段话；别的打乱顺序
+  S.q = S.items.every(x => / 范文$/.test(x.u || '')) ? idx : shuffle(idx);
+  if (S.mode === 'paper') { S.phase = 'paper'; S.pi = 0; drawSes(); paperSay(); }
+  else { S.phase = 'test'; nextQ(); }
+}
+function nextQ() {
+  clearTimeout(S.timer);
+  if (!S.q.length) return finish();
+  S.cur = S.q.shift(); S.typed = ''; S.shift = false; S.sub = 'ask';
+  drawSes();
+  if (qMode(curItem()) === 'hear') speak(curItem(), nReps()); else spTok++;
+  if (S.q.length) prefetch(S.items[S.q[0]]);
+}
+function answer(ok, typed, note) {
+  const it = S.items[S.cur];
+  if (!(S.cur in S.first)) S.first[S.cur] = ok;
+  if (ok) {
+    S.sub = 'right'; S.note = note || '';
+    beep('ok'); drawSes(); S.timer = setTimeout(nextQ, S.note ? 2600 : 1100);
+  } else {
+    S.sub = 'copy'; S.wrongTyped = typed; S.typed = ''; S.shift = false;
+    beep('bad'); drawSes(); speak(it);
+  }
+}
+function confirmTyped() {
+  const it = S.items[S.cur], a = norm(S.typed), r = judgeOf(a, it);
+  if (S.phase === 'learn') { if (r.ok) { beep('ok'); learnNext(); } else shake(); return; }
+  if (S.sub === 'copy') {
+    if (!r.ok) return shake();
+    S.retry[S.cur] = (S.retry[S.cur] || 0) + 1;
+    if (S.retry[S.cur] <= 2) S.q.push(S.cur);   // 错的句子排到最后再考，最多再考两回
+    return nextQ();
+  }
+  if (!a) return shake();
+  answer(r.ok, a, r.note);
+}
+function press(k, phys) {
+  if (!typing()) return;
+  if (k === 'enter') return confirmTyped();
+  if (k === 'del') S.typed = S.typed.slice(0, -1);
+  else if (k === 'shift') S.shift = !S.shift;
+  else if (S.typed.length < 160) {
+    if (k === ' ' && (!S.typed || S.typed.endsWith(' '))) return;
+    S.typed += (!phys && S.shift) ? k.toUpperCase() : k;
+    if (!phys) S.shift = false;
+  }
+  paintLine();
+}
+// 句首自动大写：刚开始打、或者上一句的句号后面，⇧ 自动按下
+function autoShift() { if (!S || S.phys) return; const t = S.typed; if (!t || /[.?!]\s*$/.test(t)) S.shift = true; }
+function paintLine() {
+  const t = $('#typed'); if (t) t.textContent = S.typed;
+  const kb = $('.kb'); if (kb) kb.classList.toggle('up', !!S.shift);
+}
+function shake() {
+  const w = $('#wl'); if (!w) return;
+  w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); beep('bad');
+}
+function finish() {
+  const t = today(), total = S.items.length, wrongs = [];
+  let right = 0;
+  S.items.forEach((it, i) => { if (S.first[i]) right++; else wrongs.push(it); });
+  const stars = right === total ? 3 : right / total >= .8 ? 2 : 1;
+  let g = null;
+  if (S.kind === 'new') {
+    const ids = new Set(S.items.map(x => x.id));
+    st.queue = st.queue.filter(q => !ids.has(q.id));
+    const u = S.items[0].u && S.items.every(x => x.u === S.items[0].u) ? S.items[0].u : '';
+    g = { id: 'g' + (st.seq++), date: t, wids: S.items.map(x => x.id), stage: 0, last: t, due: null, hist: [{ d: t, r: right, n: total }], u };
+    g.due = nextDue(g); st.groups.push(g);
+    S.items.forEach(it => { st.sents[it.id] = Object.assign({ w: it.w, m: it.m, gid: g.id, right: 0, wrong: 0, err: null, last: t, u: it.u || '' }, it.sid ? { sid: it.sid } : {}); });
+  } else if (S.kind === 'review') {
+    g = st.groups.find(x => x.id === S.gid);
+    if (g) { g.hist.push({ d: t, r: right, n: total }); g.stage++; g.last = t; g.due = nextDue(g); }
+  }
+  S.items.forEach((it, i) => markSent(st.sents[it.id], !!S.first[i], t));
+  (st.days[t] || (st.days[t] = { s: [] })).s.push({ k: S.kind, r: right, n: total, st: stars, gd: g ? g.date : null, rd: S.round || 0 });
+  st.stars += stars; save(); clearRun();
+  S.res = { right, total, stars, wrongs, g };
+  S.phase = 'done'; drawSes(); beep('win');
+  if (stars === 3) confetti();
+}
+/* 写在本子上：听写时每句读 N 遍；隔的秒数不是 0 时，读完开始倒数，到 0 自动报下一句。
+   看中文默写时不读，出题就开始倒数。「等一下」停住倒数；最后一句不倒数（写完自己点「对答案」） */
+const autoOn = () => !!S && S.phase === 'paper' && nGap() > 0 && S.pi < S.q.length - 1;
+function stopAuto() { if (S) { clearInterval(S.cd); S.cd = 0; } }
+function paperSay(times) {
+  stopAuto();
+  const it = curItem();
+  if (qMode(it) === 'zh' && !times) { spTok++; S.reading = false; prefetch(S.items[S.q[S.pi + 1]]); return armAuto(); }
+  S.reading = true; paintAuto();
+  speak(it, times || nReps(), () => { if (!S || S.phase !== 'paper') return; S.reading = false; armAuto(); });
+  prefetch(S.items[S.q[S.pi + 1]]);
+}
+function armAuto(left) {
+  stopAuto();
+  if (!autoOn() || S.paused || S.reading) return paintAuto();
+  const g = nGap(), pi = S.pi;
+  S.left = left || g;
+  S.cd = setInterval(() => {
+    if (!S || S.pi !== pi || !S.cd) return;
+    if (--S.left <= 0) { stopAuto(); A.pnext(); return; }
+    paintAuto();
+  }, 1000);
+  paintAuto();
+}
+function paintAuto() {
+  const el = $('#auto'); if (!el) return;
+  if (!S || S.phase !== 'paper' || !nGap() || S.pi >= S.q.length - 1) { el.innerHTML = ''; return; }
+  const g = nGap();
+  if (S.paused) { el.innerHTML = `<span>停住了，写好了点下面的按钮</span><button class="btn sm" data-a="autoGo">▶ 接着自动报</button>`; return; }
+  if (S.cd) {
+    const b = el.querySelector('.cd b'), bar = el.querySelector('.cdbar i'), to = Math.max(0, S.left - 1) / g * 100 + '%';
+    if (b && bar) { b.textContent = S.left; bar.style.width = to; return; }
+    el.innerHTML = `<span class="cd"><b>${S.left}</b>秒后报下一句</span><i class="cdbar"><i style="width:${S.left / g * 100}%"></i></i><button class="btn sm" data-a="autoStop">⏸ 等一下</button>`;
+    requestAnimationFrame(() => { const x = el.querySelector('.cdbar i'); if (x) x.style.width = to; });
+    return;
+  }
+  el.innerHTML = `<span>读完隔 ${g} 秒报下一句</span><button class="btn sm" data-a="autoStop">⏸ 等一下</button>`;
+}
+function endSes(fromBack) {
+  if (!fromBack) dropSesState();
+  stopAuto();
+  if (S) clearTimeout(S.timer);
+  S = null; spTok++; clearTimeout(spTimer);
+  try { player.pause(); speechSynthesis.cancel(); } catch (e) {}
+  const el = $('#ses'); el.hidden = true; el.innerHTML = '';
+  document.body.classList.remove('in-ses'); render(true);
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const cols = ['#FF9A4D', '#FFC83D', '#1F9D57', '#8FC1EC', '#F08C8C'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('i'); c.className = 'cf';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${cols[i % 5]};animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 4200);
+  }
+}
+
+/* ---------- 界面拼装 ---------- */
+const szOf = w => w.length <= 24 ? 1 : w.length <= 56 ? 2 : 3;
+const sline = (html, w, cls) => `<div class="sl sz${szOf(w)} ${cls || ''}">${html}</div>`;
+const wline = w => `<div class="sl sz${szOf(w)}" id="wl"><span id="typed"></span><span class="caret"></span></div>`;
+const namesRow = it => { const n = JZ.namesIn(it.w); return n.length ? `<div class="nm">句子里的名字：${n.map(x => `<b>${esc(x)}</b>`).join('、')}</div>` : ''; };
+// 听写：只给声音（和人名的拼法），让孩子自己在脑子里过一遍
+const hearRow = it => `<div class="hear"><button class="spk lg" data-a="say" aria-label="再听一遍">${I.spk}</button><div class="zh dim">听句子，写下来</div>${namesRow(it)}</div>`;
+// 看中文默写：只给中文；实在想不起来可以听一遍
+const zhRow = it => `<div class="hear"><div class="zs big">${esc(it.m)}</div><button class="btn sm" data-a="say">🔊 听一遍</button></div>`;
+const qRow = it => qMode(it) === 'zh' ? zhRow(it) : hearRow(it);
+const askRow = it => `<div class="ask"><div class="zs">${it.m ? esc(it.m) : '<span class="m">（没有中文）</span>'}</div><button class="spk" data-a="say" aria-label="再听一遍">${I.spk}</button></div>`;
+const tipRow = it => { const x = X(it); return (x.tip ? `<div class="itip">💡 ${esc(x.tip)}</div>` : '') + (x.alt && x.alt.length ? `<div class="itip">也可以写成：${x.alt.map(esc).join(' / ')}</div>` : ''); };
+const topBar = (done, total, label) => `<div class="s-top"><button class="x" data-a="quit" aria-label="退出">✕</button><div class="bar"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></div><span class="cnt">${label}</span></div>`;
+function kbd(off, w) {
+  const row = s => s.split('').map(c => `<button class="k k-l" data-k="${c}">${c}</button>`).join('');
+  const digits = JZ.digitsIn(w || '').map(d => `<button class="k k-sm" data-k="${d}">${d}</button>`).join('');
+  return `<div class="kb ${off ? 'off' : ''}"><div class="kr">${row('qwertyuiop')}</div><div class="kr r2">${row('asdfghjkl')}</div><div class="kr"><button class="k k-fn" data-k="shift" aria-label="大写">⇧</button>${row('zxcvbnm')}<button class="k k-fn" data-k="del" aria-label="删除">⌫</button></div><div class="kr"><button class="k k-sm" data-k="'">'</button>${digits}<button class="k k-sp" data-k=" ">空格</button><button class="k k-ok" data-k="enter">确定</button></div></div>`;
+}
+function diff(typed, target) {
+  const a = typed.toLowerCase(), b = target.toLowerCase(), n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const ka = [], kb = []; let i = 0, j = 0;
+  while (i < n && j < m) { if (a[i] === b[j]) { ka[i] = kb[j] = true; i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++; }
+  for (let x = 0; x < m; x++) if (PUNCT.test(target[x]) || target[x] === ' ') kb[x] = true;   // 标点不用打，就不标红
+  return { you: typed.split('').map((c, x) => ka[x] ? esc(c) : '<s>' + esc(c) + '</s>').join(''), ans: target.split('').map((c, x) => kb[x] ? esc(c) : '<b>' + esc(c) + '</b>').join('') };
+}
+const KIND = { new: '默写新句子', review: '复习默写', err: '错句加练' };
+function sLearn() {
+  const it = curItem(), n = S.items.length, core = X(it).core;
+  let h = topBar(S.li, n, (S.li + 1) + '/' + n) + `<div class="s-mid"><div class="tag new">学新句子${core ? ' · ★ 重点句' : ''}</div>${sline(esc(it.w), it.w, 'model')}${askRow(it)}${tipRow(it)}`;
+  if (S.mode === 'type') return h + `<div class="hint">大声读 3 遍，再照着打一遍（标点不用打）</div>${wline(it.w)}</div>${kbd(false, it.w)}`;
+  return h + `<div class="hint">大声读 3 遍，在本子上抄一遍</div></div><div class="s-bot"><button class="btn pri big s-primary" data-a="lnext">${S.li + 1 < n ? '抄好了，下一句' : '都学完了'}</button></div>`;
+}
+function sReady() {
+  const n = S.items.length;
+  const how = S.ask === 'zh' ? '看中文' : '听句子';
+  return topBar(n, n, n + '/' + n) + `<div class="s-mid mid"><div class="emo">💪</div><h2>${n} 句新句子都学过啦</h2><p class="hint">现在不看答案，${how}${S.mode === 'paper' ? '在本子上' : ''}默写一遍。</p></div><div class="s-bot"><button class="btn pri big s-primary" data-a="startTest">开始默写</button></div>`;
+}
+function sTest() {
+  const it = curItem(), n = S.items.length, done = Object.keys(S.first).length;
+  const again = S.sub === 'ask' && (S.cur in S.first);
+  let h = topBar(done, n, done + '/' + n) + `<div class="s-mid"><div class="tag ${S.kind}">${KIND[S.kind]}${again ? ' · 再试一次' : ''}</div>${S.sub === 'ask' ? qRow(it) : askRow(it)}`;
+  if (S.sub === 'copy') {
+    const d = S.wrongTyped ? diff(S.wrongTyped, it.w) : null;
+    h += `<div class="fb bad">${d ? `你写的是 <span class="you">${d.you}</span><br>正确的是` : '没关系，看看正确的写法'}</div>${sline(d ? d.ans : esc(it.w), it.w, 'model')}${tipRow(it)}<div class="hint">照着打一遍，等会儿再考你</div>${wline(it.w)}`;
+  } else if (S.sub === 'right') {
+    h += `${sline(esc(it.w), it.w, 'ok')}<div class="fb good">✓ 写对啦！${S.note ? '<div class="hint">' + esc(S.note) + '</div>' : ''}</div>`;
+  } else {
+    h += `${wline(it.w)}<div class="hint">标点不用打，空格要打</div><div class="s-act"><button class="btn ghost sm" data-a="idk">不会写，看答案</button></div>`;
+  }
+  return h + `</div>` + kbd(S.sub === 'right', it.w);
+}
+function sPaper() {
+  const n = S.q.length, it = curItem(), zh = qMode(it) === 'zh';
+  return topBar(S.pi, n, (S.pi + 1) + '/' + n) + `<div class="s-mid mid"><div class="tag ${S.kind}">${KIND[S.kind]} · 写在本子上</div><div class="num">第 ${S.pi + 1} 句</div>${zh ? zhRow(it) : hearRow(it)}<div class="hint">${zh ? '看中文，把英文句子写在本子上' : '听清楚，把句子写在本子上'}，记得写序号。<br>开头大写，句末的标点别忘了。</div><div class="auto" id="auto"></div></div><div class="s-bot">${S.pi > 0 ? '<button class="btn" data-a="pprev">上一句</button>' : ''}<button class="btn pri big s-primary" data-a="pnext">${S.pi + 1 < n ? '写好了，下一句' : '全部写完，对答案'}</button></div>`;
+}
+function sCheck() {
+  const n = S.q.length;
+  return topBar(n, n, '对答案') + `<div class="s-mid top"><h2 style="text-align:center">对答案</h2><p class="hint">一句一句对，大小写和标点也要看。写错的点一下，会变成红色。</p><div class="chk">` + S.q.map((idx, k) => { const it = S.items[idx], bad = !!S.marks[idx]; return `<button class="crow ${bad ? 'bad' : ''}" data-a="mark" data-i="${idx}"><span class="no">${k + 1}</span><span class="tx"><span class="en">${esc(it.w)}</span><span class="zm">${esc(it.m)}</span></span><span class="res">${bad ? '✗ 错了' : '✓ 对'}</span></button>`; }).join('') + `</div></div><div class="s-bot"><button class="btn pri big s-primary" data-a="checked">批改完成</button></div>`;
+}
+function sDone() {
+  const r = S.res, off = st.settings.intervals.length;
+  const title = r.stars === 3 ? '太棒了，全对！' : r.stars === 2 ? '很不错！' : '继续加油！';
+  let h = `<div class="s-mid mid"><div class="stars">${[1, 2, 3].map(i => `<span class="${i <= r.stars ? '' : 'no'}">⭐</span>`).join('')}</div><h2 class="res-h">${title}</h2><p class="res-p">${r.total} 句，一次写对 <b>${r.right}</b> 句</p>`;
+  if (r.wrongs.length) h += `<div class="wl"><div class="wl-h">这 ${r.wrongs.length} 句进了错句本，明天再练${S.mode === 'paper' ? '；现在先在本子上订正一遍' : ''}</div>` + r.wrongs.map(w => `<div class="wrow">${sayBtn(w)}<span class="tx"><span class="en">${esc(w.w)}</span><span class="zm">${esc(w.m)}</span></span></div>`).join('') + `</div>`;
+  if (r.g) h += `<p class="hint">${r.g.due ? `这组句子下次默写：${mdZh(r.g.due)}（${rel(r.g.due)}）` : `这组句子 ${off} 次复习全部完成，毕业啦 🎓`}</p>`;
+  return h + `</div><div class="s-bot"><button class="btn pri big s-primary" data-a="close">回到今天</button></div>`;
+}
+function drawSes() {
+  const el = $('#ses'); el.hidden = false; document.body.classList.add('in-ses');
+  if (typing() && !S.typed) autoShift();
+  el.innerHTML = `<div class="s-wrap">` + ({ learn: sLearn, ready: sReady, test: sTest, paper: sPaper, check: sCheck, done: sDone })[S.phase]() + `</div>`;
+  paintLine(); paintAuto();
+  if (S.phase === 'done') clearRun(); else saveRun();
+}
+
+/* ================= 事件 ================= */
+const A = {
+  tab(el) { view = el.dataset.v; render(true); },
+  mode(el) { st.settings.mode = el.dataset.v; save(); render(); },
+  ask(el) { st.settings.ask = el.dataset.v; save(); render(); },
+  goNew() { startNew(); }, goRev(el) { startReview(el.dataset.id); }, goErr() { startErr(); },
+  say() { if (!S || S.phase === 'done') return; if (S.phase === 'paper') paperSay(1); else speak(curItem()); },   // 本子上：再听一遍，倒数重新开始
+  autoStop() { if (!S) return; S.paused = true; stopAuto(); paintAuto(); },
+  autoGo() { if (!S) return; S.paused = false; armAuto(S.left > 0 ? S.left : 0); },
+  hear(el) { speak(el.dataset.sid ? (BY[el.dataset.sid] || { sid: el.dataset.sid, w: el.dataset.w }) : { w: el.dataset.w }); },
+  quit() { askQuit(); },
+  resume() { resumeRun(); },
+  async dropRun() { if (!(await ask('上次没做完的那一组不要了？那一组的句子还会留在「今天」里，可以重新做。', '不要了', '留着', true))) return; clearRun(); render(); },
+  close() { endSes(); },
+  idk() { if (typing() && S.sub === 'ask') answer(false, ''); },
+  lnext() { learnNext(); },
+  startTest() { initTest(); },
+  pnext() { stopAuto(); S.paused = false; S.left = 0; S.pi++; if (S.pi >= S.q.length) { S.phase = 'check'; spTok++; drawSes(); } else { drawSes(); paperSay(); } },
+  pprev() { if (S.pi > 0) { stopAuto(); S.paused = false; S.left = 0; S.pi--; drawSes(); paperSay(); } },
+  mark(el) { const i = el.dataset.i; S.marks[i] = !S.marks[i]; el.classList.toggle('bad', S.marks[i]); el.querySelector('.res').textContent = S.marks[i] ? '✗ 错了' : '✓ 对'; saveRun(); },
+  checked() { S.items.forEach((_, i) => { S.first[i] = !S.marks[i]; }); finish(); },
+  reloadBook() { loadBook(); render(); },
+  addSents() {
+    const { out, bad } = JZ.parseLines($('#inp').value);
+    if (!out.length) return toast(bad.length ? '看不懂：' + bad.slice(0, 2).join('、') : '先在框里写上句子');
+    const n = addList(out, $('#front').checked);
+    if (n) { draft = ''; toast('已加入 ' + n + ' 句'); } else toast('这些句子都已经有了');
+    render();
+  },
+  addUnit(el) {
+    const b = BOOK[+el.dataset.i]; if (!b) return;
+    const n = addList(b.list, false);
+    toast(n ? `${b.u} 已加入 ${n} 句` : '这一块的句子都已经有了'); render();
+  },
+  addBook() {
+    if (!BOOK.length) return toast(bookErr ? '句子表没加载出来，检查网络后刷新页面' : '句子表还在加载，等一下再点');
+    let n = 0; BOOK.forEach(b => { n += addList(b.list, false); });
+    toast(n ? `课本句子已加入 ${n} 句，按单元排好了` : '课本句子都已经加过了'); render();
+  },
+  addErr() {
+    const { out, bad } = JZ.parseLines($('#errInp').value);
+    if (!out.length) return toast(bad.length ? '看不懂：' + bad.slice(0, 2).join('、') : '先在框里写上写错的句子');
+    const n = addErrSents(out);
+    errDraft = ''; render();
+    toast(`已加入错句本 ${n} 句，今天就能练` + (bad.length ? `；看不懂的 ${bad.length} 行没加` : ''));
+  },
+  markErr(el) {
+    const w = st.sents[el.dataset.id]; if (!w) return;
+    w.wrong = (w.wrong || 0) + 1; w.err = { streak: 0, due: today() }; save(); render();
+    toast('已加入错句本，今天就能练');
+  },
+  async unErr(el) {
+    const id = el.dataset.id, w = st.sents[id]; if (!w) return;
+    if (!(await ask(`把「${w.w}」移出错句本？`, '移出', '不了'))) return;
+    w.err = null;
+    if (!w.gid) delete st.sents[id];   // 只是为了加练才加进来的句子，移出后就不留了
+    save(); render();
+  },
+  delQ(el) { st.queue = st.queue.filter(q => q.id !== el.dataset.id); save(); render(); },
+  async clearQ() { if (await ask('清空待学队列里的 ' + st.queue.length + ' 句？已学的句子不受影响。', '清空', '不了', true)) { st.queue = []; save(); render(); } },
+  async delG(el) {
+    const g = st.groups.find(x => x.id === el.dataset.id);
+    if (!g || !(await ask('删除 ' + mdZh(g.date) + ' 学的这 ' + g.wids.length + ' 句和它们的复习记录？删了不能恢复。', '删除', '不了', true))) return;
+    g.wids.forEach(id => { delete st.sents[id]; }); st.groups = st.groups.filter(x => x !== g); save(); render();
+  },
+  per(el) { st.settings.perDay = Math.max(2, Math.min(15, st.settings.perDay + (+el.dataset.d))); save(); render(); },
+  sfx(el) { st.settings.sfx = el.dataset.v === 'true'; save(); render(); beep('ok'); },
+  preset(el) { setIntervals(el.dataset.v); },
+  print() { window.print(); },
+  async reset() { if (await ask('清空英语句子的全部进度（单词、语文、数学不受影响）？这个操作不能恢复。', '清空', '不了', true) && await ask('再确认一次：真的清空句子进度吗？', '真的清空', '不了', true)) { st = DEF(); save(); clearRun(); view = 'home'; render(true); } }
+};
+function setIntervals(text) {
+  const a = Array.from(new Set(String(text).split(/[^\d]+/).filter(Boolean).map(Number).filter(n => n >= 1 && n <= 365))).sort((x, y) => x - y).slice(0, 10);
+  if (!a.length) { toast('请写成 1,3,7,14,30 这样'); return render(); }
+  // 已学的句子换算到新节奏：看它已经复习到「学后第几天」，新节奏里不晚于这一天的都算做过
+  const old = st.settings.intervals;
+  st.groups.forEach(g => {
+    const p = g.stage ? old[Math.min(g.stage, old.length) - 1] : 0;
+    g.stage = a.filter(o => o <= p).length;
+    g.hist = [g.hist[0]].concat(g.stage ? g.hist.slice(1).slice(-g.stage) : []);
+    g.due = g.stage >= a.length ? null : addDays(g.last, Math.max(1, a[g.stage] - p));
+  });
+  st.settings.intervals = a;
+  save(); render(); toast('复习节奏改成：第 ' + a.join('、') + ' 天');
+}
+const C = {
+  custom(el) { if (el.value.trim()) setIntervals(el.value); }
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && A[el.dataset.a]) A[el.dataset.a](el, e); });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.c; if (k && C[k]) C[k](e.target); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'inp') preview(); else if (e.target.id === 'errInp') errDraft = e.target.value;
+  const k = e.target.dataset && e.target.dataset.n;
+  if (NUM[k]) { const v = numIn(e.target.value, NUM[k][0], NUM[k][1]); if (v != null) { st.settings[k] = v; save(); } }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.n; if (!NUM[k]) return;
+  const raw = numIn(e.target.value, 0, 1e6), v = numIn(e.target.value, NUM[k][0], NUM[k][1]);
+  if (v == null) { e.target.value = k === 'reps' ? nReps() : nGap(); return toast('请填一个整数'); }
+  if (raw !== v) toast(k === 'reps' ? '读几遍：填 1 到 10' : '隔几秒：填 0 到 180');
+  st.settings[k] = v; save(); e.target.value = v;
+});
+document.addEventListener('pointerdown', e => {
+  const k = e.target.closest('[data-k]'); if (!k || !S) return;
+  e.preventDefault(); k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 110);
+  S.phys = false; press(k.dataset.k, false); if (k.dataset.k !== 'shift') { autoShift(); paintLine(); }
+});
+document.addEventListener('keydown', e => {
+  if (!S || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (!typing()) { if (k === 'Enter') { const b = $('#ses .s-primary'); if (b) { e.preventDefault(); b.click(); } } return; }
+  S.phys = true;
+  if (k === 'Enter') press('enter'); else if (k === 'Backspace') press('del');
+  else if (k.length === 1 && /[a-zA-Z0-9' \-,.?!]/.test(k)) press(k, true); else return;
+  e.preventDefault();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (S && S.phase === 'paper' && autoOn()) { S.paused = true; S.reading = false; stopAuto(); paintAuto(); } return; }   // 锁屏或切出去：倒数停住
+  if (!S) render();
+});
+
+render();
+loadBook();
+})();
+</script>
+</body>
+</html>

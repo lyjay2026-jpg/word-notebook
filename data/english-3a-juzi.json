@@ -1,0 +1,170 @@
+{
+  "about": "英语 3A 句子：按 Unit 1–7 归纳纸上的「主要句型」和「范文」整理。core = 归纳纸上加粗的核心重点句；alt = 也算对的另一种写法；tip = 提醒；say = 朗读时念的文字（只影响声音，不影响显示和判对错）。中文是自己写的意思。",
+  "units": [
+    {
+      "u": 1, "name": "",
+      "todo": "TODO：单元标题照片上没拍到，请核对后填进 name",
+      "sents": [
+        { "en": "What's your goal? I want to speak English well.", "zh": "你的目标是什么？我想把英语说好。", "core": true },
+        { "en": "It's time for school.", "zh": "该上学了。" },
+        { "en": "We're back at school.", "zh": "我们回到学校了。" },
+        { "en": "Let's study hard and play hard.", "zh": "我们一起努力学，也痛快地玩。" },
+        { "en": "This is James. He's from New Zealand.", "zh": "这是 James。他来自新西兰。" },
+        { "en": "James, what's your goal for the new term?", "zh": "James，你新学期的目标是什么？", "core": true },
+        { "en": "I want to make some new friends.", "zh": "我想交一些新朋友。", "core": true },
+        { "en": "Let's make a goal leaf. OK!", "zh": "我们来做一片目标树叶吧。好的！" },
+        { "en": "I want to be a good football player.", "zh": "我想成为一名好的足球运动员。", "core": true },
+        { "en": "How can you do it?", "zh": "你要怎么做到呢？" },
+        { "en": "I can make a plan and follow it.", "zh": "我可以订一个计划，并照着做。", "core": true }
+      ],
+      "essay": [
+        { "en": "This is my goal.", "zh": "这是我的目标。" },
+        { "en": "I want to speak English well.", "zh": "我想把英语说好。" },
+        { "en": "I can make a plan and follow it.", "zh": "我可以订一个计划，并照着做。" },
+        { "en": "I can listen and read every day.", "zh": "我可以每天听一听、读一读。" },
+        { "en": "I can do it.", "zh": "我能做到。" }
+      ]
+    },
+    {
+      "u": 2, "name": "",
+      "todo": "TODO：单元标题照片上没拍到，请核对后填进 name",
+      "sents": [
+        { "en": "I'm good at using the computer.", "zh": "我擅长用电脑。", "core": true, "alt": ["I am good at using the computer."] },
+        { "en": "I'm good at English.", "zh": "我擅长英语。", "core": true, "alt": ["I am good at English."] },
+        { "en": "You are good at running.", "zh": "你擅长跑步。", "core": true },
+        { "en": "You are good at helping your classmates.", "zh": "你很会帮助同学。", "core": true },
+        { "en": "He is good at running.", "zh": "他擅长跑步。", "core": true },
+        { "en": "She is good at telling stories.", "zh": "她擅长讲故事。", "core": true },
+        { "en": "What's wrong?", "zh": "怎么了？", "core": true },
+        { "en": "It doesn't matter.", "zh": "没关系。", "core": true },
+        { "en": "It's cool!", "zh": "真酷！", "core": true },
+        { "en": "We are proud of you!", "zh": "我们为你骄傲！", "core": true }
+      ],
+      "essay": [
+        { "en": "Hello! I'm Shenshen.", "zh": "你好！我是 Shenshen。" },
+        { "en": "I'm good at telling stories.", "zh": "我擅长讲故事。" },
+        { "en": "My friend Xiaopu is good at playing football.", "zh": "我的朋友 Xiaopu 擅长踢足球。" },
+        { "en": "He is good at singing too.", "zh": "他也擅长唱歌。" },
+        { "en": "I'm proud of Xiaopu.", "zh": "我为 Xiaopu 骄傲。" },
+        { "en": "I'm proud of myself.", "zh": "我为自己骄傲。" }
+      ]
+    },
+    {
+      "u": 3, "name": "Our garden",
+      "sents": [
+        { "en": "What's this? It's a carrot plant. It has green leaves.", "zh": "这是什么？是一棵胡萝卜。它长着绿色的叶子。", "core": true },
+        { "en": "I can see some orange trees and tomatoes.", "zh": "我能看到一些橘子树和西红柿。" },
+        { "en": "What's that? It's a sunflower.", "zh": "那是什么？是一棵向日葵。", "core": true },
+        { "en": "Bees help the plants.", "zh": "蜜蜂帮助植物。" },
+        { "en": "Let's help the plants too.", "zh": "我们也来帮帮植物吧。" },
+        { "en": "This place is for trees. You can see orange trees here.", "zh": "这块地方是种树的。在这里能看到橘子树。" },
+        { "en": "Is it a tomato plant?", "zh": "它是一棵番茄苗吗？", "tip": "可以用 Yes. 或 No. 回答" },
+        { "en": "Who likes strawberries?", "zh": "谁喜欢草莓？" },
+        { "en": "Xinxin, what are you doing?", "zh": "Xinxin，你在做什么？" },
+        { "en": "Let me grow some tea leaves for them.", "zh": "让我为他们种一些茶叶吧。" },
+        { "en": "Where are the tea leaves?", "zh": "茶叶在哪里？" }
+      ],
+      "essay": [
+        { "en": "This is my school garden.", "zh": "这是我们学校的花园。" },
+        { "en": "I can see some flowers in it.", "zh": "我能在里面看到一些花。" },
+        { "en": "I like the sunflower.", "zh": "我喜欢向日葵。" },
+        { "en": "It is orange.", "zh": "它是橙色的。" },
+        { "en": "It is beautiful.", "zh": "它很漂亮。" }
+      ]
+    },
+    {
+      "u": 4, "name": "Water",
+      "sents": [
+        { "en": "I make plants grow.", "zh": "我让植物生长。", "core": true },
+        { "en": "I can be ice to keep food nice.", "zh": "我能变成冰，让食物保持新鲜。", "core": true },
+        { "en": "There are some water drops on the leaves.", "zh": "叶子上有一些水滴。" },
+        { "en": "It's so cold today.", "zh": "今天真冷。" },
+        { "en": "Where does the ice come from? It comes from water vapour and water.", "zh": "冰是从哪里来的？它来自水蒸气和水。", "core": true },
+        { "en": "When it is hot, water becomes water vapour.", "zh": "天热的时候，水变成水蒸气。" },
+        { "en": "When it is cold, water vapour becomes water.", "zh": "天冷的时候，水蒸气变成水。" },
+        { "en": "When it is very cold, water becomes ice.", "zh": "天很冷的时候，水变成冰。" },
+        { "en": "Where do the water drops go?", "zh": "水滴去哪儿了？", "core": true },
+        { "en": "They're like sweets.", "zh": "它们像糖果一样。" },
+        { "en": "Water is in the air, clouds, rain and snow.", "zh": "空气、云、雨和雪里都有水。" }
+      ],
+      "essay": [
+        { "en": "Look at picture A.", "zh": "看图 A。" },
+        { "en": "This is ice.", "zh": "这是冰。" },
+        { "en": "In Picture B, this is water.", "zh": "在图 B 里，这是水。" },
+        { "en": "It comes from the ice.", "zh": "它是冰变来的。" },
+        { "en": "It's so cool!", "zh": "真酷啊！" }
+      ]
+    },
+    {
+      "u": 5, "name": "I can help",
+      "sents": [
+        { "en": "I can help with cooking.", "zh": "我能帮忙做饭。", "core": true },
+        { "en": "When Mum and Dad are busy, I'm ready to help.", "zh": "爸爸妈妈忙的时候，我随时准备帮忙。" },
+        { "en": "I am young and small. But I can help with the chores.", "zh": "我年纪小，个子小。可是我能帮忙做家务。" },
+        { "en": "Take my seat, please.", "zh": "请坐我的座位吧。" },
+        { "en": "Thank you. You're welcome.", "zh": "谢谢你。不客气。" },
+        { "en": "Excuse me, where is Shanghai No.1 School?", "zh": "打扰一下，上海第一学校在哪里？", "core": true, "say": "Excuse me, where is Shanghai Number One School?", "tip": "No.1 是 Number One 的缩写，点和 1 都要写" },
+        { "en": "Oh, it's just over there.", "zh": "哦，就在那边。", "core": true },
+        { "en": "What are you doing, Mum?", "zh": "妈妈，你在做什么？" },
+        { "en": "I give my old clothes to people in need.", "zh": "我把旧衣服送给需要的人。", "core": true },
+        { "en": "I can give them my old toys.", "zh": "我可以把旧玩具送给他们。", "core": true, "alt": ["I can give my old toys to them."] },
+        { "en": "How can you help?", "zh": "你能怎么帮忙？" }
+      ],
+      "essay": [
+        { "en": "I'm a good helper.", "zh": "我是个好帮手。" },
+        { "en": "At home, I can do the dishes.", "zh": "在家里，我会洗碗。" },
+        { "en": "I can clean the table.", "zh": "我会擦桌子。" },
+        { "en": "On the bus, I can give my seat to others.", "zh": "在公交车上，我会给别人让座。" },
+        { "en": "At school, I can help clean the blackboard.", "zh": "在学校，我会帮忙擦黑板。" },
+        { "en": "I like helping people.", "zh": "我喜欢帮助别人。" }
+      ]
+    },
+    {
+      "u": 6, "name": "How do you feel?",
+      "sents": [
+        { "en": "Sometimes you're happy. Sometimes you're sad.", "zh": "有时候你很开心，有时候你很难过。", "core": true },
+        { "en": "Do you like it?", "zh": "你喜欢它吗？", "core": true, "tip": "回答：Yes, I do. / No, I don't." },
+        { "en": "Are you happy?", "zh": "你开心吗？", "core": true, "tip": "回答：Yes, I am.（这里的 I am 不能缩写）/ No, I'm not." },
+        { "en": "I want to try the big wheel.", "zh": "我想去坐摩天轮。" },
+        { "en": "What a pity!", "zh": "真可惜！", "core": true, "tip": "感叹句，句末是感叹号" },
+        { "en": "How do you feel? I'm happy.", "zh": "你感觉怎么样？我很开心。", "core": true },
+        { "en": "How do you feel? We're tired.", "zh": "你们感觉怎么样？我们很累。", "core": true },
+        { "en": "I don't know.", "zh": "我不知道。" },
+        { "en": "Where is my English book?", "zh": "我的英语书在哪儿？" },
+        { "en": "It's OK to feel unhappy.", "zh": "不开心也没关系。", "core": true, "tip": "It's + 形容词 + to + 动词原形" },
+        { "en": "What can I do?", "zh": "我能做什么呢？" }
+      ],
+      "essay": [
+        { "en": "Dear Mr Tree,", "zh": "亲爱的树先生：", "tip": "书信开头，名字后面是逗号" },
+        { "en": "I can't answer this question.", "zh": "我答不出这道题。" },
+        { "en": "I feel bad.", "zh": "我心里很难受。" },
+        { "en": "What can I do?", "zh": "我能怎么办呢？" },
+        { "en": "Maybe I can ask my friend.", "zh": "也许我可以问问我的朋友。" },
+        { "en": "Maybe I can read some books.", "zh": "也许我可以读一些书。" },
+        { "en": "Yours, Minmin", "zh": "你的 Minmin", "tip": "书信结尾：Yours, 后面写自己的名字" }
+      ]
+    },
+    {
+      "u": 7, "name": "Jobs",
+      "sents": [
+        { "en": "What do you want to be? I want to be a police officer.", "zh": "你想成为什么样的人？我想当一名警察。", "core": true },
+        { "en": "What's your dream job? My dream job is a writer. I like telling stories.", "zh": "你梦想的职业是什么？我梦想当一名作家。我喜欢讲故事。", "core": true },
+        { "en": "I want to make cars, trains and ... spaceships!", "zh": "我想造汽车、火车，还有……宇宙飞船！", "core": true },
+        { "en": "Food brings people together.", "zh": "美食让人们相聚在一起。" },
+        { "en": "They help us learn about space.", "zh": "他们帮我们了解太空。" },
+        { "en": "It's very difficult to be an astronaut.", "zh": "当一名航天员很不容易。", "core": true },
+        { "en": "They live and work on the Tiangong Space Station.", "zh": "他们在天宫空间站上生活和工作。" },
+        { "en": "What are their dream jobs?", "zh": "他们梦想的职业是什么？" },
+        { "en": "What do they like doing?", "zh": "他们喜欢做什么？" }
+      ],
+      "essay": [
+        { "en": "In my group, Xiaopu likes playing football.", "zh": "在我们小组里，Xiaopu 喜欢踢足球。" },
+        { "en": "His dream job is a football player.", "zh": "他梦想当一名足球运动员。" },
+        { "en": "Yaoyao likes singing.", "zh": "Yaoyao 喜欢唱歌。" },
+        { "en": "Her dream job is a singer.", "zh": "她梦想当一名歌手。" },
+        { "en": "Minmin likes cooking.", "zh": "Minmin 喜欢做饭。" },
+        { "en": "His dream job is a chef.", "zh": "他梦想当一名厨师。" }
+      ]
+    }
+  ]
+}
