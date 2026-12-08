@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="数学">
+<meta name="theme-color" content="#FFF7E8">
+<title>数学 · 周长</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23CFE7FB'/%3E%3Crect x='14' y='18' width='36' height='28' fill='none' stroke='%23F0641E' stroke-width='6'/%3E%3C/svg%3E">
+<style>
+/* 配色和按钮跟「单词小本」「语文听写」一样。
+   全站约定：周长 = 橙色的线，面积 = 蓝色的一片。 */
+:root{
+  --paper:#FFF7E8; --card:#fff; --ink:#23304A; --muted:#6B7489; --soft:#EFE6D3;
+  --pri:#FF9A4D; --warm:#FFE9C7; --ok:#1F9D57; --okbg:#DFF5E8; --bad:#D63A40; --badbg:#FFE4E2; --star:#FFC83D; --sky:#E1F1FF;
+  --peri:#F0641E; --peri2:#F5A524; --area:#CFE7FB; --area-line:#5AA3E6;
+  --zh:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --round:"Yuanti SC","YouYuan",var(--zh);
+  --num:"SF Pro Rounded",ui-rounded,"Arial Rounded MT Bold",var(--round);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--zh);color:var(--ink);background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
+body.in-ses{overflow:hidden}
+button{font-family:inherit;color:inherit;touch-action:manipulation}
+h1,h2,h3{font-family:var(--round);margin:0}
+p{margin:0}
+
+#app{max-width:720px;margin:0 auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.back{display:inline-flex;align-items:center;min-height:36px;font-size:14.5px;font-weight:700;color:var(--muted);text-decoration:none;border:2px solid var(--soft);border-radius:999px;padding:2px 12px;background:#fff;margin-bottom:8px}
+.hi{font-family:var(--round);font-size:25px;font-weight:700;line-height:1.25}
+.dt{color:var(--muted);font-size:14px;margin-top:2px}
+.chips{display:flex;gap:6px;flex-shrink:0;padding-top:44px}
+.chip{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;box-shadow:0 4px 0 var(--ink);margin-bottom:16px}
+.card h3{font-size:18px;margin-bottom:6px}
+.tip{font-size:14px;color:var(--muted)}
+.warn{background:var(--badbg);border:2px solid var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+
+.btn{font-family:var(--round);font-size:17px;font-weight:700;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:10px 18px;min-height:48px;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .06s,box-shadow .06s;white-space:nowrap}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{background:var(--soft);color:var(--muted);transform:none;cursor:default}
+.btn.pri{background:var(--pri)}
+.btn.big{font-size:19px;padding:12px 20px;flex:1;min-height:54px}
+.btn.sm{font-size:14.5px;padding:5px 12px;min-height:44px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;min-height:46px;padding:6px 12px;font-size:15.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--pri)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:12px 0;flex-wrap:wrap}
+.set .lb{font-weight:700}
+
+/* ---------- 底部导航 ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:2px solid var(--ink);display:flex;justify-content:center;padding:0 8px env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:170px;border:0;background:none;padding:7px 0 6px;font-size:12.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+.tabs svg{width:26px;height:26px;padding:3px 10px;box-sizing:content-box;border-radius:10px}
+.tabs button.on{color:var(--ink)} .tabs button.on svg{background:var(--pri)}
+
+/* ---------- 周长实验室 ---------- */
+.lab-q{font-size:17px;margin-bottom:8px}
+.lab-q b{color:var(--peri)}
+.board{width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.board text{font-family:var(--round);font-weight:700}
+.handle{cursor:grab}
+.dims{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.dim{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dim .nm{font-size:15px;font-weight:700}
+.step{display:flex;width:100%;max-width:200px;align-items:center;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.step button{flex-shrink:0;border:0;background:var(--warm);width:46px;height:46px;font-size:24px;font-weight:700;cursor:pointer;padding:0}
+.step button:disabled{opacity:.35}
+.step b{flex:1;min-width:0;text-align:center;font-size:17px;font-family:var(--round);white-space:nowrap}
+.ctl{display:flex;gap:10px;margin-top:14px}
+.walk{font-family:var(--round);font-size:19px;font-weight:700;text-align:center;min-height:30px;margin-top:6px}
+.walk b{color:var(--peri);font-family:var(--num);font-size:24px}
+.eqs{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.eq{background:#FFFBF4;border:2px solid var(--soft);border-radius:12px;padding:8px 12px;animation:rise .35s}
+.eq .f{font-family:var(--num);font-size:22px;font-weight:700;letter-spacing:.5px;line-height:1.5}
+.eq .f .t{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;vertical-align:top}
+.eq .f .t small{font-family:var(--zh);font-size:12px;font-weight:700;letter-spacing:0}
+.eq .n{font-size:15px;color:var(--muted);margin-top:2px}
+.cL{color:var(--peri)} .cW{color:#C98200}
+.eq.now{border-color:var(--peri);background:#FFF3EA}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.rhyme{text-align:center;font-family:var(--round);font-weight:700;font-size:16px;color:var(--muted);margin-top:12px}
+.rhyme .p{color:var(--peri)} .rhyme .a{color:var(--area-line)}
+
+/* ---------- 练习 ---------- */
+.pcard .big-ic{font-size:40px;line-height:1.2}
+.log{font-size:14.5px;color:var(--muted);margin-top:8px}
+.log div{padding:4px 0;border-bottom:1.5px solid var(--soft)} .log div:last-child{border:0}
+
+#ses{position:fixed;inset:0;z-index:20;background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;display:flex;justify-content:center;overscroll-behavior:none}
+.s-wrap{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
+.s-top{display:flex;align-items:center;gap:10px}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:17px;line-height:1;cursor:pointer;flex-shrink:0;padding:0}
+.bar{flex:1;height:16px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.cnt{font-weight:700;font-size:15px;min-width:48px;text-align:right}
+.s-mid{flex:1;min-height:0;overflow-y:auto;padding:10px 2px;display:flex;flex-direction:column;gap:10px}
+.s-mid.mid{justify-content:center;align-items:center;text-align:center}
+.s-bot{padding-top:8px;display:flex;gap:10px}
+.qt{font-size:18px;line-height:1.6;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px}
+.fig{width:100%;max-height:30vh;display:block}
+.fig text{font-family:var(--round);font-weight:700}
+.ans{display:flex;align-items:center;gap:10px}
+.disp{flex:1;min-height:54px;border:2px solid var(--ink);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 14px;font-family:var(--num);font-size:28px;font-weight:700}
+.disp .u{font-family:var(--zh);font-size:18px;color:var(--muted)}
+.disp .ph{font-family:var(--zh);font-size:15px;color:#B9B2A2;font-weight:500}
+.disp.bad{border-color:var(--bad);animation:shake .32s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.units{display:flex;gap:8px;flex-wrap:wrap}
+.units button{flex:1;min-width:64px;min-height:44px;border:2px solid var(--ink);border-radius:11px;background:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.units button.on{background:var(--sky);box-shadow:inset 0 0 0 2px var(--area-line)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.kp button{min-height:50px;border:2px solid var(--ink);border-radius:11px;background:#fff;box-shadow:0 3px 0 var(--ink);font-family:var(--num);font-size:24px;font-weight:700;cursor:pointer;padding:0}
+.kp button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.kp .fn{background:var(--soft);font-family:var(--zh);font-size:18px}
+.kp .go{grid-column:span 2;background:var(--pri);font-family:var(--round);font-size:19px}
+.fb{border-radius:12px;padding:10px 12px;font-size:16.5px;border:2px solid}
+.fb.hint{background:#FFF3EA;border-color:var(--peri)}
+.fb.hint b{color:var(--peri)}
+.fb.good{background:var(--okbg);border-color:var(--ok)}
+.fb.good b{color:var(--ok);font-size:19px}
+.fb.show{background:var(--sky);border-color:var(--area-line)}
+.fb .sol{font-family:var(--num);font-weight:700;font-size:18px;margin-top:4px}
+.fb .sol div{margin-top:2px}
+.miniCtl{display:flex;gap:8px;justify-content:center}
+
+.stars{font-size:54px;line-height:1.1;letter-spacing:6px}
+.stars span{display:inline-block;animation:pop .45s backwards}
+.stars span:nth-child(2){animation-delay:.18s} .stars span:nth-child(3){animation-delay:.36s}
+.stars .no{filter:grayscale(1);opacity:.28}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}}
+.res-h{font-size:26px;margin-top:6px}
+.res-p{font-size:17px}
+.wl{width:100%;max-width:380px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;text-align:left;font-size:15.5px}
+.wl b{display:block;font-size:14px;color:var(--peri);margin-bottom:2px}
+
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-size:14.5px;z-index:40;max-width:86vw;text-align:center}
+@media (max-height:720px){ .kp button{min-height:44px} .qt{font-size:16.5px;padding:8px 12px} .fig{max-height:24vh} }
+@media (prefers-reduced-motion:reduce){ .eq,.stars span,.disp.bad{animation:none!important} }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+<div id="ses" hidden></div>
+<div id="toast" hidden></div>
+
+<script src="js/shuxue-core.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ================= 小工具 ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= 进度（只存在这台设备的浏览器里，「单词小本」导出备份时会一起带上） ================= */
+const KEY = 'shuxue-v1';
+const DEF = () => ({ v: 1, settings: { sfx: true }, lab: { l: 6, w: 4 }, stars: 0, log: [], seed: 0 });
+let canSave = true;
+function load() {
+  try {
+    localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t');
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const s = JSON.parse(raw), d = DEF(); return Object.assign(d, s, { settings: Object.assign(d.settings, s.settings || {}), lab: Object.assign(d.lab, s.lab || {}) }); }
+  } catch (e) { canSave = false; }
+  return DEF();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { canSave = false; } }
+let st = load();
+
+let actx;
+function beep(kind) {
+  if (!st.settings.sfx) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const now = actx.currentTime;
+    const notes = kind === 'ok' ? [[880, 0], [1175, .09]] : kind === 'bad' ? [[185, 0]] : kind === 'tick' ? [[660, 0]] : [[523, 0], [659, .11], [784, .22], [1047, .33]];
+    notes.forEach(([f, dl]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === 'bad' ? 'triangle' : 'sine'; o.frequency.value = f;
+      const vol = kind === 'tick' ? .04 : kind === 'bad' ? .08 : .14;
+      g.gain.setValueAtTime(.0001, now + dl); g.gain.exponentialRampToValueAtTime(vol, now + dl + .02); g.gain.exponentialRampToValueAtTime(.0001, now + dl + (kind === 'tick' ? .08 : .26));
+      o.connect(g); g.connect(actx.destination); o.start(now + dl); o.stop(now + dl + .3);
+    });
+  } catch (e) {}
+}
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2400);
+}
+
+/* ================= 画长方形和蚂蚁 =================
+   坐标：一格 = cell 个单位，左上角是 (0,0)。蚂蚁从左上角出发，顺时针走：上边（长）→ 右边（宽）→ 下边（长）→ 左边（宽）。 */
+// 沿着边走了 s 格时的位置和方向
+function posAt(L, W, s) {
+  if (s <= L) return [s, 0, 0];
+  s -= L; if (s <= W) return [L, s, 90];
+  s -= W; if (s <= L) return [L - s, W, 180];
+  s -= L; return [0, W - Math.min(s, W), 270];
+}
+function walkedPts(L, W, s) {
+  const corners = [[L, 0], [L, W], [0, W], [0, 0]], cum = [L, L + W, 2 * L + W, 2 * L + 2 * W], out = [[0, 0]];
+  for (let i = 0; i < 4; i++) { if (s >= cum[i]) out.push(corners[i]); else { const p = posAt(L, W, s); out.push([p[0], p[1]]); break; } }
+  return out;
+}
+// 自己画的小蚂蚁（头朝右）
+const ANT = `<g stroke="#3B2A20" stroke-width=".55" stroke-linecap="round" fill="none"><path class="legs" d="M-1.2 0L-2.6-2.6M-1.2 0L-2.8 2.6M.3 0L.1-3M.3 0L.1 3M1.4 0L2.8-2.5M1.4 0L2.8 2.5"/><path d="M3.6-.5L5.2-2.2M3.6.5L5.2 2.2"/></g><ellipse cx="-2.5" cy="0" rx="2" ry="1.5" fill="#4A3426"/><ellipse cx=".35" cy="0" rx="1.25" ry=".95" fill="#4A3426"/><circle cx="3" cy="0" r="1.2" fill="#4A3426"/><circle cx="3.5" cy="-.45" r=".3" fill="#fff"/>`;
+
+// 静态的部分：方格、长方形（蓝色一片）、边长标签
+function figStatic(o) {
+  const { L, W, cell: c } = o, bw = (o.boardL || L) * c, bh = (o.boardW || W) * c;
+  let g = '';
+  if (o.board) {   // 实验室：整块方格板，一格 = 1 厘米
+    for (let i = 0; i <= o.boardL; i++) g += `<line x1="${i * c}" y1="0" x2="${i * c}" y2="${bh}"/>`;
+    for (let j = 0; j <= o.boardW; j++) g += `<line x1="0" y1="${j * c}" x2="${bw}" y2="${j * c}"/>`;
+    g = `<g stroke="#E8DDC8" stroke-width=".5">${g}</g>`;
+  }
+  let s = g + `<rect x="0" y="0" width="${L * c}" height="${W * c}" fill="var(--area)" opacity="${o.fill === false ? 0 : .75}"/>`;
+  if (o.grid) {   // 长方形里面的小方格
+    let gl = '';
+    for (let i = 1; i < L; i++) gl += `<line x1="${i * c}" y1="0" x2="${i * c}" y2="${W * c}"/>`;
+    for (let j = 1; j < W; j++) gl += `<line x1="0" y1="${j * c}" x2="${L * c}" y2="${j * c}"/>`;
+    s += `<g stroke="#A9CFF0" stroke-width=".5">${gl}</g>`;
+  }
+  s += `<rect x="0" y="0" width="${L * c}" height="${W * c}" fill="none" stroke="var(--peri)" stroke-width="${c * .08}" stroke-dasharray="${c * .3} ${c * .2}" opacity=".55"/>`;
+  const fs = o.fs || 5;
+  if (o.top) s += `<text x="${L * c / 2}" y="${-fs * .7}" text-anchor="middle" font-size="${fs}" fill="var(--peri)">${esc(o.top)}</text>`;
+  if (o.side) s += `<text transform="translate(${-fs * .75} ${W * c / 2}) rotate(-90)" text-anchor="middle" font-size="${fs}" fill="#C98200">${esc(o.side)}</text>`;
+  if (o.startFlag) s += `<circle cx="0" cy="0" r="${c * .16}" fill="var(--peri)"/><text x="${-fs * .3}" y="${-fs * .7}" text-anchor="end" font-size="${fs * .8}" fill="var(--muted)">起点</text>`;
+  return s;
+}
+// 动的部分：走过的橙线、蚂蚁、成对的边高亮
+function figDyn(o, s, hl, tt) {
+  const { L, W, cell: c } = o, sw = c * .22;
+  let out = '';
+  const P = 2 * (L + W);
+  if (hl === 'pairs' || hl === 'square') {
+    const col = hl === 'square' ? ['var(--peri)', 'var(--peri)'] : ['var(--peri)', 'var(--peri2)'];
+    out += `<path d="M0 0H${L * c}M0 ${W * c}H${L * c}" stroke="${col[0]}" stroke-width="${sw * 1.4}" stroke-linecap="round"/>`;
+    out += `<path d="M${L * c} 0V${W * c}M0 0V${W * c}" stroke="${col[1]}" stroke-width="${sw * 1.4}" stroke-linecap="round"/>`;
+  } else if (hl === 'half') {
+    out += `<path d="M0 ${W * c}H${L * c}V0" fill="none" stroke="var(--peri)" stroke-width="${sw * .7}" stroke-dasharray="${c * .25} ${c * .2}" opacity=".6"/>`;
+    out += `<path d="M0 0H${L * c}V${W * c}" fill="none" stroke="var(--peri)" stroke-width="${sw * 1.5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const fs = o.fs || 5;
+    out += `<text x="${L * c * .55}" y="${W * c * .5 + fs * .35}" text-anchor="middle" font-size="${fs}" fill="var(--peri)">半圈 = 长 + 宽</text>`;
+  } else if (s > 0) {
+    const pts = walkedPts(L, W, Math.min(s, P)).map(p => p[0] * c + ' ' + p[1] * c).join(' L');
+    out += `<path d="M${pts}" fill="none" stroke="var(--peri)" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  if (s > 0 && s < P && !hl) {
+    const [x, y, d] = posAt(L, W, s), k = c / 10 * 1.15, wig = Math.sin((tt || 0) * 22) * 7;
+    out += `<g transform="translate(${x * c} ${y * c}) rotate(${d}) scale(${k})"><g transform="rotate(${wig * .15})">${ANT}</g></g>`;
+  }
+  return out;
+}
+
+/* ================= 动画时间线 =================
+   画面只由时间 t 决定：暂停 = t 不走；重播 = t 回到 0；改长宽 = 停下并回到 0。 */
+function makeClock(draw, onState) {
+  let t = 0, playing = false, last = 0, raf = 0, end = 1;
+  const loop = now => {
+    if (!playing) return;
+    t += Math.min(.1, (now - last) / 1000); last = now;
+    if (t >= end) { t = end; playing = false; draw(t); onState(); return; }
+    draw(t); raf = requestAnimationFrame(loop);
+  };
+  return {
+    get t() { return t; }, get playing() { return playing; }, get done() { return t >= end; },
+    setEnd(e) { end = e; },
+    play() { if (playing) return; if (t >= end) t = 0; playing = true; last = performance.now(); raf = requestAnimationFrame(loop); onState(); },
+    pause() { playing = false; cancelAnimationFrame(raf); onState(); },
+    stop() { playing = false; cancelAnimationFrame(raf); t = 0; draw(0); onState(); },
+    skipToEnd() { playing = false; cancelAnimationFrame(raf); t = end; draw(t); onState(); }
+  };
+}
+// 蚂蚁走一圈（或半圈），再一步一步出算式
+function timeline(L, W, kind) {
+  const sides = kind === 'half' ? [L, W] : [L, W, L, W], dist = sides.reduce((a, b) => a + b, 0);
+  const per = clamp(5.5 / dist, .14, .45), pause = .35, legs = [];
+  let t = .3;
+  sides.forEach((len, i) => { legs.push({ i, t0: t, t1: t + len * per, len }); t += len * per + pause; });
+  const steps = [];
+  if (kind === 'loop') {
+    if (L === W) steps.push({ k: 'sum', at: t + .1 }, { k: 'square', at: t + 2.6 });   // 正方形：四条边一样长，直接 边长 × 4
+    else steps.push({ k: 'sum', at: t + .1 }, { k: 'pairs', at: t + 2.6 }, { k: 'half', at: t + 6.2 });
+  } else steps.push({ k: 'sol', at: t + .2 });
+  return { legs, dist, steps, end: steps[steps.length - 1].at + (kind === 'loop' ? 3 : 1) };
+}
+function walkedAt(tl, t) {
+  let s = 0, done = 0;
+  for (const g of tl.legs) {
+    if (t >= g.t1) { s += g.len; done++; } else { if (t > g.t0) s += g.len * (t - g.t0) / (g.t1 - g.t0); break; }
+  }
+  return { s, done };
+}
+
+/* ================= 图标 ================= */
+const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const I = {
+  lab: svg('<rect x="4" y="6" width="16" height="12" rx="1"/><circle cx="4" cy="6" r="1.6" fill="currentColor"/><path d="M8 6h4"/>'),
+  prac: svg('<path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13 7l4 4"/>'),
+  set: svg('<path d="M4.5 7h8M17.5 7h2M4.5 12h2.5M11.5 12h8M4.5 17h7M16.5 17h3"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="14" cy="17" r="2.2"/>')
+};
+
+/* ================= 页面 ================= */
+let view = 'lab';
+const TABS = [['lab', '周长实验室'], ['prac', '练习'], ['set', '设置']];
+function render(toTop) {
+  if (lab) { lab.clock.pause(); lab = null; }
+  $('#app').innerHTML = ({ lab: vLab, prac: vPrac, set: vSet })[view]();
+  $('#tabs').innerHTML = TABS.map(([v, n]) => `<button data-a="tab" data-v="${v}" class="${v === view ? 'on' : ''}">${I[v]}${n}</button>`).join('');
+  if (view === 'lab') mountLab();
+  if (toTop) window.scrollTo(0, 0);
+}
+const header = () => `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">数学 · 周长</div><div class="dt">三年级 · 长方形和正方形的周长</div></div><div class="chips"><span class="chip" title="星星">⭐ ${st.stars}</span></div></header>`;
+
+/* ---------- 周长实验室 ---------- */
+let lab = null;
+const BL = 10, BW = 8, CELL = 10;   // 方格板：长最多 10 格，宽最多 8 格
+function vLab() {
+  return header() + (canSave ? '' : `<div class="warn">这个浏览器现在存不了进度（可能开了无痕模式）。</div>`) + `<div class="card">
+    <p class="lab-q" id="labq"></p>
+    <svg class="board" id="board" viewBox="-16 -13 ${BL * CELL + 26} ${BW * CELL + 22}" aria-label="方格板上的长方形，一格是 1 厘米"><g id="bst"></g><g id="bdy"></g><g id="bhd"></g></svg>
+    <div class="tip" style="text-align:center">一格是 1 厘米。拖右下角的圆点，或者用下面的按钮改长和宽。</div>
+    <div class="dims">
+      <div class="dim"><span class="nm cL">长</span><div class="step"><button data-a="dim" data-k="l" data-d="-1" aria-label="长减 1">−</button><b id="vl"></b><button data-a="dim" data-k="l" data-d="1" aria-label="长加 1">＋</button></div></div>
+      <div class="dim"><span class="nm cW">宽</span><div class="step"><button data-a="dim" data-k="w" data-d="-1" aria-label="宽减 1">−</button><b id="vw"></b><button data-a="dim" data-k="w" data-d="1" aria-label="宽加 1">＋</button></div></div>
+    </div>
+    <div class="ctl" id="ctl"></div>
+    <div class="walk" id="walk"></div>
+    <div class="eqs" id="eqs"></div>
+    <p class="rhyme"><span class="p">周长一条线</span>，<span class="a">面积一大片</span></p>
+  </div>`;
+}
+function mountLab() {
+  const draw = t => labDraw(t);
+  lab = { l: st.lab.l, w: st.lab.w, tl: null, sig: '' };
+  lab.clock = makeClock(draw, labCtl);
+  labSetup();
+  setupDrag();
+}
+// 改了长宽：停下动画，重画
+function labSetup() {
+  const { l: L, w: W } = lab;
+  lab.tl = timeline(L, W, 'loop'); lab.clock.setEnd(lab.tl.end); lab.sig = '';
+  $('#vl').textContent = L + ' 厘米'; $('#vw').textContent = W + ' 厘米';
+  document.querySelector('[data-k=l][data-d="-1"]').disabled = L <= 1; document.querySelector('[data-k=l][data-d="1"]').disabled = L >= BL;
+  document.querySelector('[data-k=w][data-d="-1"]').disabled = W <= 1; document.querySelector('[data-k=w][data-d="1"]').disabled = W >= BW;
+  $('#labq').innerHTML = L === W
+    ? `这是一个<b>正方形</b>，每条边都是 ${L} 厘米。小蚂蚁沿着边走一圈，一共走了多远？`
+    : `长方形长 ${L} 厘米，宽 ${W} 厘米。小蚂蚁沿着边走一圈，一共走了多远？`;
+  $('#bst').innerHTML = figStatic({ L, W, cell: CELL, board: true, boardL: BL, boardW: BW, top: L === W ? `边长 ${L} 厘米` : `长 ${L} 厘米`, side: L === W ? `边长 ${W} 厘米` : `宽 ${W} 厘米`, startFlag: true, fs: 5 });
+  $('#bhd').innerHTML = `<g class="handle" id="hdl" transform="translate(${L * CELL} ${W * CELL})"><circle r="8" fill="transparent"/><circle r="3.4" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/><path d="M-1.4 1.4L1.4-1.4M-.2 1.4H1.4V-.2" stroke="var(--ink)" stroke-width=".7" fill="none"/></g>`;
+  lab.clock.stop();
+}
+function labDraw(t) {
+  if (!lab) return;
+  const { l: L, w: W, tl } = lab, { s, done } = walkedAt(tl, t);
+  const shown = tl.steps.filter(x => t >= x.at).map(x => x.k), cur = shown[shown.length - 1] || null;
+  const hl = cur === 'pairs' ? 'pairs' : cur === 'half' ? 'half' : cur === 'square' ? 'square' : null;
+  $('#bdy').innerHTML = figDyn({ L, W, cell: CELL, fs: 5 }, s, hl, t);
+  $('#hdl').style.display = t > 0 && !lab.clock.done ? 'none' : '';
+  // 下面的文字只在变了的时候更新；已经出来的算式不重建，免得一闪一闪
+  const sig = Math.floor(s + 1e-9) + '|' + done + '|' + shown.join(',') + '|' + (t > 0);
+  if (sig === lab.sig) return;
+  if (lab.sig && Math.floor(s + 1e-9) > Number(lab.sig.split('|')[0]) && !shown.length) beep('tick');
+  lab.sig = sig;
+  const P = 2 * (L + W);
+  $('#walk').innerHTML = t > 0 ? `🐜 走了 <b>${Math.floor(s + 1e-9)}</b> 厘米${done === 4 ? '，正好一圈！' : ''}` : '';
+  const sides = L === W ? [0, 1, 2, 3].map(() => ['L', L, '边']) : [['L', L, '长'], ['W', W, '宽'], ['L', L, '长'], ['W', W, '宽']];
+  const term = ([k, v, n]) => `<span class="t c${k}">${v}<small>${n}</small></span>`;
+  const items = [];
+  if (t > 0) {
+    const parts = sides.slice(0, done).map(term).join(' + ');
+    items.push([cur === 'sum' || !cur, `<div class="f">${parts || '…'}${done === 4 ? ` = ${P}` : done ? ' + …' : ''}</div><div class="n">${done === 4 ? `四条边加起来，周长是 ${P} 厘米` : '蚂蚁每走完一条边，就把这条边加上'}</div>`]);
+  }
+  if (shown.includes('pairs')) items.push([cur === 'pairs', `<div class="f"><span class="cL">${L} × 2</span> + <span class="cW">${W} × 2</span> = ${P}</div><div class="n">两条长一样长，两条宽一样长，所以 长 × 2 + 宽 × 2</div>`]);
+  if (shown.includes('half')) items.push([cur === 'half', `<div class="f">（<span class="cL">${L}</span> + <span class="cW">${W}</span>）× 2 = ${P}</div><div class="n">上边加右边正好半圈（长 + 宽），一圈是两个半圈，所以 （长 + 宽）× 2</div>`]);
+  if (shown.includes('square')) items.push([true, `<div class="f"><span class="cL">${L} × 4</span> = ${P}</div><div class="n">正方形 4 条边一样长，4 个 ${L} 相加就是 ${L} × 4，所以 周长 = 边长 × 4</div>`]);
+  const box = $('#eqs'), nBefore = box.children.length;
+  while (box.children.length > items.length) box.lastChild.remove();
+  items.forEach(([now, html], i) => {
+    let el = box.children[i];
+    if (!el) { el = document.createElement('div'); box.appendChild(el); }
+    el.className = 'eq' + (now ? ' now' : '');
+    if (el.innerHTML !== html) el.innerHTML = html;
+  });
+  if (items.length > nBefore && lab.clock.playing) showNewest();
+}
+// 手机屏幕矮：开始走的时候把方格板挪到最上面，算式出来时让最新的一条露出来
+function boardToTop() {
+  const b = $('#labq'); if (!b) return;
+  const y = b.getBoundingClientRect().top + window.scrollY - 8;
+  if (y > window.scrollY) window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+}
+function showNewest() {
+  const all = document.querySelectorAll('#eqs .eq'), el = all[all.length - 1]; if (!el) return;
+  const r = el.getBoundingClientRect(), tabs = $('#tabs').getBoundingClientRect().top;
+  if (r.bottom > tabs - 8) window.scrollBy({ top: Math.min(r.bottom - tabs + 16, $('#board').getBoundingClientRect().top + 40), behavior: reduced ? 'auto' : 'smooth' });
+}
+function labCtl() {
+  const c = lab && lab.clock; if (!c || !$('#ctl')) return;
+  let h;
+  if (c.playing) h = `<button class="btn big" data-a="labPause">⏸ 暂停</button><button class="btn big" data-a="labSkip">看结果</button>`;
+  else if (c.t === 0) h = `<button class="btn big pri" data-a="labPlay">🐜 让蚂蚁走一圈</button>`;
+  else if (c.done) h = `<button class="btn big pri" data-a="labReplay">↺ 再走一遍</button>`;
+  else h = `<button class="btn big pri" data-a="labPlay">▶ 继续</button><button class="btn big" data-a="labReplay">↺ 重播</button>`;
+  $('#ctl').innerHTML = h;
+}
+function setLabDims(L, W) {
+  L = clamp(L, 1, BL); W = clamp(W, 1, BW);
+  if (L === lab.l && W === lab.w) return;
+  lab.l = L; lab.w = W; st.lab = { l: L, w: W }; save();
+  labSetup();
+}
+// 拖右下角改长宽（手指、鼠标都行）
+function setupDrag() {
+  const board = $('#board');
+  let drag = false;
+  const toGrid = e => {
+    const p = board.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const q = p.matrixTransform(board.getScreenCTM().inverse());
+    return [Math.round(q.x / CELL), Math.round(q.y / CELL)];
+  };
+  board.addEventListener('pointerdown', e => {
+    if (!e.target.closest('#hdl')) return;
+    drag = true; board.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  board.addEventListener('pointermove', e => { if (!drag) return; const [L, W] = toGrid(e); setLabDims(L, W); });
+  const up = () => { drag = false; };
+  board.addEventListener('pointerup', up); board.addEventListener('pointercancel', up);
+}
+
+/* ---------- 练习 ---------- */
+const PRAC_TYPES = ['rect', 'square', 'rect', 'side', 'rect', 'sqside'];   // 面积题等「面积实验室」做好再加
+const PRAC_N = 10;
+const CODE_NAME = { half: '只算了半圈（长 + 宽），忘了 × 2', onex2: '有一条边忘了 × 2', area: '把周长算成了面积', unit: '单位写错', sqOne: '正方形只算了一条边', sqTwo: '正方形只算了两条边', sideNoHalf: '求宽时没先 ÷ 2', sideHalfOnly: '算到半圈就停了', sideTwoW: '算出两条宽忘了 ÷ 2', sideDiv4: '把长方形当成了正方形', sqsideDiv2: '正方形边长用了 ÷ 2' };
+function vPrac() {
+  let h = header();
+  h += `<div class="card pcard" style="text-align:center"><div class="big-ic">✏️</div><h3>周长练习</h3><p class="tip" style="margin:4px 0 14px">一组 ${PRAC_N} 道题：长方形、正方形的周长，还有知道周长求边长。不计时，慢慢想。答错一次给提示，再错就看蚂蚁演示。</p><button class="btn big pri" data-a="pracGo" style="width:100%">开始一组</button></div>`;
+  if (st.log.length) {
+    h += `<div class="card"><h3>最近的练习</h3><div class="log">${st.log.slice(0, 6).map(x => `<div>${esc(x.d)} · 一次做对 ${x.first}/${x.n} ${'⭐'.repeat(x.stars)}${x.miss && x.miss.length ? `<br><span style="font-size:13px">常错：${x.miss.map(esc).join('、')}</span>` : ''}</div>`).join('')}</div></div>`;
+  }
+  return h;
+}
+
+let S = null;
+function pracStart() {
+  st.seed = (st.seed || 0) + 1; save();
+  const seed = (Date.now() % 100000) * 31 + st.seed;
+  S = { qs: SX.makeSet(PRAC_TYPES, PRAC_N, seed), i: 0, first: 0, codes: [] };
+  document.body.classList.add('in-ses'); $('#ses').hidden = false;
+  showQ();
+}
+function showQ() {
+  const q = S.qs[S.i];
+  S.val = ''; S.unit = ''; S.tries = 0; S.state = 'ask'; S.demo = null;
+  renderQ();
+}
+function qFigOpts(q, demo) {
+  const c = Math.min(100 / q.l, 56 / q.w);   // 不按真实比例的格子，只是示意
+  return { L: q.l, W: q.w, cell: c, grid: demo, top: q.fig.top, side: q.fig.side, fs: 6.5, fill: true };
+}
+function figSvg(q, demo) {
+  const o = qFigOpts(q, demo), w = q.l * o.cell, hgt = q.w * o.cell;
+  return `<svg class="fig" viewBox="-14 -12 ${w + 24} ${hgt + 20}" id="qfig"><g>${figStatic(o)}</g><g id="qdy"></g>${q.fig.total ? `<text x="${w / 2}" y="${hgt + 7}" text-anchor="middle" font-size="5.5" fill="var(--peri)">周长 ${esc(q.fig.total)}</text>` : ''}</svg>`;
+}
+function renderQ() {
+  const q = S.qs[S.i], n = S.qs.length;
+  const units = SX.unitsFor(q);
+  let fb = '';
+  if (S.state === 'hint') fb = `<div class="fb hint"><b>再想想：</b>${esc(SX.hint(q, S.code))}</div>`;
+  if (S.state === 'right') fb = `<div class="fb good"><b>✓ 对了！</b><div class="sol">${SX.solution(q).map(x => `<div>${esc(x)}</div>`).join('')}</div></div>`;
+  if (S.state === 'show') fb = `<div class="fb show"><b>看看蚂蚁怎么走：</b><div class="sol" id="demoSol" hidden>${SX.solution(q).map(x => `<div>${esc(x)}</div>`).join('')}<div style="color:var(--ok)">答案：${q.answer} ${esc(q.unit)}</div></div><div class="miniCtl" style="margin-top:8px" id="demoCtl"></div></div>`;
+  const ask = S.state === 'ask' || S.state === 'hint';
+  const disp = `<div class="disp${S.shake ? ' bad' : ''}" id="disp">${S.val ? `<span>${esc(S.val)}</span>` : '<span class="ph">点下面的数字</span>'}${S.unit ? `<span class="u">${esc(S.unit)}</span>` : ''}</div>`;
+  S.shake = false;
+  const pad = ask ? `<div class="ans">${disp}</div>
+    <div class="units">${units.map(u => `<button data-a="unit" data-v="${esc(u)}" class="${S.unit === u ? 'on' : ''}">${esc(u)}</button>`).join('')}</div>
+    <div class="kp">${['7', '8', '9', '⌫', '4', '5', '6', '0', '1', '2', '3'].map(k => `<button data-a="key" data-v="${k}" class="${k === '⌫' ? 'fn' : ''}" aria-label="${k === '⌫' ? '删掉一个数字' : k}">${k}</button>`).join('')}<button class="go" data-a="submit" style="grid-column:4;grid-row:3 / span 1">答好了</button></div>` : '';
+  const bot = ask ? '' : `<button class="btn big pri" data-a="nextQ">${S.i === n - 1 ? '看结果' : '下一题'}</button>`;
+  $('#ses').innerHTML = `<div class="s-wrap"><div class="s-top"><button class="x" data-a="quit" aria-label="退出">✕</button><div class="bar"><i style="width:${S.i / n * 100}%"></i></div><div class="cnt">${S.i + 1}/${n}</div></div>
+    <div class="s-mid"><div class="qt">${esc(q.text)}</div>${figSvg(q, S.state === 'show')}${fb}${pad}</div>
+    <div class="s-bot">${bot}</div></div>`;
+  if (S.state === 'show') startDemo(q);
+}
+// 第二次答错：蚂蚁在题目的图上走给孩子看
+function startDemo(q) {
+  const o = qFigOpts(q, true), kind = q.type === 'side' ? 'half' : 'demo';
+  const tl = timeline(q.l, q.w, kind);
+  const draw = t => {
+    const el = $('#qdy'); if (!el) return;
+    const { s } = walkedAt(tl, t);
+    el.innerHTML = figDyn(o, s, null, t) + (s > 0 ? `<text x="${q.l * o.cell / 2}" y="${q.w * o.cell / 2 + 2.5}" text-anchor="middle" font-size="7" fill="var(--peri)">${Math.floor(s + 1e-9)}</text>` : '');
+    const sol = $('#demoSol'); if (sol) sol.hidden = t < tl.steps[0].at;
+  };
+  S.demo = makeClock(draw, () => {
+    const c = S.demo, el = $('#demoCtl'); if (!c || !el) return;
+    el.innerHTML = c.playing ? '<button class="btn sm" data-a="demoPause">⏸ 暂停</button>' : c.done ? '<button class="btn sm" data-a="demoReplay">↺ 再看一遍</button>' : '<button class="btn sm" data-a="demoPlay">▶ 继续</button><button class="btn sm" data-a="demoReplay">↺ 重播</button>';
+  });
+  S.demo.setEnd(tl.end);
+  if (reduced) S.demo.skipToEnd(); else S.demo.play();
+}
+function submit() {
+  const q = S.qs[S.i];
+  if (!S.val) { toast('先点数字写答案'); return; }
+  if (!S.unit) { toast('再选一个单位'); return; }
+  const r = SX.grade(q, { value: Number(S.val), unit: S.unit });
+  S.tries++;
+  if (r.ok) {
+    if (S.tries === 1) S.first++;
+    S.state = 'right'; beep('ok'); renderQ(); return;
+  }
+  S.codes.push(r.code); beep('bad');
+  if (S.tries === 1) { S.state = 'hint'; S.code = r.code; S.val = ''; S.shake = true; renderQ(); return; }
+  S.state = 'show'; renderQ();
+}
+function pracFinish() {
+  const n = S.qs.length, stars = SX.starsFor(n, S.first);
+  const cnt = {}; S.codes.forEach(c => { if (CODE_NAME[c]) cnt[c] = (cnt[c] || 0) + 1; });
+  const miss = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3).map(c => CODE_NAME[c]);
+  st.stars += stars;
+  st.log.unshift({ d: today(), n, first: S.first, stars, miss }); st.log = st.log.slice(0, 100);
+  save(); beep(S.first === n ? 'win' : 'ok');
+  $('#ses').innerHTML = `<div class="s-wrap"><div class="s-mid mid">
+    <div class="stars">${[1, 2, 3].map(k => `<span class="${k <= stars ? '' : 'no'}">⭐</span>`).join('')}</div>
+    <h2 class="res-h">${S.first === n ? '全部一次做对，太棒了！' : stars === 2 ? '很不错！' : '做完了，继续加油！'}</h2>
+    <p class="res-p">${n} 道题，一次就做对 ${S.first} 道</p>
+    ${miss.length ? `<div class="wl"><b>这次容易错的地方</b>${miss.map(esc).join('<br>')}</div>` : ''}
+  </div><div class="s-bot"><button class="btn big" data-a="pracAgain">再来一组</button><button class="btn big pri" data-a="closeSes">回去</button></div></div>`;
+  S.done = true;
+}
+function closeSes() {
+  if (S && S.demo) S.demo.pause();
+  S = null; $('#ses').hidden = true; $('#ses').innerHTML = '';
+  document.body.classList.remove('in-ses'); render(true);
+}
+
+/* ---------- 设置 ---------- */
+function vSet() {
+  let h = header();
+  h += `<div class="card"><div class="set"><div class="lb">提示音</div><div class="seg"><button data-a="sfx" data-v="1" class="${st.settings.sfx ? 'on' : ''}">开</button><button data-a="sfx" data-v="0" class="${st.settings.sfx ? '' : 'on'}">关</button></div></div></div>`;
+  h += `<div class="card"><h3>数据备份</h3><p class="tip" style="margin-bottom:12px">数学的星星和练习记录存在这台设备的浏览器里。到「背单词 → 设置 → 导出备份」导出的文件里，数学进度也在。</p><a class="btn sm" href="./#settings" style="text-decoration:none;display:inline-flex;align-items:center">去背单词的设置</a></div>`;
+  h += `<div class="card"><h3>关于</h3><p class="tip">题目、情境和图都是自己编、自己画的，不是课本原题。数都是整数。<br>颜色约定：<b style="color:var(--peri)">橙色的线是周长</b>，<b style="color:var(--area-line)">蓝色的一片是面积</b>。<br>下一步会加：面积实验室、周长和面积对比、面积练习。</p></div>`;
+  h += `<div class="card"><h3>清空</h3><p class="tip" style="margin-bottom:10px">只清空数学的星星和练习记录。</p><button class="btn sm" style="color:var(--bad)" data-a="reset">清空数学进度</button></div>`;
+  return h;
+}
+
+/* ================= 点击 ================= */
+const A = {
+  tab(el) { view = el.dataset.v; render(true); },
+  dim(el) { const k = el.dataset.k, d = Number(el.dataset.d); setLabDims(lab.l + (k === 'l' ? d : 0), lab.w + (k === 'w' ? d : 0)); },
+  labPlay() { if (lab.clock.t === 0) boardToTop(); lab.clock.play(); },
+  labPause() { lab.clock.pause(); },
+  labReplay() { lab.clock.stop(); boardToTop(); lab.clock.play(); },
+  labSkip() { lab.clock.skipToEnd(); },
+  pracGo() { pracStart(); },
+  pracAgain() { closeSes(); pracStart(); },
+  key(el) {
+    const k = el.dataset.v;
+    if (k === '⌫') S.val = S.val.slice(0, -1);
+    else if (S.val.length < 3) S.val = (S.val === '0' ? '' : S.val) + k;
+    const d = $('#disp'); if (d) d.outerHTML = `<div class="disp" id="disp">${S.val ? `<span>${esc(S.val)}</span>` : '<span class="ph">点下面的数字</span>'}${S.unit ? `<span class="u">${esc(S.unit)}</span>` : ''}</div>`;
+  },
+  unit(el) {
+    S.unit = el.dataset.v;
+    document.querySelectorAll('.units button').forEach(b => b.classList.toggle('on', b.dataset.v === S.unit));
+    const d = $('#disp'); if (d) d.outerHTML = `<div class="disp" id="disp">${S.val ? `<span>${esc(S.val)}</span>` : '<span class="ph">点下面的数字</span>'}<span class="u">${esc(S.unit)}</span></div>`;
+  },
+  submit() { submit(); },
+  nextQ() { if (S.demo) S.demo.pause(); S.i++; if (S.i >= S.qs.length) pracFinish(); else showQ(); },
+  demoPlay() { S.demo.play(); },
+  demoPause() { S.demo.pause(); },
+  demoReplay() { S.demo.stop(); S.demo.play(); },
+  quit() { if (S && !S.done && !confirm('还没做完，现在退出这组就不算了。退出吗？')) return; closeSes(); },
+  closeSes() { closeSes(); },
+  sfx(el) { st.settings.sfx = el.dataset.v === '1'; save(); render(); beep('ok'); },
+  reset() { if (!confirm('清空数学的星星和练习记录？')) return; const keep = st.settings; st = DEF(); st.settings = keep; save(); render(true); toast('已清空'); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  const f = A[el.dataset.a]; if (!f) return;
+  e.preventDefault(); f(el);
+});
+document.addEventListener('keydown', e => {
+  if (!S || S.done || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (S.state === 'ask' || S.state === 'hint') {
+    if (/^\d$/.test(e.key)) { A.key({ dataset: { v: e.key } }); e.preventDefault(); }
+    else if (e.key === 'Backspace') { A.key({ dataset: { v: '⌫' } }); e.preventDefault(); }
+    else if (e.key === 'Enter') { submit(); e.preventDefault(); }
+  } else if (e.key === 'Enter') { A.nextQ(); e.preventDefault(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (lab) lab.clock.pause(); if (S && S.demo) S.demo.pause(); } });
+
+if (typeof SX === 'undefined') $('#app').innerHTML = '<div class="warn">页面没加载完整，检查一下网络再刷新。</div>';
+else render();
+})();
+</script>
+</body>
+</html>
