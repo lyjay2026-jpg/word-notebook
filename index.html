@@ -173,7 +173,7 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 #ses{position:fixed;inset:0;z-index:20;background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;display:flex;justify-content:center;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 .s-wrap{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
 .s-top{display:flex;align-items:center;gap:10px}
-.x{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:17px;line-height:1;cursor:pointer;flex-shrink:0;padding:0}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:17px;line-height:1;cursor:pointer;flex-shrink:0;padding:0}
 .bar{flex:1;height:16px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
 .cnt{font-weight:700;font-size:14.5px;min-width:44px;text-align:right}
@@ -302,6 +302,15 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
   .tblw,.card{box-shadow:none} .tblw{overflow:visible} .days{flex-wrap:wrap}
   .plan th:first-child,.plan td:first-child{position:static}
 }
+
+/* 确认框：画在页面里（浏览器自带的弹窗在有的手机内置浏览器里不出来，会直接当成「取消」） */
+#dlg{position:fixed;inset:0;z-index:60;background:rgba(35,48,74,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg-box{width:100%;max-width:360px;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:18px 16px 16px;animation:dlgIn .16s ease-out}
+#dlg-msg{font-size:17px;line-height:1.6;margin:0 0 16px}
+.dlg-row{display:flex;gap:10px}
+.dlg-row .btn{flex:1;min-height:52px;font-size:17px;white-space:normal;padding:8px 10px}
+.dlg-row .btn.warn{background:var(--bad);color:#fff}
+@keyframes dlgIn{from{transform:scale(.94);opacity:0}}
 </style>
 </head>
 <body>
@@ -309,6 +318,7 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 <nav class="tabs" id="tabs"></nav>
 <div id="ses" hidden></div>
 <div id="modal" hidden></div>
+<div id="dlg" hidden><div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="dlg-msg"><p id="dlg-msg"></p><div class="dlg-row"><button class="btn" id="dlg-no" type="button"></button><button class="btn pri" id="dlg-yes" type="button"></button></div></div></div>
 <div id="toast" hidden></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
 <input type="file" id="picfile" accept="image/*" hidden>
@@ -381,6 +391,24 @@ BOOK.forEach(b => b.list.forEach(x => { const k = x.w.toLowerCase(); EMO[k] = x.
 
 /* ================= 小工具 ================= */
 const $ = s => document.querySelector(s);
+/* 确认框（代替浏览器自带的 confirm）：返回 Promise，点右边的按钮是 true。
+   开着的时候键盘只认 Enter（= 右边）和 Esc（= 左边），不会打进默写的格子里 */
+let dlgEnd = null;
+function ask(msg, yes, no, warn) {
+  if (dlgEnd) dlgEnd(false);
+  return new Promise(res => {
+    const d = $('#dlg'), y = $('#dlg-yes'), n = $('#dlg-no');
+    $('#dlg-msg').textContent = msg; y.textContent = yes || '确定'; n.textContent = no || '取消';
+    y.classList.toggle('warn', !!warn); y.classList.toggle('pri', !warn);
+    const key = e => { e.stopImmediatePropagation(); if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); end(e.key === 'Enter'); } };
+    const end = v => { if (dlgEnd !== end) return; dlgEnd = null; d.hidden = true; y.onclick = n.onclick = d.onclick = null; document.removeEventListener('keydown', key, true); res(v); };
+    dlgEnd = end;
+    y.onclick = () => end(true); n.onclick = () => end(false);
+    d.onclick = e => { if (e.target === d) end(false); };   // 点框外面 = 左边的按钮
+    document.addEventListener('keydown', key, true);
+    d.hidden = false;
+  });
+}
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
 const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -852,10 +880,10 @@ function addList(list, front) {
 
 /* ================= 默写 / 学习流程 ================= */
 let S = null;
-function begin(o) {
+async function begin(o) {
   if (!o.items.length) return;
   const old = loadRun();
-  if (old && !confirm(`上次还有一组没做完（${runLabel(old)}）。不要那一组了，开始新的吗？`)) return;
+  if (old && !(await ask(`上次还有一组没做完（${runLabel(old)}）。不要那一组了，开始新的吗？`, '开始新的', '先不'))) return;
   clearRun();
   S = Object.assign({ mode: st.settings.mode, li: 0, q: [], cur: 0, pi: 0, typed: '', shift: false, sub: 'ask', first: {}, retry: {}, marks: {}, timer: 0, day: today() }, o);
   openSes();
@@ -879,10 +907,19 @@ let popSelf = 0;
 function pushSesState() { try { history.pushState({ ses: 1 }, ''); } catch (e) {} }
 function dropSesState() { try { if (history.state && history.state.ses) { popSelf++; history.back(); } } catch (e) {} }
 const quitMsg = () => `先退出吗？刚才做的已经存好了（${runLabel(S)}）。下次回来在「今天」点「接着做」，从这里接着来。`;
+// 弹框问的时候，先停住「自动报下一个」的倒数；选了接着做，再从停的地方接着数
+function holdAuto() { if (!S || !S.cd) return () => {}; const left = S.left; stopAuto(); paintAuto(); return () => { if (S && !S.paused && !S.cd) armAuto(left); }; }
+async function askQuit() {
+  if (!S) return;
+  if (S.phase === 'done') return endSes();
+  const resume = holdAuto();
+  if (await ask(quitMsg(), '先退出', '接着做')) { if (S) { saveRun(); endSes(); } } else resume();
+}
 window.addEventListener('popstate', () => {
   if (popSelf) { popSelf--; return; }
   if (!S) return;
-  if (S.phase === 'done' || confirm(quitMsg())) { saveRun(); endSes(true); } else pushSesState();
+  pushSesState();   // 先留在原地，等回答
+  askQuit();
 });
 function startNew() { const c = plan()[0]; if (!c) return; begin({ kind: 'new', items: st.queue.slice(c.s, c.s + c.n).map(q => ({ id: q.id, w: q.w, m: q.m, u: q.u })) }); }
 function startReview(gid) {
@@ -1110,9 +1147,9 @@ const A = {
   autoStop() { if (!S) return; S.paused = true; stopAuto(); paintAuto(); },
   autoGo() { if (!S) return; S.paused = false; armAuto(S.left > 0 ? S.left : 0); },
   hear(el) { speak(el.dataset.w); },
-  quit() { if (S.phase === 'done' || confirm(quitMsg())) { saveRun(); endSes(); } },
+  quit() { askQuit(); },
   resume() { resumeRun(); },
-  dropRun() { if (!confirm('上次没做完的那一组不要了？那一组的词还会留在「今天」里，可以重新做。')) return; clearRun(); render(); },
+  async dropRun() { if (!(await ask('上次没做完的那一组不要了？那一组的词还会留在「今天」里，可以重新做。', '不要了', '留着', true))) return; clearRun(); render(); },
   close() { endSes(); },
   idk() { if (typing() && S.sub === 'ask') judge(false, ''); },
   lnext() { learnNext(); },
@@ -1150,18 +1187,18 @@ const A = {
     w.wrong = (w.wrong || 0) + 1; w.err = { streak: 0, due: today() }; save(); render();
     toast(`「${w.w}」已加入错词本，今天就能练`);
   },
-  unErr(el) {
+  async unErr(el) {
     const id = el.dataset.id, w = st.words[id]; if (!w) return;
-    if (!confirm(`把「${w.w}」移出错词本？`)) return;
+    if (!(await ask(`把「${w.w}」移出错词本？`, '移出', '不了'))) return;
     w.err = null;
     if (!w.gid) delete st.words[id];   // 只是为了加练才加进来的词，移出后就不留了
     save(); render();
   },
   delQ(el) { st.queue = st.queue.filter(q => q.id !== el.dataset.id); save(); render(); },
-  clearQ() { if (confirm('清空待学队列里的 ' + st.queue.length + ' 个词？已学的词不受影响。')) { st.queue = []; save(); render(); } },
-  delG(el) {
+  async clearQ() { if (await ask('清空待学队列里的 ' + st.queue.length + ' 个词？已学的词不受影响。', '清空', '不了', true)) { st.queue = []; save(); render(); } },
+  async delG(el) {
     const g = st.groups.find(x => x.id === el.dataset.id);
-    if (!g || !confirm('删除 ' + mdZh(g.date) + ' 学的这 ' + g.wids.length + ' 个词和它们的复习记录？删了不能恢复。')) return;
+    if (!g || !(await ask('删除 ' + mdZh(g.date) + ' 学的这 ' + g.wids.length + ' 个词和它们的复习记录？删了不能恢复。', '删除', '不了', true))) return;
     g.wids.forEach(id => { delete st.words[id]; }); st.groups = st.groups.filter(x => x !== g); save(); render();
   },
   pic(el) { openPic(el.dataset.w); },
@@ -1183,7 +1220,7 @@ const A = {
     render();
   },
   importData() { $('#file').click(); },
-  reset() { if (confirm('清空全部单词和进度？这个操作不能恢复。') && confirm('再确认一次：真的全部清空吗？')) { st = DEF(); pics = {}; save(); savePics(); clearRun(); view = 'home'; render(true); } }
+  async reset() { if (await ask('清空全部单词和进度？这个操作不能恢复。', '清空', '不了', true) && await ask('再确认一次：真的全部清空吗？', '真的清空', '不了', true)) { st = DEF(); pics = {}; save(); savePics(); clearRun(); view = 'home'; render(true); } }
 };
 let picWord = '';
 function openPic(w) {
@@ -1263,11 +1300,11 @@ document.addEventListener('keydown', e => {
 $('#file').addEventListener('change', e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const rd = new FileReader();
-  rd.onload = () => {
+  rd.onload = async () => {
     try {
       const raw = JSON.parse(rd.result), d = raw && raw.st ? raw.st : raw;
       if (!d || !Array.isArray(d.groups) || !Array.isArray(d.queue) || typeof d.words !== 'object') throw 0;
-      if (!confirm('用备份里的内容替换现在的全部数据？')) return;
+      if (!(await ask('用备份里的内容替换现在的全部数据？', '替换', '不了', true))) return;
       st = adopt(d); pics = (raw.st && raw.pics && typeof raw.pics === 'object') ? raw.pics : {}; save(); savePics();
       // 新备份里带着语文听写的进度；以前的备份没有这一项，就不动现在的语文进度
       if (raw.yuwen && typeof raw.yuwen === 'object') { try { localStorage.setItem(YKEY, JSON.stringify(raw.yuwen)); } catch (e2) {} }

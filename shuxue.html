@@ -146,12 +146,22 @@ p{margin:0}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-size:14.5px;z-index:40;max-width:86vw;text-align:center}
 @media (max-height:720px){ .kp button{min-height:44px} .qt{font-size:16.5px;padding:8px 12px} .fig{max-height:24vh} }
 @media (prefers-reduced-motion:reduce){ .eq,.stars span,.disp.bad{animation:none!important} }
+
+/* 确认框：画在页面里（浏览器自带的弹窗在有的手机内置浏览器里不出来，会直接当成「取消」） */
+#dlg{position:fixed;inset:0;z-index:60;background:rgba(35,48,74,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg-box{width:100%;max-width:360px;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:18px 16px 16px;animation:dlgIn .16s ease-out}
+#dlg-msg{font-size:17px;line-height:1.6;margin:0 0 16px}
+.dlg-row{display:flex;gap:10px}
+.dlg-row .btn{flex:1;min-height:52px;font-size:17px;white-space:normal;padding:8px 10px}
+.dlg-row .btn.warn{background:var(--bad);color:#fff}
+@keyframes dlgIn{from{transform:scale(.94);opacity:0}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <nav class="tabs" id="tabs"></nav>
 <div id="ses" hidden></div>
+<div id="dlg" hidden><div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="dlg-msg"><p id="dlg-msg"></p><div class="dlg-row"><button class="btn" id="dlg-no" type="button"></button><button class="btn pri" id="dlg-yes" type="button"></button></div></div></div>
 <div id="toast" hidden></div>
 
 <script src="js/shuxue-core.js"></script>
@@ -161,6 +171,24 @@ p{margin:0}
 
 /* ================= 小工具 ================= */
 const $ = s => document.querySelector(s);
+/* 确认框（代替浏览器自带的 confirm）：返回 Promise，点右边的按钮是 true。
+   开着的时候键盘只认 Enter（= 右边）和 Esc（= 左边），不会打进默写的格子里 */
+let dlgEnd = null;
+function ask(msg, yes, no, warn) {
+  if (dlgEnd) dlgEnd(false);
+  return new Promise(res => {
+    const d = $('#dlg'), y = $('#dlg-yes'), n = $('#dlg-no');
+    $('#dlg-msg').textContent = msg; y.textContent = yes || '确定'; n.textContent = no || '取消';
+    y.classList.toggle('warn', !!warn); y.classList.toggle('pri', !warn);
+    const key = e => { e.stopImmediatePropagation(); if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); end(e.key === 'Enter'); } };
+    const end = v => { if (dlgEnd !== end) return; dlgEnd = null; d.hidden = true; y.onclick = n.onclick = d.onclick = null; document.removeEventListener('keydown', key, true); res(v); };
+    dlgEnd = end;
+    y.onclick = () => end(true); n.onclick = () => end(false);
+    d.onclick = e => { if (e.target === d) end(false); };   // 点框外面 = 左边的按钮
+    document.addEventListener('keydown', key, true);
+    d.hidden = false;
+  });
+}
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -586,10 +614,10 @@ const A = {
   demoPlay() { S.demo.play(); },
   demoPause() { S.demo.pause(); },
   demoReplay() { S.demo.stop(); S.demo.play(); },
-  quit() { if (S && !S.done && !confirm('还没做完，现在退出这组就不算了。退出吗？')) return; closeSes(); },
+  async quit() { if (S && !S.done && !(await ask('还没做完，现在退出这组就不算了。退出吗？', '退出', '接着做'))) return; if (S) closeSes(); },
   closeSes() { closeSes(); },
   sfx(el) { st.settings.sfx = el.dataset.v === '1'; save(); render(); beep('ok'); },
-  reset() { if (!confirm('清空数学的星星和练习记录？')) return; const keep = st.settings; st = DEF(); st.settings = keep; save(); render(true); toast('已清空'); }
+  async reset() { if (!(await ask('清空数学的星星和练习记录？', '清空', '不了', true))) return; const keep = st.settings; st = DEF(); st.settings = keep; save(); render(true); toast('已清空'); }
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');

@@ -210,9 +210,20 @@ test('写到一半退出：两个页面都先问、都存、首页能接着做',
   for (const [name, h] of [['背单词', en], ['语文', yw]]) {
     assert.match(h, /const RKEY = KEY \+ '-run'/, name);
     assert.match(h, /addEventListener\('popstate'/, name + '：返回手势先问');
-    assert.match(h, /confirm\(quitMsg\(\)\)/, name + '：点 ✕ 先问');
+    assert.match(h, /ask\(quitMsg\(\), '先退出'/, name + '：点 ✕ 先问');
     assert.match(h, /data-a="resume"/, name + '：首页有「接着」');
     assert.match(h, /clearRun\(\)/, name);
     assert.doesNotMatch(h, /这一轮不会记下来|这次就不算了/, name + '：旧的「不算了」提示去掉了');
   }
+});
+
+test('确认框画在页面里：三个页面都不用浏览器自带的 confirm（有的手机内置浏览器不弹，会直接当成取消，就出不去了）', () => {
+  for (const f of ['index.html', 'yuwen.html', 'shuxue.html']) {
+    const h = readFileSync(join(root, f), 'utf8');
+    assert.doesNotMatch(h, /confirm\(/, f);
+    assert.match(h, /<div id="dlg" hidden>/, f);
+    assert.match(h, /function ask\(msg, yes, no, warn\)/, f);
+  }
+  const en = readFileSync(join(root, 'index.html'), 'utf8');
+  assert.match(en, /\.x\{width:44px;height:44px;/, '左上角的 ✕ 够大，好点');
 });
