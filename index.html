@@ -231,6 +231,13 @@ details.grp summary .m{font-size:13.5px;font-family:var(--zh);margin-left:6px}
 .cf{position:fixed;top:-24px;width:10px;height:14px;z-index:30;pointer-events:none;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
 
+/* 标成写错 */
+.mk{font-size:12.5px;font-weight:700;border:1.5px solid var(--bad);color:var(--bad);background:#fff;border-radius:8px;padding:2px 8px;cursor:pointer;white-space:nowrap;flex-shrink:0;margin-left:auto}
+.mk.on{border-color:transparent;background:var(--badbg);cursor:default}
+.wrow .meta{display:block;font-size:12.5px;margin-top:2px;white-space:nowrap}
+.wrow .en{flex-shrink:0;max-width:48%;overflow-wrap:normal;word-break:normal}
+#errcard details.grp{border-bottom:0;padding:6px 0 4px}
+
 /* 课本单元 */
 .urow{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--soft)}
 .urow:last-child{border-bottom:0}
@@ -530,12 +537,12 @@ const I = {
 };
 
 /* ================= 页面 ================= */
-let view = 'home', draft = '';
+let view = 'home', draft = '', errDraft = '';
 const TABS = [['home', '今天'], ['plan', '计划表'], ['words', '词库'], ['settings', '设置']];
 function render(toTop) {
   $('#app').innerHTML = ({ home: vHome, plan: vPlan, words: vWords, settings: vSettings })[view]();
   $('#tabs').innerHTML = TABS.map(([v, n]) => `<button data-a="tab" data-v="${v}" class="${v === view ? 'on' : ''}">${I[v]}${n}</button>`).join('');
-  if (view === 'words') { const ta = $('#inp'); if (ta) { ta.value = draft; preview(); } }
+  if (view === 'words') { const ta = $('#inp'); if (ta) { ta.value = draft; preview(); } const te = $('#errInp'); if (te) te.value = errDraft; }
   if (toTop) window.scrollTo(0, 0);
 }
 function toast(msg) {
@@ -634,12 +641,18 @@ function vBook(per, have) {
 const haveSet = () => { const s = new Set(st.queue.map(q => q.w.toLowerCase())); Object.values(st.words).forEach(w => s.add(w.w.toLowerCase())); return s; };
 function vWords() {
   const per = st.settings.perDay, off = st.settings.intervals, have = haveSet();
-  const errs = Object.values(st.words).filter(w => w.err).sort((a, b) => a.err.due < b.err.due ? -1 : 1);
+  const errs = Object.keys(st.words).filter(id => st.words[id].err).sort((a, b) => st.words[a].err.due < st.words[b].err.due ? -1 : 1);
   let h = `<h1 class="pg">词库<small>家长管理</small></h1>`;
   h += vBook(per, have);
   h += `<div class="card"><h3>添加单词</h3><p class="tip">一行一个：英文在前，中文在后。常见词只写英文也行，中文会自动补上。一次放多少都可以，系统每天自动发 ${per} 个。常见词自带图片；没有图的词，加进来后点它左边的「＋」可以配图。</p><textarea id="inp" placeholder="apple 苹果&#10;banana 香蕉&#10;ice cream 冰淇淋" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="pv" id="pv"></div><label class="ck"><input type="checkbox" id="front">排到最前面（下一组就学这些）</label><button class="btn pri" data-a="addWords">加入待学队列</button></div>`;
   h += `<div class="card"><h3>常用词包</h3><p class="tip" style="margin-bottom:10px">小学低年级常见词，每包 10 个，点一下就加入待学队列。和上面的课本单词是分开的。</p><div class="packs">` + PACKS.map((p, i) => { const all = p.list.every(x => have.has(x.w.toLowerCase())); return `<button class="pack ${all ? 'in' : ''}" data-a="addPack" data-i="${i}">${all ? '✓ ' : '+ '}${p.name}</button>`; }).join('') + `</div></div>`;
-  if (errs.length) h += `<div class="card"><h3>错词本（${errs.length}）</h3><p class="tip">默错的词在这里。连续 3 次一遍写对才会离开。</p>` + errs.map(w => `<div class="wrow"><button class="say" data-a="hear" data-w="${esc(w.w)}" aria-label="听发音">${I.spk}</button>${picBtn(w.w)}<span class="en">${esc(w.w)}</span><span class="zm">${esc(w.m)}</span><span class="bdg">错 ${w.wrong} 次</span><span class="m" style="font-size:13px;white-space:nowrap">${w.err.due <= today() ? '今天练' : rel(w.err.due) + '练'}</span></div>`).join('') + `</div>`;
+  h += `<div class="card" id="errcard"><h3>错词本（${errs.length}）</h3><p class="tip">在这里默错的词会自动进来，连续 3 次一遍写对才会离开。学校默写、作业里写错的词，可以在下面自己加。</p>
+    <details class="grp" ${errDraft ? 'open' : ''}><summary>✍️ 把学校写错的词加进来</summary>
+      <p class="tip" style="margin-top:6px">一行一个，和上面添加单词的写法一样（如 <b>umbrella 伞</b>）。加进来的词今天就出现在「错词加练」里。</p>
+      <textarea id="errInp" placeholder="umbrella 伞&#10;beautiful 美丽的" autocapitalize="off" autocorrect="off" spellcheck="false" style="min-height:96px"></textarea>
+      <button class="btn pri" data-a="addErr">加入错词本</button>
+    </details>` +
+    (errs.length ? errs.map(id => { const w = st.words[id]; return `<div class="wrow"><button class="say" data-a="hear" data-w="${esc(w.w)}" aria-label="听发音">${I.spk}</button>${picBtn(w.w)}<span class="en">${esc(w.w)}</span><span class="zm">${esc(w.m)}<span class="meta"><span class="bdg">错 ${w.wrong} 次</span> ${w.err.due <= today() ? '今天练' : rel(w.err.due) + '练'}</span></span><button class="del" data-a="unErr" data-id="${id}" aria-label="把 ${esc(w.w)} 移出错词本">✕</button></div>`; }).join('') : '<p class="tip" style="margin-top:8px">现在错词本是空的。</p>') + `</div>`;
   h += `<div class="card"><h3>待学队列（${st.queue.length}）</h3>`;
   if (!st.queue.length) h += `<p class="tip">空的。在上面添加单词，孩子明天就有新词学了。</p>`;
   else {
@@ -653,7 +666,7 @@ function vWords() {
   h += `</div>`;
   if (st.groups.length) {
     h += `<div class="card"><h3>已学单词（${Object.keys(st.words).length}）</h3>` + st.groups.slice().reverse().map(g => {
-      const rows = g.wids.filter(id => st.words[id]).map(id => { const w = st.words[id]; return `<div class="wrow"><button class="say" data-a="hear" data-w="${esc(w.w)}" aria-label="听发音">${I.spk}</button>${picBtn(w.w)}<span class="en">${esc(w.w)}</span><span class="zm">${esc(w.m)}</span>${w.wrong ? `<span class="bdg">错 ${w.wrong} 次</span>` : ''}</div>`; }).join('');
+      const rows = g.wids.filter(id => st.words[id]).map(id => { const w = st.words[id]; return `<div class="wrow"><button class="say" data-a="hear" data-w="${esc(w.w)}" aria-label="听发音">${I.spk}</button>${picBtn(w.w)}<span class="en">${esc(w.w)}</span><span class="zm">${esc(w.m)}${w.wrong ? `<span class="meta"><span class="bdg">错 ${w.wrong} 次</span></span>` : ''}</span>${w.err ? '<span class="mk on">在错词本</span>' : `<button class="mk" data-a="markErr" data-id="${id}">写错了</button>`}</div>`; }).join('');
       return `<details class="grp"><summary>${mdZh(g.date)} · ${g.u ? esc(g.u) + ' · ' : ''}${g.wids.length} 词<span class="m">${g.due ? `已复习 ${g.stage}/${off.length} 次，${g.due < today() ? '该复习了' : '下次：' + rel(g.due)}` : '全部复习完成 🎓'}</span></summary>${rows}<div style="margin-top:8px"><button class="btn ghost sm danger" data-a="delG" data-id="${g.id}">删除这一组</button></div></details>`;
     }).join('') + `</div>`;
   }
@@ -714,6 +727,27 @@ function preview() {
   const { out, bad } = parseInput(draft), have = haveSet();
   const fresh = out.filter(x => !have.has(x.w.toLowerCase())), dup = out.length - fresh.length, noM = fresh.filter(x => !x.m).length;
   pv.innerHTML = `认出 <b>${fresh.length}</b> 个新词` + (dup ? `，${dup} 个已经有了会跳过` : '') + (noM ? `，${noM} 个没有中文` : '') + (bad.length ? `<br><span class="bad">看不懂这几行：${bad.slice(0, 4).map(esc).join('、')}${bad.length > 4 ? ' 等' : ''}</span>` : '');
+}
+/* 学校里写错的词直接进错词本：
+   已经学过的词 → 标成错词；还在待学队列里的 → 从队列拿出来直接加练；完全没见过的 → 新建，只用来加练。
+   都从今天开始练，连续 3 次写对离开（和网站里默错的词一样）。 */
+function addErrWords(list) {
+  const t = today(), byW = {};
+  Object.keys(st.words).forEach(id => { byW[st.words[id].w.toLowerCase()] = id; });
+  list.forEach(x => {
+    const k = x.w.toLowerCase();
+    let id = byW[k];
+    if (!id) {
+      const qi = st.queue.findIndex(q => q.w.toLowerCase() === k);
+      if (qi >= 0) { const q = st.queue.splice(qi, 1)[0]; id = q.id; st.words[id] = { w: q.w, m: q.m || x.m, gid: null, right: 0, wrong: 0, err: null, last: t, u: q.u || '' }; }
+      else { id = 'w' + (st.seq++); st.words[id] = { w: x.w, m: x.m, gid: null, right: 0, wrong: 0, err: null, last: t, u: '' }; }
+      byW[k] = id;
+    }
+    const w = st.words[id];
+    if (x.m && !w.m) w.m = x.m;
+    w.wrong = (w.wrong || 0) + 1; w.err = { streak: 0, due: t };
+  });
+  save(); return list.length;
 }
 function addList(list, front) {
   const have = haveSet();
@@ -945,6 +979,25 @@ const A = {
     toast(n ? `课本单词已加入 ${n} 个，按单元排好了` : '课本单词都已经加过了'); render();
   },
   addPack(el) { if (el.classList.contains('in')) return; const p = PACKS[+el.dataset.i]; const n = addList(p.list, false).added; toast(n ? `「${p.name}」已加入 ${n} 个词` : '这些词都已经有了'); render(); },
+  addErr() {
+    const { out, bad } = parseInput($('#errInp').value);
+    if (!out.length) return toast(bad.length ? '看不懂：' + bad.slice(0, 3).join('、') : '先在框里写上写错的词');
+    const n = addErrWords(out);
+    errDraft = ''; render();
+    toast(`已加入错词本 ${n} 个，今天就能练` + (bad.length ? `；看不懂的 ${bad.length} 行没加` : ''));
+  },
+  markErr(el) {
+    const w = st.words[el.dataset.id]; if (!w) return;
+    w.wrong = (w.wrong || 0) + 1; w.err = { streak: 0, due: today() }; save(); render();
+    toast(`「${w.w}」已加入错词本，今天就能练`);
+  },
+  unErr(el) {
+    const id = el.dataset.id, w = st.words[id]; if (!w) return;
+    if (!confirm(`把「${w.w}」移出错词本？`)) return;
+    w.err = null;
+    if (!w.gid) delete st.words[id];   // 只是为了加练才加进来的词，移出后就不留了
+    save(); render();
+  },
   delQ(el) { st.queue = st.queue.filter(q => q.id !== el.dataset.id); save(); render(); },
   clearQ() { if (confirm('清空待学队列里的 ' + st.queue.length + ' 个词？已学的词不受影响。')) { st.queue = []; save(); render(); } },
   delG(el) {
@@ -1023,7 +1076,7 @@ const C = {
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && A[el.dataset.a]) A[el.dataset.a](el, e); });
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.c; if (k && C[k]) C[k](e.target); });
-document.addEventListener('input', e => { if (e.target.id === 'inp') preview(); });
+document.addEventListener('input', e => { if (e.target.id === 'inp') preview(); else if (e.target.id === 'errInp') errDraft = e.target.value; });
 document.addEventListener('pointerdown', e => {
   const k = e.target.closest('[data-k]'); if (!k || !S) return;
   e.preventDefault(); k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 110);
