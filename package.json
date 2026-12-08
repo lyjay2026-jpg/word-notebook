@@ -1,0 +1,14 @@
+{
+  "name": "word-notebook",
+  "private": true,
+  "description": "开发用：拷贝 hanzi-writer 和笔顺数据、跑测试。网站本身不需要构建。",
+  "scripts": {
+    "build:yuwen": "node tools/build-yuwen.mjs",
+    "audio:yuwen": "node tools/make-yuwen-audio.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "hanzi-writer": "3.7.3",
+    "hanzi-writer-data": "2.0.1"
+  }
+}

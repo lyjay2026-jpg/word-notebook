@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="语文听写">
+<meta name="theme-color" content="#FFF7E8">
+<title>语文听写 · 三年级上册词语</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FF9A4D'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='700' text-anchor='middle' fill='%2323304A'%3E语%3C/text%3E%3C/svg%3E">
+<style>
+/* 配色和按钮跟「单词小本」一样，两个页面看起来是一家 */
+:root{
+  --paper:#FFF7E8; --card:#fff; --ink:#23304A; --muted:#6B7489; --soft:#EFE6D3;
+  --pri:#FF9A4D; --warm:#FFE9C7; --ok:#1F9D57; --okbg:#DFF5E8; --bad:#D63A40; --badbg:#FFE4E2; --star:#FFC83D; --sky:#E1F1FF;
+  --grid:#E28B8B;
+  --zh:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --round:"Yuanti SC","YouYuan",var(--zh);
+  --kai:"Kaiti SC","STKaiti","KaiTi","楷体",var(--zh);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--zh);color:var(--ink);background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+body.in-ses{overflow:hidden}
+button{font-family:inherit;color:inherit;touch-action:manipulation}
+h1,h2,h3{font-family:var(--round);margin:0}
+p{margin:0}
+
+/* ---------- 页面骨架 ---------- */
+#app{max-width:720px;margin:0 auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.back{display:inline-flex;align-items:center;min-height:36px;font-size:14.5px;font-weight:700;color:var(--muted);text-decoration:none;border:2px solid var(--soft);border-radius:999px;padding:2px 12px;background:#fff;margin-bottom:8px}
+.hi{font-family:var(--round);font-size:25px;font-weight:700;line-height:1.25}
+.dt{color:var(--muted);font-size:14px;margin-top:2px}
+.chips{display:flex;gap:6px;flex-shrink:0;padding-top:44px}
+.chip{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.pg{font-size:25px;margin-bottom:6px}
+.pg small{font-size:14px;color:var(--muted);font-weight:500;margin-left:6px}
+.lead{color:var(--muted);font-size:14.5px;margin-bottom:14px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;box-shadow:0 4px 0 var(--ink);margin-bottom:16px}
+.card h3{font-size:18px;margin-bottom:6px}
+.card.mid{text-align:center} .card.mid .emo{font-size:44px;line-height:1.2}
+.tip{font-size:13.5px;color:var(--muted)}
+.m{color:var(--muted);font-weight:400}
+.warn{background:var(--badbg);border:2px solid var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.loading{text-align:center;color:var(--muted);padding:40px 0}
+
+.btn{font-family:var(--round);font-size:17px;font-weight:700;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:10px 18px;min-height:46px;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .06s,box-shadow .06s;white-space:nowrap}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled,.btn.pri:disabled{background:var(--soft);color:var(--muted);transform:none;cursor:default}
+.btn.pri{background:var(--pri)}
+.btn.big{font-size:19px;padding:12px 20px;flex:1;min-height:54px}
+.btn.sm{font-size:14px;padding:5px 12px;min-height:38px;border-radius:10px;box-shadow:0 3px 0 var(--ink)}
+.btn.ghost{box-shadow:none;border-color:transparent;background:none;color:var(--muted);text-decoration:underline;font-weight:500}
+.btn.ghost:active{transform:none}
+.btn.danger{color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.seg{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;min-height:46px;padding:6px 10px;font-size:15.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--pri)}
+.ol{font-size:14px;color:var(--muted);font-weight:700;margin:14px 0 6px}
+.ol:first-of-type{margin-top:6px}
+
+/* ---------- 首页 ---------- */
+.task{display:flex;align-items:center;gap:12px}
+.task .ic{width:48px;height:48px;border-radius:13px;border:2px solid var(--ink);display:grid;place-items:center;font-size:23px;flex-shrink:0;background:var(--badbg)}
+.task .tx{flex:1;min-width:0}
+.t-title{font-family:var(--round);font-weight:700;font-size:17px;line-height:1.3}
+.t-sub{font-size:13.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lh h3{margin:0}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:12px}
+.les{border:2px solid var(--ink);border-radius:12px;background:#fff;min-height:58px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.3}
+.les b{font-family:var(--round);font-size:16.5px}
+.les span{font-size:12.5px;color:var(--muted)}
+.les.on{background:var(--pri);box-shadow:0 3px 0 var(--ink)}
+.les.on span{color:var(--ink)}
+.go{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:4;display:flex;padding:6px 0 2px}
+.go.top{position:static;padding:0 0 14px}
+
+/* ---------- 错词本 / 词表 ---------- */
+.wrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--soft)}
+.wrow:last-child{border-bottom:0}
+.zw{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.zw b{font-family:var(--kai);font-size:24px;font-weight:600;letter-spacing:1px}
+.zw .m{font-size:15px}
+.zw .meta{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+.zw .meta .good{color:var(--ok);font-weight:700}
+.say,.del{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:16px;line-height:1;cursor:pointer;flex-shrink:0;display:grid;place-items:center;padding:0}
+.say{background:var(--star)} .say svg{width:20px;height:20px}
+.mk{font-size:13px;font-weight:700;border:1.5px solid var(--bad);color:var(--bad);background:#fff;border-radius:9px;padding:0 10px;min-height:38px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.mk.on{border-color:transparent;background:var(--badbg);cursor:default;display:inline-flex;align-items:center}
+details.grp{padding:12px 16px}
+details.grp summary{cursor:pointer;font-family:var(--round);font-size:17px;min-height:30px;display:flex;align-items:center;gap:8px;list-style:none}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details.grp[open] summary::before{transform:rotate(90deg)}
+details.grp summary .m{font-family:var(--zh);font-size:13.5px}
+details.grp[open] summary{margin-bottom:4px}
+
+/* ---------- 设置 ---------- */
+.set{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:13px 0;border-bottom:1.5px solid var(--soft);flex-wrap:wrap}
+.set:last-child{border:0;padding-bottom:0} .set:first-of-type{padding-top:4px}
+.set .lb{font-weight:700}
+.set .ds{font-size:13px;color:var(--muted);flex-basis:100%}
+.set .seg{min-width:160px}
+.step{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.step button{border:0;background:var(--warm);width:46px;height:44px;font-size:22px;font-weight:700;cursor:pointer}
+.step b{min-width:56px;text-align:center;font-size:17px}
+.lic{font-size:13.5px;color:var(--muted);padding-left:18px;margin:6px 0 0} .lic li{margin-bottom:6px} .lic a{color:var(--ink)}
+
+/* ---------- 底部导航 ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:2px solid var(--ink);display:flex;justify-content:center;padding:0 8px env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:170px;border:0;background:none;padding:7px 0 6px;font-size:12.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;position:relative}
+.tabs svg{width:26px;height:26px;padding:3px 10px;box-sizing:content-box;border-radius:10px}
+.tabs button.on{color:var(--ink)} .tabs button.on svg{background:var(--pri)}
+.tabs .n{position:absolute;top:3px;left:calc(50% + 12px);background:var(--bad);color:#fff;font-size:11px;border-radius:99px;padding:0 5px;line-height:16px;min-width:16px}
+
+/* ---------- 听写界面 ---------- */
+#ses{position:fixed;inset:0;z-index:20;background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;display:flex;justify-content:center;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+.s-wrap{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
+.s-top{display:flex;align-items:center;gap:10px}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:17px;line-height:1;cursor:pointer;flex-shrink:0;padding:0}
+.bar{flex:1;height:16px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.cnt{font-weight:700;font-size:15px;min-width:48px;text-align:right}
+.s-mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;overflow-y:auto;padding:10px 2px}
+.s-mid.top{justify-content:flex-start;align-items:stretch;text-align:left}
+.s-bot{display:flex;gap:10px;padding-top:8px}
+.tag{font-size:13.5px;font-weight:700;background:var(--sky);border:2px solid var(--ink);border-radius:99px;padding:1px 12px}
+.tag.err{background:var(--badbg)}
+.spk{width:76px;height:76px;border-radius:50%;border:2px solid var(--ink);background:var(--star);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;cursor:pointer;flex-shrink:0;padding:0}
+.spk svg{width:36px;height:36px}
+.spk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.spk.on{animation:talk 1s ease-in-out infinite}
+@keyframes talk{50%{box-shadow:0 4px 0 var(--ink),0 0 0 9px rgba(255,200,61,.35)}}
+.num{font-family:var(--round);font-size:34px;font-weight:700;line-height:1.2}
+.hint{font-size:15px;color:var(--muted)}
+.peekb{min-height:40px}
+.msg{min-height:26px;font-size:16px;font-weight:700;color:var(--muted)}
+.msg.bad{color:var(--bad)} .msg.good{color:var(--ok);font-size:20px}
+
+/* 田字格：外框实线，中间十字虚线 */
+.tzg{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0V100M0 50H100' stroke='%23E28B8B' stroke-width='1.2' stroke-dasharray='4 3' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat;border:2px solid var(--grid)}
+.slots{display:flex;justify-content:center;gap:8px}
+.slots.ifpeek{display:none}
+.showpy .slots.ifpeek{display:flex}
+.slot{display:flex;flex-direction:column;align-items:center;gap:2px}
+.slot .py{font-size:17px;font-weight:600;min-height:25px;line-height:25px;visibility:hidden;white-space:nowrap}
+.showpy .slot .py{visibility:visible}
+.slot .cell{width:54px;height:54px;font-family:var(--kai);font-size:40px;line-height:50px;text-align:center}
+.paper .slot .cell{width:66px;height:66px}
+.paper .slot .py{font-size:21px;line-height:28px;min-height:28px}
+.slot.cur .cell{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri)}
+.slot.ok .cell{color:var(--ok)} .slot.bad .cell{color:var(--bad)}
+#hw{--hw:min(82vw,44vh,330px);width:var(--hw);height:var(--hw);touch-action:none;flex-shrink:0}
+#hw svg{display:block}
+
+/* 对答案 */
+.ck-h{font-size:22px;text-align:center}
+.chk{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.crow{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:12px;background:var(--okbg);padding:7px 12px;min-height:54px;cursor:pointer;text-align:left;width:100%}
+.crow.bad{background:var(--badbg)}
+.crow .no{width:24px;color:var(--muted);font-weight:700;flex-shrink:0}
+.crow .cw{font-family:var(--kai);font-size:24px;font-weight:600}
+.crow .zm{flex:1;color:var(--muted);font-size:14px;min-width:0}
+.crow .res{font-weight:700;color:var(--ok);white-space:nowrap} .crow.bad .res{color:var(--bad)}
+
+/* 结果页 */
+.stars{font-size:54px;line-height:1.1;letter-spacing:6px}
+.stars span{display:inline-block;animation:pop .45s backwards}
+.stars span:nth-child(2){animation-delay:.18s} .stars span:nth-child(3){animation-delay:.36s}
+.stars .no{filter:grayscale(1);opacity:.28}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}}
+.res-h{font-size:26px;margin-top:6px}
+.res-p{font-size:17px}
+.wl{width:100%;max-width:380px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 12px 10px;text-align:left}
+.wl-h{font-size:13.5px;font-weight:700;color:var(--bad);padding:6px 0 4px}
+.wl.ok .wl-h{color:var(--ok)}
+.wl .ws{font-family:var(--kai);font-size:21px;display:flex;flex-wrap:wrap;gap:4px 14px}
+
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-size:14.5px;z-index:40;max-width:86vw;text-align:center}
+
+@media (max-height:700px){ .spk{width:62px;height:62px} .s-mid{gap:8px} .slot .cell{width:46px;height:46px;font-size:34px;line-height:42px} .num{font-size:28px} }
+@media (max-width:350px){ .hi{font-size:21px} .card{padding:13px} .seg button{font-size:14px} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<main id="app"><p class="loading">正在打开词语表……</p></main>
+<nav class="tabs" id="tabs"></nav>
+<div id="ses" hidden></div>
+<div id="toast" hidden></div>
+
+<script src="vendor/hanzi-writer.min.js"></script>
+<script src="js/yuwen-core.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ================= 小工具 ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+// 测试用：网址后面加 ?today=2026-12-20 可以假装是那一天
+const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return /^\d{4}-\d\d-\d\d$/.test(v) ? v : null; })();
+const today = () => FAKE || fmt(new Date());
+
+/* ================= 进度（只存在这台设备的浏览器里，「单词小本」导出备份时会一起带上） ================= */
+const KEY = 'yuwen-tingxie-v1';
+const DEF = () => ({ v: 1, settings: { mode: 'listen', write: 'paper', order: 'seq', reps: 2, sfx: true, voice: 'tt' }, sel: [], err: {}, log: [], stars: 0 });
+let canSave = true;
+function load() {
+  try {
+    localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t');
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const s = JSON.parse(raw), d = DEF(); return Object.assign(d, s, { settings: Object.assign(d.settings, s.settings || {}) }); }
+  } catch (e) { canSave = false; }
+  return DEF();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { canSave = false; } }
+let st = load();
+
+let DATA = null, LES = {};
+const lesName = id => (LES[id] ? LES[id].name : '');
+
+/* ================= 朗读 =================
+   默认：audio/ 里提前生成好的音频（Mac 自带的「婷婷」，慢速，开头留了空白），每台手机听到的都一样，国内打得开。
+   设置里也可以换成有道的中文发音，或者手机自带的语音。 */
+const player = new Audio();
+let WORDSET = new Set();
+let spTok = 0, ydFail = 0, ydOffUntil = 0, zhVoice = null;
+const ydBad = new Set();   // 有道读不了的词（比如「急急忙忙」这类叠词），以后直接用设备语音
+// 挑手机里最清楚的普通话声音。苹果设备上 Eddy、Flo、Grandma 这些是很机械的合成声，排在最后
+const ROBOT = /Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox/i;
+function voiceScore(v) {
+  const lang = String(v.lang).replace('_', '-');
+  if (!/^(zh-CN|zh-Hans|cmn)/i.test(lang) && !(/^zh$/i.test(lang))) return -1;
+  let s = 10;
+  if (ROBOT.test(v.name)) s -= 8;
+  if (/premium|enhanced|高品质|增强|natural|neural/i.test(v.name)) s += 4;
+  if (/Tingting|婷婷|Li-?Mu|Yu-?shu|Lili|Xiaoxiao|Yunxi|Google/i.test(v.name)) s += 2;
+  return s;
+}
+function pickVoice() {
+  try {
+    let best = null, bs = -1;
+    speechSynthesis.getVoices().forEach(v => { const s = voiceScore(v); if (s > bs) { bs = s; best = v; } });
+    zhVoice = best;
+  } catch (e) {}
+}
+if ('speechSynthesis' in window) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', () => { pickVoice(); if (view === 'set' && !S) render(); }); } catch (e) {} }
+function speaking(on) { document.querySelectorAll('.spk').forEach(b => b.classList.toggle('on', on)); }
+function stopSpeak() {
+  spTok++; speaking(false);
+  try { player.pause(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) {}
+}
+// 读一遍，读完（或者实在读不出来）再回调 done
+function sayOnce(text, tok, done) {
+  let fin = false, t = 0;
+  const end = () => { if (fin) return; fin = true; clearTimeout(t); if (tok === spTok) done(); };
+  const device = () => {
+    clearTimeout(t);
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN'; u.rate = .7; if (zhVoice) u.voice = zhVoice;
+      u.onend = end; u.onerror = end;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      // 设备没有中文语音时不会有 onend，到点自己往下走
+      t = setTimeout(end, 1800 + text.length * 700);
+    } catch (e) { end(); }
+  };
+  const v = st.settings.voice;
+  if (v === 'dev') return device();
+  // 默认放提前生成好的音频（词语表里的词都有）；选了「有道」或者不是表里的词才去有道要
+  const local = v !== 'yd' && WORDSET.has(text);
+  if (!local && (ydBad.has(text) || Date.now() < ydOffUntil)) return device();
+  let fell = false;
+  const fb = () => {
+    if (fell || fin || tok !== spTok) return;
+    fell = true;
+    if (!local) { ydBad.add(text); if (++ydFail >= 3) ydOffUntil = Date.now() + 3e5; }   // 有道连着失败几次，多半是网不好，5 分钟内先不用
+    try { player.pause(); } catch (e) {}
+    device();
+  };
+  player.onerror = fb;
+  player.onplaying = () => { if (tok !== spTok || fell) return; if (!local) ydFail = 0; clearTimeout(t); t = setTimeout(end, 8000); };
+  player.onended = () => { if (!fell) end(); };
+  player.src = local ? 'audio/' + YW.audioFile(text) : 'https://dict.youdao.com/dictvoice?le=zh&audio=' + encodeURIComponent(text);
+  const p = player.play();
+  if (p && p.catch) p.catch(e => { if (e && e.name === 'AbortError') return; fb(); });
+  t = setTimeout(fb, 3500);
+}
+// 连读 times 遍，中间停一下
+function say(text, times) {
+  stopSpeak();
+  const tok = spTok; let n = 0;
+  speaking(true);
+  const next = () => {
+    if (tok !== spTok) return;
+    if (++n >= times) return speaking(false);
+    setTimeout(() => { if (tok === spTok) sayOnce(text, tok, next); }, 1300);
+  };
+  sayOnce(text, tok, next);
+}
+
+let actx;
+function beep(kind) {
+  if (!st.settings.sfx) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const now = actx.currentTime;
+    const notes = kind === 'ok' ? [[880, 0], [1175, .09]] : kind === 'bad' ? [[185, 0]] : [[523, 0], [659, .11], [784, .22], [1047, .33]];
+    notes.forEach(([f, dl]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === 'bad' ? 'triangle' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, now + dl); g.gain.exponentialRampToValueAtTime(kind === 'bad' ? .08 : .14, now + dl + .02); g.gain.exponentialRampToValueAtTime(.0001, now + dl + .26);
+      o.connect(g); g.connect(actx.destination); o.start(now + dl); o.stop(now + dl + .3);
+    });
+  } catch (e) {}
+}
+
+/* ================= 图标 ================= */
+const svg = (d, extra) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ' + (extra || '') + '>' + d + '</svg>';
+const SPK = svg('<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/>');
+const I = {
+  home: svg('<path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13 7l4 4"/>'),
+  err: svg('<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>'),
+  list: svg('<path d="M12 6.6C10 5.1 7 4.6 4 5.1v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6.6v13"/>'),
+  set: svg('<path d="M4.5 7h8M17.5 7h2M4.5 12h2.5M11.5 12h8M4.5 17h7M16.5 17h3"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="14" cy="17" r="2.2"/>')
+};
+
+/* ================= 页面 ================= */
+let view = 'home';
+const TABS = [['home', '听写'], ['err', '错词本'], ['list', '词表'], ['set', '设置']];
+const errList = () => YW.errWords(DATA, st.err);
+function render(toTop) {
+  if (!DATA) return;
+  $('#app').innerHTML = ({ home: vHome, err: vErr, list: vList, set: vSet })[view]();
+  const ne = errList().length;
+  $('#tabs').innerHTML = TABS.map(([v, n]) => `<button data-a="tab" data-v="${v}" class="${v === view ? 'on' : ''}">${I[v]}${n}${v === 'err' && ne ? `<span class="n">${ne}</span>` : ''}</button>`).join('');
+  if (toTop) window.scrollTo(0, 0);
+}
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2400);
+}
+const segBtn = (k, v, label) => `<button data-a="set" data-k="${k}" data-v="${v}" class="${st.settings[k] === v ? 'on' : ''}">${label}</button>`;
+const selWords = () => YW.pickWords(DATA, st.sel);
+
+function vHome() {
+  const s = st.settings, ne = errList().length, n = selWords().length;
+  let h = `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">语文听写</div><div class="dt">三年级上册 · 词语表</div></div><div class="chips"><span class="chip" title="星星">⭐ ${st.stars}</span></div></header>`;
+  if (!canSave) h += `<div class="warn">这个浏览器现在存不了进度（可能开了无痕模式）。换成普通模式再用，不然关掉就没了。</div>`;
+  if (ne) h += `<div class="card task"><div class="ic">✍️</div><div class="tx"><div class="t-title">错词本里有 ${ne} 个词</div><div class="t-sub">${errList().slice(0, 8).map(x => esc(x.w)).join(' · ')}</div></div><button class="btn pri" data-a="goErr">只练错词</button></div>`;
+  h += `<div class="card"><h3>怎么写</h3>
+    <div class="ol">方式</div><div class="seg">${segBtn('mode', 'listen', '🔊 听写')}${segBtn('mode', 'pinyin', '🔤 看拼音写词语')}</div>
+    <div class="ol">写在哪</div><div class="seg">${segBtn('write', 'paper', '✏️ 本子上')}${segBtn('write', 'screen', '👆 屏幕田字格')}</div>
+    <div class="ol">顺序</div><div class="seg">${segBtn('order', 'seq', '按课本')}${segBtn('order', 'shuffle', '打乱')}</div>
+    <p class="tip" style="margin-top:10px">${s.write === 'paper' ? '写在本子上，全部写完再对答案，写错的点一下就进错词本。' : '在格子里一笔一笔写，会检查笔顺。某一笔连错 3 次会出提示，出了提示或点了「不会写」的词记进错词本。'}</p></div>`;
+  const all = DATA.lessons.length === st.sel.length;
+  h += `<div class="card"><div class="lh"><h3>选课 <span class="m" style="font-size:14px">可以多选</span></h3><button class="btn sm" data-a="selAll">${all ? '全不选' : '全选'}</button></div><div class="lgrid">${DATA.lessons.map(l => {
+    const on = st.sel.includes(l.id), y = l.id[0] === 'y';
+    return `<button class="les ${on ? 'on' : ''}" data-a="les" data-id="${esc(l.id)}" aria-pressed="${on}"><b>${y ? '语文园地' : '第 ' + esc(l.id) + ' 课'}</b><span>${y ? esc(l.id.slice(1)) + '课后 · ' + l.words.length + '个' : l.words.length + ' 个词'}</span></button>`;
+  }).join('')}</div></div>`;
+  h += `<div class="go"><button class="btn big pri" data-a="go" ${n ? '' : 'disabled'}>${n ? `开始${s.mode === 'listen' ? '听写' : '默写'}（${n} 个词）` : '先在上面选课'}</button></div>`;
+  return h;
+}
+
+function vErr() {
+  const list = errList();
+  let h = `<h2 class="pg">错词本 <small>${list.length} 个</small></h2><p class="lead">写错的词自动进来。要在不同的两天各写对一次（中间没再错），才会移出去。</p>`;
+  if (!list.length) return h + `<div class="card mid"><div class="emo">🌟</div><p>错词本是空的。</p><p class="tip" style="margin-top:6px">学校听写错的词，可以到「词表」里点「记成写错」加进来。</p></div>`;
+  h += `<div class="go top"><button class="btn big pri" data-a="goErr">只练这 ${list.length} 个错词</button></div>`;
+  h += `<div class="card">${list.map(x => {
+    const e = st.err[x.w];
+    return `<div class="wrow"><button class="say" data-a="say" data-w="${esc(x.w)}" aria-label="读 ${esc(x.w)}">${SPK}</button><div class="zw"><b>${esc(x.w)}</b><span class="m">${esc(x.py)}</span><span class="meta">${esc(lesName(x.l))} · 错过 ${e.n} 次${e.ok ? ' · <span class="good">已经对了 1 次，换一天再对一次就移出</span>' : ''}</span></div><button class="del" data-a="unErr" data-w="${esc(x.w)}" aria-label="把 ${esc(x.w)} 移出错词本">✕</button></div>`;
+  }).join('')}</div>`;
+  return h;
+}
+
+function vList() {
+  let h = `<h2 class="pg">词表 <small>${YW.allWords(DATA).length} 个词</small></h2><p class="lead">点 🔊 听读音。学校听写错的词，点「记成写错」放进错词本。</p>`;
+  h += DATA.lessons.map(l => `<details class="card grp" data-l="${esc(l.id)}"${openL.has(l.id) ? ' open' : ''}><summary><b>${esc(l.name)}</b><span class="m">${l.words.length} 个词</span></summary>${l.words.map(([w, py]) =>
+    `<div class="wrow"><button class="say" data-a="say" data-w="${esc(w)}" aria-label="读 ${esc(w)}">${SPK}</button><div class="zw"><b>${esc(w)}</b><span class="m">${esc(py)}</span></div>${st.err[w] ? '<span class="mk on">在错词本里</span>' : `<button class="mk" data-a="markErr" data-w="${esc(w)}" data-l="${esc(l.id)}">记成写错</button>`}</div>`).join('')}</details>`).join('');
+  return h;
+}
+const openL = new Set();
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.l) { if (d.open) openL.add(d.dataset.l); else openL.delete(d.dataset.l); } }, true);
+
+function vSet() {
+  const s = st.settings;
+  let h = `<h2 class="pg">设置</h2>`;
+  h += `<div class="card"><h3>朗读</h3>
+    <div class="set"><div class="lb">声音</div><div class="seg">${segBtn('voice', 'tt', '婷婷（慢）')}${segBtn('voice', 'yd', '有道')}${segBtn('voice', 'dev', '手机自带')}</div><div class="ds">默认是提前录好的「婷婷」慢速版，每台手机都一样。「有道」要联网，叠词读不了。「手机自带」看手机，有的手机没有中文声音。<br>这台设备自带的普通话声音：${zhVoice ? esc(zhVoice.name) : '没找到'}</div></div>
+    <div class="set"><div class="lb">试听</div><div class="row">${['山坡', '湿润', '急急忙忙'].map(w => `<button class="btn sm" data-a="say" data-w="${w}">🔊 ${w}</button>`).join('')}</div></div></div>`;
+  h += `<div class="card"><div class="set"><div class="lb">听写时每个词读几遍</div><div class="step"><button data-a="reps" data-d="-1" aria-label="少读一遍">−</button><b>${s.reps} 遍</b><button data-a="reps" data-d="1" aria-label="多读一遍">＋</button></div></div>
+    <div class="set"><div class="lb">答对答错的提示音</div><div class="seg">${segBtn('sfx', true, '开')}${segBtn('sfx', false, '关')}</div></div></div>`;
+  h += `<div class="card"><h3>数据备份</h3><p class="tip" style="margin-bottom:12px">听写的进度和背单词存在一起，只在这台设备的这个浏览器里。备份时到「背单词 → 设置 → 导出备份」，导出的文件里语文听写的错词本也在。换设备时在那里「导入备份」就都回来了。</p><div class="row"><a class="btn sm" href="./#settings" style="text-decoration:none">去背单词的设置</a></div></div>`;
+  const last = st.log[0];
+  h += `<div class="card"><h3>听写记录</h3><p class="tip">${last ? `一共听写了 ${st.log.length} 次。最近一次 ${esc(last.d)}：写了 ${last.n} 个，错 ${last.bad} 个。` : '还没有听写过。'}</p></div>`;
+  h += `<div class="card"><h3>关于</h3><ul class="lic">
+    <li>词语按课本「词语表」录入，读音用有道词典的中文发音，读不出来时用手机自带的中文语音。</li>
+    <li>田字格手写用的是开源组件 Hanzi Writer，按 MIT 许可使用：<a href="vendor/hanzi-writer-LICENSE.txt">许可全文</a>。</li>
+    <li>笔顺数据来自 Make Me a Hanzi 项目，原始字形来自文鼎科技（Arphic Technology）1999 年发布的字体，按 Arphic Public License 使用：<a href="hanzi/ARPHICPL.TXT">许可全文</a>。</li></ul></div>`;
+  h += `<div class="card"><h3>清空</h3><p class="tip" style="margin-bottom:10px">只清空语文听写的错词本、星星和记录，不影响背单词。</p><button class="btn sm danger" data-a="reset">清空语文听写的进度</button></div>`;
+  return h;
+}
+
+/* ================= 听写 ================= */
+let S = null, writer = null;
+const chars = x => YW.charsIn(x.w);
+
+function startRun(list, from) {
+  if (!list.length) return toast('没有要写的词');
+  const s = st.settings;
+  S = { list: s.order === 'shuffle' ? YW.shuffled(list) : list.slice(), i: 0, from, mode: s.mode, write: s.write, res: [], phase: 'q', tok: 0 };
+  document.body.classList.add('in-ses'); $('#ses').hidden = false;
+  showWord();
+}
+function topBar() {
+  const n = S.list.length, k = S.phase === 'q' ? S.i : n;
+  return `<div class="s-top"><button class="x" data-a="quit" aria-label="退出">✕</button><div class="bar"><i style="width:${k / n * 100}%"></i></div><div class="cnt">${Math.min(S.i + 1, n)}/${n}</div></div>`;
+}
+
+function showWord() {
+  const x = S.list[S.i];
+  S.peek = S.mode === 'pinyin'; S.wdone = false; S.ci = 0; S.trace = false;
+  S.cs = chars(x).map(() => ({ hinted: false, gaveUp: false, misses: 0, done: false }));
+  renderQ();
+  if (S.mode === 'listen') {
+    say(x.w, st.settings.reps);
+    const nx = S.list[S.i + 1];   // 下一个词的音频先下好，点「下一个」马上就能读
+    if (nx && st.settings.voice === 'tt') fetch('audio/' + YW.audioFile(nx.w)).catch(() => {});
+  }
+  if (S.write === 'screen') {
+    prefetch(x.w); const nx = S.list[S.i + 1]; if (nx) prefetch(nx.w);
+    mountChar();
+  }
+}
+function slotsHtml() {
+  const x = S.list[S.i], py = YW.sylls(x.py), scr = S.write === 'screen';
+  return chars(x).map((c, k) => {
+    const s = S.cs[k], show = scr && (s.done || S.wdone);
+    const cls = s.done ? (YW.charOk(s) ? 'ok' : 'bad') : (scr && !S.wdone && k === S.ci ? 'cur' : '');
+    return `<div class="slot ${cls}"><span class="py">${esc(py[k] || '')}</span><span class="cell tzg">${show ? esc(c) : ''}</span></div>`;
+  }).join('');
+}
+function botHtml() {
+  const last = S.i === S.list.length - 1;
+  if (S.write === 'paper') return `<button class="btn big pri s-primary" data-a="next">${last ? '写完了，对答案' : '写好了，下一个'}</button>`;
+  if (S.wdone) return `<button class="btn big pri s-primary" data-a="next">${last ? '看结果' : '下一个'}</button>`;
+  if (S.trace) return `<button class="btn big" data-a="skipTrace">不描了，下一个字</button>`;
+  return `<button class="btn big" data-a="giveup">这个字不会写</button>`;
+}
+function renderQ() {
+  const listen = S.mode === 'listen', scr = S.write === 'screen';
+  let mid = `<div class="tag ${S.from === 'err' ? 'err' : ''}">${S.from === 'err' ? '错词 · ' : ''}${listen ? '听写' : '看拼音写词语'}</div>`;
+  if (listen) mid += `<button class="spk" data-a="replay" aria-label="再听一遍">${SPK}</button><div class="hint">${scr ? '听清楚，在下面的格子里写' : '听清楚，写在本子上'}<br><button class="btn ghost sm peekb" data-a="peek">${S.peek ? '藏起拼音' : '听不清？看拼音'}</button></div>`;
+  if (!scr) mid += `<div class="num">第 ${S.i + 1} 个</div>`;
+  mid += `<div class="slots${!scr && listen ? ' ifpeek' : ''}" id="slots">${slotsHtml()}</div>`;
+  if (scr) mid += `<div id="hw" class="tzg"></div><div class="msg" id="msg"></div>`;
+  $('#ses').innerHTML = `<div class="s-wrap${S.peek ? ' showpy' : ''}${scr ? '' : ' paper'}" id="sw">${topBar()}<div class="s-mid">${mid}</div><div class="s-bot" id="sbot">${botHtml()}</div></div>`;
+}
+const updSlots = () => { const el = $('#slots'); if (el) el.innerHTML = slotsHtml(); };
+const updBot = () => { const el = $('#sbot'); if (el) el.innerHTML = botHtml(); };
+function setMsg(t, cls) { const el = $('#msg'); if (el) { el.textContent = t; el.className = 'msg ' + (cls || ''); } }
+
+/* 笔顺数据放在自己网站的 hanzi/ 下面，不走国外的服务器 */
+const charCache = {};
+function loadChar(ch) {
+  if (!charCache[ch]) charCache[ch] = fetch('hanzi/' + YW.charFile(ch)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete charCache[ch]; throw e; });
+  return charCache[ch];
+}
+const prefetch = w => YW.charsIn(w).forEach(c => loadChar(c).catch(() => {}));
+
+function killWriter() {
+  if (writer) { try { writer.cancelQuiz(); } catch (e) {} }
+  writer = null;
+}
+function mountChar() {
+  const box = $('#hw'); if (!box) return;
+  killWriter(); box.innerHTML = '';
+  const ch = chars(S.list[S.i])[S.ci], size = box.clientWidth, tok = ++S.tok;
+  S.trace = false; setMsg(''); updBot();
+  writer = HanziWriter.create(box, ch, {
+    width: size, height: size, padding: Math.round(size * .07),
+    showOutline: false, showCharacter: false,
+    strokeColor: '#23304A', outlineColor: '#E3D9C6', drawingColor: '#23304A', highlightColor: '#FF9A4D',
+    drawingWidth: Math.max(16, Math.round(size / 12)),
+    strokeAnimationSpeed: 1.3, delayBetweenStrokes: 220,
+    leniency: 1.5, showHintAfterMisses: 3, markStrokeCorrectAfterMisses: 6,
+    charDataLoader: (c, ok, fail) => { loadChar(c).then(ok, fail); },
+    onLoadCharDataError: () => { if (tok === S.tok) setMsg('这个字的笔顺没加载出来，检查一下网络，或者换成「本子上」写', 'bad'); }
+  });
+  startQuiz(tok, false);
+}
+function startQuiz(tok, trace) {
+  if (trace) writer.showOutline(); else writer.hideOutline();
+  writer.quiz({
+    onMistake: d => {
+      if (tok !== S.tok) return;
+      const c = S.cs[S.ci];
+      if (!trace) { c.misses++; if (d.mistakesOnStroke >= 3) c.hinted = true; }
+      setMsg(trace ? '照着灰色的字描' : d.mistakesOnStroke >= 3 ? '橙色闪的就是这一笔，照着写' : '这一笔不对，再想想', 'bad');
+      beep('bad');
+    },
+    onCorrectStroke: () => { if (tok === S.tok) setMsg(''); },
+    onComplete: () => { if (tok === S.tok) setTimeout(() => { if (tok === S.tok) charDone(); }, 450); }
+  });
+}
+function charDone() {
+  S.cs[S.ci].done = true; S.ci++;
+  if (S.ci < S.cs.length) { updSlots(); mountChar(); return; }
+  S.wdone = true; S.tok++;
+  const ok = YW.wordOk(S.cs); S.res[S.i] = ok;
+  S.peek = true; $('#sw').classList.add('showpy');
+  updSlots(); updBot();
+  setMsg(ok ? '✓ 写对了！' : '有的字要再练练，这个词记进错词本', ok ? 'good' : 'bad');
+  if (ok) beep('ok');
+}
+function closeSes() {
+  stopSpeak(); killWriter();
+  S = null; $('#ses').hidden = true; $('#ses').innerHTML = '';
+  document.body.classList.remove('in-ses'); render(true);
+}
+
+function renderCheck() {
+  const paper = S.write === 'paper';
+  const rows = S.list.map((x, i) => `<button class="crow ${S.res[i] ? '' : 'bad'}" data-a="flip" data-i="${i}"><span class="no">${i + 1}</span><span class="cw">${esc(x.w)}</span><span class="zm">${esc(x.py)}</span><span class="res">${S.res[i] ? '✓ 对' : '✗ 错'}</span></button>`).join('');
+  $('#ses').innerHTML = `<div class="s-wrap">${topBar()}<div class="s-mid top"><h2 class="ck-h">${paper ? '对答案' : '看看结果'}</h2><p class="hint" style="text-align:center">${paper ? '对照本子，写错的词点一下，变成 ✗' : '屏幕上判的结果。判得不对，点一下就能改'}</p><div class="chk">${rows}</div></div><div class="s-bot"><button class="btn big pri s-primary" data-a="finish">完成</button></div></div>`;
+}
+function finish() {
+  const results = S.list.map((x, i) => ({ w: x.w, l: x.l, ok: !!S.res[i] }));
+  const r = YW.applyResults(st.err, results, today());
+  const wrong = results.filter(x => !x.ok).map(x => x.w);
+  const stars = YW.starsFor(results.length, wrong.length);
+  st.err = r.err; st.stars += stars;
+  st.log.unshift({ d: today(), n: results.length, bad: wrong.length, m: S.mode, w: S.write });
+  st.log = st.log.slice(0, 200);
+  save();
+  S.phase = 'done'; S.wrong = wrong;
+  beep(wrong.length ? 'ok' : 'win');
+  const chips = ws => `<div class="ws">${ws.map(esc).join('<span></span>')}</div>`;
+  $('#ses').innerHTML = `<div class="s-wrap"><div class="s-mid">
+    <div class="stars">${[1, 2, 3].map(k => `<span class="${k <= stars ? '' : 'no'}">⭐</span>`).join('')}</div>
+    <h2 class="res-h">${!wrong.length ? '全对，太棒了！' : stars === 2 ? '很不错！' : '写完了，继续加油！'}</h2>
+    <p class="res-p">写了 ${results.length} 个词，对了 ${results.length - wrong.length} 个</p>
+    ${wrong.length ? `<div class="wl"><div class="wl-h">记进错词本的词（${wrong.length} 个）</div>${chips(wrong)}</div>` : ''}
+    ${r.graduated.length ? `<div class="wl ok"><div class="wl-h">从错词本毕业的词 🎉</div>${chips(r.graduated)}</div>` : ''}
+  </div><div class="s-bot">${wrong.length ? '<button class="btn big" data-a="again">错的再写一遍</button>' : ''}<button class="btn big pri s-primary" data-a="close">回去</button></div></div>`;
+}
+
+/* ================= 点击 ================= */
+const A = {
+  tab(el) { view = el.dataset.v; render(true); },
+  set(el) {
+    const k = el.dataset.k; let v = el.dataset.v;
+    if (k === 'sfx') v = v === 'true';
+    st.settings[k] = v; save(); render();
+    if (k === 'sfx' && v) beep('ok');
+    if (k === 'voice') say('山坡', 1);
+  },
+  reps(el) { const s = st.settings; s.reps = Math.min(3, Math.max(1, s.reps + Number(el.dataset.d))); save(); render(); },
+  les(el) {
+    const id = el.dataset.id, i = st.sel.indexOf(id);
+    if (i >= 0) st.sel.splice(i, 1); else st.sel.push(id);
+    const order = DATA.lessons.map(l => l.id); st.sel.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    save(); render();
+  },
+  selAll() { st.sel = st.sel.length === DATA.lessons.length ? [] : DATA.lessons.map(l => l.id); save(); render(); },
+  go() { startRun(selWords(), 'sel'); },
+  goErr() { startRun(errList(), 'err'); },
+  say(el) { say(el.dataset.w, 1); },
+  markErr(el) {
+    st.err = YW.addManual(st.err, el.dataset.w, el.dataset.l, today()); save();
+    el.outerHTML = '<span class="mk on">在错词本里</span>';
+    const t = document.querySelector('.tabs [data-v=err]'); if (t) { const n = errList().length; t.innerHTML = I.err + '错词本' + `<span class="n">${n}</span>`; }
+    toast('「' + el.dataset.w + '」放进错词本了');
+  },
+  unErr(el) {
+    if (!confirm('把「' + el.dataset.w + '」移出错词本？')) return;
+    st.err = YW.removeWord(st.err, el.dataset.w); save(); render();
+  },
+  reset() {
+    if (!confirm('清空语文听写的错词本、星星和记录？背单词不受影响。这个操作不能恢复。')) return;
+    const keep = st.settings; st = DEF(); st.settings = keep; save(); render(true); toast('已清空');
+  },
+  // 听写界面
+  replay() { say(S.list[S.i].w, 1); },
+  peek() { S.peek = !S.peek; $('#sw').classList.toggle('showpy', S.peek); $('#ses .peekb').textContent = S.peek ? '藏起拼音' : '听不清？看拼音'; },
+  next() {
+    if (S.write === 'paper') S.res[S.i] = true;   // 本子上写的，先都算对，对答案时再标错
+    stopSpeak(); killWriter();
+    S.i++;
+    if (S.i >= S.list.length) { S.phase = 'check'; return renderCheck(); }
+    showWord();
+  },
+  giveup() {
+    if (!writer || S.wdone) return;
+    const tok = ++S.tok, c = S.cs[S.ci];
+    c.gaveUp = true; S.trace = true; updBot();
+    try { writer.cancelQuiz(); } catch (e) {}
+    setMsg('看它怎么写，然后跟着描一遍');
+    writer.hideOutline();
+    writer.animateCharacter({ onComplete: () => { if (tok === S.tok) setTimeout(() => { if (tok === S.tok) startQuiz(tok, true); }, 500); } });
+  },
+  skipTrace() { S.tok++; killWriter(); charDone(); },
+  flip(el) {
+    const i = Number(el.dataset.i); S.res[i] = !S.res[i];
+    el.classList.toggle('bad', !S.res[i]); el.querySelector('.res').textContent = S.res[i] ? '✓ 对' : '✗ 错';
+  },
+  finish() { finish(); },
+  again() { const set = new Set(S.wrong), list = S.list.filter(x => set.has(x.w)); closeSes(); startRun(list, 'err'); },
+  close() { closeSes(); },
+  quit() {
+    if (S.phase !== 'done' && !confirm('还没写完，现在退出这次就不算了。退出吗？')) return;
+    closeSes();
+  }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  const f = A[el.dataset.a]; if (!f) return;
+  e.preventDefault(); f(el);
+});
+document.addEventListener('keydown', e => {
+  if (!S || e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const b = $('#ses .s-primary'); if (b) { e.preventDefault(); b.click(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeak(); });
+
+/* ================= 开始 ================= */
+if (typeof HanziWriter === 'undefined' || typeof YW === 'undefined') {
+  $('#app').innerHTML = '<div class="warn">页面没加载完整，检查一下网络再刷新。</div>';
+} else {
+  fetch('data/yuwen-g3-shang-ciyu.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    DATA = d; LES = {}; d.lessons.forEach(l => { LES[l.id] = l; });
+    WORDSET = new Set(YW.allWords(d).map(x => x.w));
+    if (!['tt', 'yd', 'dev'].includes(st.settings.voice)) st.settings.voice = 'tt';
+    st.sel = st.sel.filter(id => LES[id]);
+    render();
+  }).catch(() => {
+    $('#app').innerHTML = '<div class="warn">词语表没打开。检查一下网络再刷新。（直接双击打开文件也不行，要用网址打开。）</div>';
+  });
+}
+})();
+</script>
+</body>
+</html>
