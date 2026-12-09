@@ -190,6 +190,7 @@ details.grp[open] summary{margin-bottom:4px}
 .stars .no{filter:grayscale(1);opacity:.28}
 @keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}}
 .res-h{font-size:26px;margin-top:6px}
+.cheer{font-family:var(--round);font-size:18px;font-weight:700;color:var(--ok);margin:4px 0 2px;line-height:1.4;text-align:center}
 .res-p{font-size:17px}
 .wl{width:100%;max-width:380px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 12px 10px;text-align:left}
 .wl-h{font-size:13.5px;font-weight:700;color:var(--bad);padding:6px 0 4px}
@@ -221,6 +222,7 @@ details.grp[open] summary{margin-bottom:4px}
 
 <script src="vendor/hanzi-writer.min.js"></script>
 <script src="js/yuwen-core.js"></script>
+<script src="js/cheer.js"></script>
 <script>
 (() => {
 'use strict';
@@ -675,6 +677,8 @@ function renderCheck() {
   const rows = S.list.map((x, i) => `<button class="crow ${S.res[i] ? '' : 'bad'}" data-a="flip" data-i="${i}"><span class="no">${i + 1}</span><span class="cw">${esc(x.w)}</span><span class="zm">${esc(x.py)}</span><span class="res">${S.res[i] ? '✓ 对' : '✗ 错'}</span></button>`).join('');
   $('#ses').innerHTML = `<div class="s-wrap">${topBar()}<div class="s-mid top"><h2 class="ck-h">${paper ? '对答案' : '看看结果'}</h2><p class="hint" style="text-align:center">${paper ? '对照本子，写错的词点一下，变成 ✗' : '屏幕上判的结果。判得不对，点一下就能改'}</p><div class="chk">${rows}</div></div><div class="s-bot"><button class="btn big pri s-primary" data-a="finish">完成</button></div></div>`;
 }
+// 做完、学完以后鼓励一句（js/cheer.js）。挑一次就记在 o 上，画面重画也不换
+function cheerLine(o, kind) { if (!o.cheer && self.CHEER) o.cheer = CHEER.pick(kind); return o.cheer ? `<p class="cheer">${esc(o.cheer)}</p>` : ''; }
 function finish() {
   const results = S.list.map((x, i) => ({ w: x.w, l: x.l, ok: !!S.res[i] }));
   const r = YW.applyResults(st.err, results, today());
@@ -690,6 +694,7 @@ function finish() {
   $('#ses').innerHTML = `<div class="s-wrap"><div class="s-mid">
     <div class="stars">${[1, 2, 3].map(k => `<span class="${k <= stars ? '' : 'no'}">⭐</span>`).join('')}</div>
     <h2 class="res-h">${!wrong.length ? '全对，太棒了！' : stars === 2 ? '很不错！' : '写完了，继续加油！'}</h2>
+    ${cheerLine({}, wrong.length ? 'some' : 'perfect')}
     <p class="res-p">写了 ${results.length} 个词，对了 ${results.length - wrong.length} 个</p>
     ${wrong.length ? `<div class="wl"><div class="wl-h">记进错词本的词（${wrong.length} 个）</div>${chips(wrong)}</div>` : ''}
     ${r.graduated.length ? `<div class="wl ok"><div class="wl-h">从错词本毕业的词 🎉</div>${chips(r.graduated)}</div>` : ''}

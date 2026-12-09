@@ -140,6 +140,7 @@ p{margin:0}
 .stars .no{filter:grayscale(1);opacity:.28}
 @keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}}
 .res-h{font-size:26px;margin-top:6px}
+.cheer{font-family:var(--round);font-size:18px;font-weight:700;color:var(--ok);margin:4px 0 2px;line-height:1.4;text-align:center}
 .res-p{font-size:17px}
 .wl{width:100%;max-width:380px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;text-align:left;font-size:15.5px}
 .wl b{display:block;font-size:14px;color:var(--peri);margin-bottom:2px}
@@ -166,6 +167,7 @@ p{margin:0}
 <div id="toast" hidden></div>
 
 <script src="js/shuxue-core.js"></script>
+<script src="js/cheer.js"></script>
 <script>
 (() => {
 'use strict';
@@ -566,6 +568,8 @@ function submit() {
   if (S.tries === 1) { S.state = 'hint'; S.code = r.code; S.val = ''; S.shake = true; renderQ(); return; }
   S.state = 'show'; renderQ();
 }
+// 做完、学完以后鼓励一句（js/cheer.js）。挑一次就记在 o 上，画面重画也不换
+function cheerLine(o, kind) { if (!o.cheer && self.CHEER) o.cheer = CHEER.pick(kind); return o.cheer ? `<p class="cheer">${esc(o.cheer)}</p>` : ''; }
 function pracFinish() {
   const n = S.qs.length, stars = SX.starsFor(n, S.first);
   const cnt = {}; S.codes.forEach(c => { if (CODE_NAME[c]) cnt[c] = (cnt[c] || 0) + 1; });
@@ -576,6 +580,7 @@ function pracFinish() {
   $('#ses').innerHTML = `<div class="s-wrap"><div class="s-mid mid">
     <div class="stars">${[1, 2, 3].map(k => `<span class="${k <= stars ? '' : 'no'}">⭐</span>`).join('')}</div>
     <h2 class="res-h">${S.first === n ? '全部一次做对，太棒了！' : stars === 2 ? '很不错！' : '做完了，继续加油！'}</h2>
+    ${cheerLine({}, S.first === n ? 'perfect' : 'some')}
     <p class="res-p">${n} 道题，一次就做对 ${S.first} 道</p>
     ${miss.length ? `<div class="wl"><b>这次容易错的地方</b>${miss.map(esc).join('<br>')}</div>` : ''}
   </div><div class="s-bot"><button class="btn big" data-a="pracAgain">再来一组</button><button class="btn big pri" data-a="closeSes">回去</button></div></div>`;

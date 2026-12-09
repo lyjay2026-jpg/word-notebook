@@ -240,6 +240,7 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 .stars .no{filter:grayscale(1);opacity:.28}
 @keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}}
 .res-h{font-size:26px;margin-top:6px}
+.cheer{font-family:var(--round);font-size:18px;font-weight:700;color:var(--ok);margin:4px 0 2px;line-height:1.4;text-align:center}
 .res-p{font-size:17px}
 .wl{width:100%;max-width:380px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 12px;text-align:left;margin-top:6px}
 .wl-h{font-size:13.5px;font-weight:700;color:var(--bad);padding:6px 0 2px}
@@ -334,6 +335,7 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 <input type="file" id="file" accept="application/json,.json" hidden>
 <input type="file" id="picfile" accept="image/*" hidden>
 
+<script src="js/cheer.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1148,9 +1150,11 @@ function sLearn() {
   if (S.mode === 'type') return h + `<div class="hint">大声读 3 遍，再照着拼一遍${PUNCT.test(it.w) ? '（标点不用打）' : ''}</div>${wline(it.w)}</div>${kbd()}`;
   return h + `<div class="hint">大声读 3 遍，在本子上抄 3 遍</div></div><div class="s-bot"><button class="btn pri big s-primary" data-a="lnext">${S.li + 1 < n ? '抄好了，下一个' : '都学完了'}</button></div>`;
 }
+// 做完、学完以后鼓励一句（js/cheer.js）。挑一次就记在 o 上，画面重画也不换
+function cheerLine(o, kind) { if (!o.cheer && self.CHEER) o.cheer = CHEER.pick(kind); return o.cheer ? `<p class="cheer">${esc(o.cheer)}</p>` : ''; }
 function sReady() {
   const n = S.items.length;
-  return topBar(n, n, n + '/' + n) + `<div class="s-mid mid"><div class="emo">💪</div><h2>${n} 个新词都学过啦</h2><p class="hint">现在不看答案，${S.mode === 'paper' ? '在本子上' : ''}默写一遍。</p></div><div class="s-bot"><button class="btn pri big s-primary" data-a="startTest">开始默写</button></div>`;
+  return topBar(n, n, n + '/' + n) + `<div class="s-mid mid"><div class="emo">💪</div><h2>${n} 个新词都学过啦</h2>${cheerLine(S, 'learned')}<p class="hint">现在不看答案，${S.mode === 'paper' ? '在本子上' : ''}默写一遍。</p></div><div class="s-bot"><button class="btn pri big s-primary" data-a="startTest">开始默写</button></div>`;
 }
 function sTest() {
   const it = curItem(), n = S.items.length, done = Object.keys(S.first).length;
@@ -1177,7 +1181,7 @@ function sCheck() {
 function sDone() {
   const r = S.res, off = st.settings.intervals.length;
   const title = r.stars === 3 ? '太棒了，全对！' : r.stars === 2 ? '很不错！' : '继续加油！';
-  let h = `<div class="s-mid mid"><div class="stars">${[1, 2, 3].map(i => `<span class="${i <= r.stars ? '' : 'no'}">⭐</span>`).join('')}</div><h2 class="res-h">${title}</h2><p class="res-p">${r.total} 个词，一次写对 <b>${r.right}</b> 个</p>`;
+  let h = `<div class="s-mid mid"><div class="stars">${[1, 2, 3].map(i => `<span class="${i <= r.stars ? '' : 'no'}">⭐</span>`).join('')}</div><h2 class="res-h">${title}</h2>${cheerLine(r, r.right === r.total ? 'perfect' : 'some')}<p class="res-p">${r.total} 个词，一次写对 <b>${r.right}</b> 个</p>`;
   if (r.wrongs.length) h += `<div class="wl"><div class="wl-h">这 ${r.wrongs.length} 个进了错词本，明天再练${S.mode === 'paper' ? '；现在先在本子上订正 3 遍' : ''}</div>` + r.wrongs.map(w => `<div class="wrow"><button class="say" data-a="hear" data-w="${esc(w.w)}" aria-label="听发音">${I.spk}</button><span class="en">${esc(w.w)}</span><span class="zm">${esc(w.m)}</span></div>`).join('') + `</div>`;
   if (r.g) h += `<p class="hint">${r.g.due ? `这组词下次默写：${mdZh(r.g.due)}（${rel(r.g.due)}）` : `这组词 ${off} 次复习全部完成，毕业啦 🎓`}</p>`;
   return h + `</div><div class="s-bot"><button class="btn pri big s-primary" data-a="close">回到今天</button></div>`;
