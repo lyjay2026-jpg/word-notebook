@@ -301,6 +301,7 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 
 <script src="js/juzi-core.js"></script>
 <script src="js/cheer.js"></script>
+<script src="js/tap-guard.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1137,6 +1138,9 @@ function setIntervals(text) {
 const C = {
   custom(el) { if (el.value.trim()) setIntervals(el.value); }
 };
+// 屏幕键盘按下就打字，手指抬起后浏览器补的那一下 click 会点到换出来的新按钮上：先在这里吞掉（js/tap-guard.js）
+const tapGuard = self.TAPGUARD ? TAPGUARD.create() : { down() {}, ghost() { return false; } };
+document.addEventListener('click', e => { if (tapGuard.ghost(e.clientX, e.clientY, e.timeStamp, !!e.target.closest('[data-k]'))) { e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && A[el.dataset.a]) A[el.dataset.a](el, e); });
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.c; if (k && C[k]) C[k](e.target); });
 document.addEventListener('input', e => {
@@ -1153,6 +1157,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('pointerdown', e => {
   const k = e.target.closest('[data-k]'); if (!k || !S) return;
+  tapGuard.down(e.clientX, e.clientY, e.timeStamp);
   e.preventDefault(); k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 110);
   S.phys = false; press(k.dataset.k, false); if (k.dataset.k !== 'shift') { autoShift(); paintLine(); }
 });
