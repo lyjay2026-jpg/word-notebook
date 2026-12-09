@@ -14,11 +14,11 @@ const DATA = JSON.parse(RAW);
 const ALL = JZ.allItems(DATA);
 const one = sid => ALL.find(x => x.sid === sid);
 
-test('句子表：Unit 1–7，每个单元的主要句型和范文句数和归纳纸一致', () => {
-  assert.deepEqual(DATA.units.map(u => u.u), [1, 2, 3, 4, 5, 6, 7]);
-  assert.deepEqual(DATA.units.map(u => u.sents.length), [11, 10, 11, 11, 11, 11, 9]);
-  assert.deepEqual(DATA.units.map(u => u.essay.length), [5, 6, 5, 5, 6, 7, 6]);
-  assert.equal(ALL.length, 114);
+test('句子表：Unit 1–8，每个单元的主要句型和范文句数和归纳纸一致', () => {
+  assert.deepEqual(DATA.units.map(u => u.u), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(DATA.units.map(u => u.sents.length), [11, 10, 11, 11, 11, 11, 9, 13]);
+  assert.deepEqual(DATA.units.map(u => u.essay.length), [5, 6, 5, 5, 6, 7, 6, 9]);
+  assert.equal(ALL.length, 136);
   // Unit 2 归纳纸上的句型全是加粗的重点句
   assert.ok(DATA.units[1].sents.every(s => s.core));
 });
@@ -127,4 +127,43 @@ test('背单词页：首页有英语句子的入口，备份时把句子进度�
 
 test('句子表里没有孩子的个人信息（班级、学号、姓名）', () => {
   assert.doesNotMatch(RAW, /班|学号|姓名|三\s*[（(]/);
+});
+
+test('Unit 8 Finding places：13 句主要句型（加粗的标 ★），范文一句一条、按原来的顺序', () => {
+  const u8 = DATA.units.find(u => u.u === 8);
+  assert.equal(u8.name, 'Finding places');
+  assert.equal(one('8-1').w, 'There is a new library in the city.');
+  assert.equal(one('8-4').w, 'Walk along Sunny Road. Turn left at Rainbow Road.');
+  assert.equal(one('8-13').w, 'Would you please call our mum?');
+  assert.deepEqual(u8.sents.map((s, i) => s.core ? i + 1 : 0).filter(Boolean), [1, 3, 4, 5, 6, 7, 8, 9, 10, 13]);
+  assert.equal(u8.essay.map(s => s.en).join(' '), "There is a library in the city. Look at the map. I can find the way to the library. It's on Garden Road. Walk along Sunny Road. Turn left at Garden Road. The library is on the right. I can read books there. I'm happy.");
+  assert.equal(JZ.judge('It is on Garden Road', one('8-f4')).ok, true);
+  assert.equal(JZ.judge("Let's just stay here and wait for mum", one('8-12')).ok, true);   // 只错大小写：算对，提醒
+});
+
+test('听中文：每句的中文意思都有朗读（audio-zh/），来源记在 picks-zh.json 里', () => {
+  const picks = JSON.parse(readFileSync(join(root, 'tools/voice/picks-zh.json'), 'utf8'));
+  for (const x of ALL) {
+    const f = join(root, JZ.zhAudioFile(x.sid));
+    assert.ok(existsSync(f), '缺中文朗读：' + x.sid);
+    assert.ok(statSync(f).size > 3000, '中文朗读太小：' + x.sid);
+    assert.ok(picks[x.sid], 'picks-zh.json 里没有：' + x.sid);
+  }
+  assert.deepEqual(Object.keys(picks).sort(), ALL.map(x => x.sid).sort());
+});
+
+test('听中文：中文里出现的英文名字都有读法（zhNames），并且标了 TODO 要人核对', () => {
+  const zh = DATA.zhNames;
+  for (const x of ALL) for (const w of (x.m.match(/[A-Za-z]{2,}/g) || [])) assert.ok(zh[w], x.sid + ' 的中文里有 ' + w + '，zhNames 里没有它的读法');
+  assert.match(DATA.zhNamesTodo, /^TODO/);
+});
+
+test('出题方式三选一：听英文、听中文、看中文；听中文读中文意思，没有中文的句子只能听英文', () => {
+  const h = readFileSync(join(root, 'juzi.html'), 'utf8');
+  assert.ok(h.includes("[['hear', '🎧 听英文'], ['hearzh', '👂 听中文'], ['zh', '📝 看中文']]"));
+  assert.ok(h.includes("const qMode = it => (S.ask === 'zh' || S.ask === 'hearzh') && it.m ? S.ask : 'hear';"));
+  assert.ok(h.includes("const sayQ = (it, times, onDone) => speak(it, times, onDone, qMode(it) === 'hearzh');"));
+  assert.ok(h.includes("player.src = zh ? JZ.zhAudioFile(it.sid) : JZ.audioFile(it.sid);"));
+  assert.ok(h.includes("const text = zh ? it.m : (X(it).say || it.w);"));
+  assert.equal(JZ.zhAudioFile('8-1'), 'audio-zh/8-1.m4a');
 });

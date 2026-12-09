@@ -77,3 +77,14 @@ python -I tools/voice/make_en_audio.py week-2026-12-14
 ```
 
 音频放在 `audio-en/week-<日期>.m4a`。首页按今天的日期显示已经开始的最新一条。
+
+### 英语句子的中文意思（audio-zh/，「听中文」用）
+
+「听中文」出题时读句子的中文意思，孩子写出英文句子。生成：
+
+```bash
+python -I tools/voice/make_zh_audio.py            # 全部
+python -I tools/voice/make_zh_audio.py 8-1 8-f2   # 只重做这几句
+```
+
+用 F 声音（标贝女声）读；中文里的英文名字按 `data/english-3a-juzi.json` 的 `zhNames` 换成字来读（只影响声音）。还有英文字母的句子（「看图 A」）F 读不了，换 Kokoro 中文女声。识别程序听不准名字和字母，这些句子做完会列出来，要人听一下。

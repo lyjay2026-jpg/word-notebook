@@ -21,6 +21,8 @@
   }
   const allItems = data => sections(data).flatMap(s => s.list);
   const audioFile = sid => 'audio-en/' + sid + '.m4a';
+  // 「听中文」用的中文意思朗读
+  const zhAudioFile = sid => 'audio-zh/' + sid + '.m4a';
 
   // 检查句子表有没有录错的地方，返回问题清单（空数组 = 没问题）
   const OK_CHARS = /^[A-Za-z0-9 ,.'?!\-]+$/;
@@ -96,5 +98,5 @@
     return { out, bad };
   }
 
-  return { sections, allItems, audioFile, checkData, norm, bare, judge, namesIn, digitsIn, parseLines, NAMES };
+  return { sections, allItems, audioFile, zhAudioFile, checkData, norm, bare, judge, namesIn, digitsIn, parseLines, NAMES };
 });

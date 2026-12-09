@@ -111,7 +111,10 @@ def main(argv):
     for lex in sorted({v[2] for v in VOICES}): print(f'自己补的读音（{lex}）：', extra_lexicon(lex)[1])
     rec = recogniser()
     engines = {}
-    def eng(lex): return engines.setdefault(lex, engine(lex))
+    def eng(lex):
+        # 不能写 engines.setdefault(lex, engine(lex))：那样每读一句都把模型重新加载一遍
+        if lex not in engines: engines[lex] = engine(lex)
+        return engines[lex]
 
     if evaluate:
         for name, sid_v, lex in VOICES:

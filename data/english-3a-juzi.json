@@ -1,5 +1,7 @@
 {
-  "about": "英语 3A 句子：按 Unit 1–7 归纳纸上的「主要句型」和「范文」整理。core = 归纳纸上加粗的核心重点句；alt = 也算对的另一种写法；tip = 提醒；say = 朗读时念的文字（只影响声音，不影响显示和判对错）。中文是自己写的意思。",
+  "about": "英语 3A 句子：按 Unit 1–8 归纳纸上的「主要句型」和「范文」整理。core = 归纳纸上加粗的核心重点句；alt = 也算对的另一种写法；tip = 提醒；say = 朗读时念的文字（只影响声音，不影响显示和判对错）。中文是自己写的意思。zhNames = 「听中文」朗读中文意思时，句子里的英文名字换成这些字来读（只影响声音）。",
+  "zhNames": { "James": "詹姆斯", "Shenshen": "申申", "Xiaopu": "小浦", "Xinxin": "欣欣", "Minmin": "敏敏", "Yaoyao": "瑶瑶" },
+  "zhNamesTodo": "TODO：这些字只用在「听中文」的朗读里，屏幕上不显示。James 用通行的译名；拼音名字的字是按读音挑的，请核对读音和声调对不对。",
   "units": [
     {
       "u": 1, "name": "",
@@ -164,6 +166,35 @@
         { "en": "Her dream job is a singer.", "zh": "她梦想当一名歌手。" },
         { "en": "Minmin likes cooking.", "zh": "Minmin 喜欢做饭。" },
         { "en": "His dream job is a chef.", "zh": "他梦想当一名厨师。" }
+      ]
+    },
+    {
+      "u": 8, "name": "Finding places",
+      "sents": [
+        { "en": "There is a new library in the city.", "zh": "城里有一座新图书馆。", "core": true },
+        { "en": "You can read many interesting books there.", "zh": "你可以在那里读很多有趣的书。" },
+        { "en": "How do we get to the library from school?", "zh": "我们从学校怎么去图书馆？", "core": true },
+        { "en": "Walk along Sunny Road. Turn left at Rainbow Road.", "zh": "沿着阳光路走。在彩虹路向左转。", "core": true },
+        { "en": "The library is on your right.", "zh": "图书馆就在你的右边。", "core": true },
+        { "en": "You can find it on your left.", "zh": "在你的左边就能找到它。", "core": true },
+        { "en": "Excuse me, how can you get to the library?", "zh": "请问，去图书馆怎么走？", "core": true },
+        { "en": "Here we are.", "zh": "我们到了。", "core": true },
+        { "en": "We are lost.", "zh": "我们迷路了。", "core": true },
+        { "en": "Let me call her.", "zh": "我来给她打电话。", "core": true },
+        { "en": "Let's ask the man over there for help.", "zh": "我们请那边那位先生帮忙吧。" },
+        { "en": "Let's just stay here and wait for Mum.", "zh": "我们就待在这里等妈妈吧。", "tip": "这里的 Mum 当称呼用，M 大写" },
+        { "en": "Would you please call our mum?", "zh": "您能给我们的妈妈打个电话吗？", "core": true, "tip": "our mum 前面有 our，mum 小写" }
+      ],
+      "essay": [
+        { "en": "There is a library in the city.", "zh": "城里有一座图书馆。" },
+        { "en": "Look at the map.", "zh": "看地图。" },
+        { "en": "I can find the way to the library.", "zh": "我能找到去图书馆的路。" },
+        { "en": "It's on Garden Road.", "zh": "它在花园路上。" },
+        { "en": "Walk along Sunny Road.", "zh": "沿着阳光路走。" },
+        { "en": "Turn left at Garden Road.", "zh": "在花园路向左转。" },
+        { "en": "The library is on the right.", "zh": "图书馆在右边。" },
+        { "en": "I can read books there.", "zh": "我可以在那里看书。" },
+        { "en": "I'm happy.", "zh": "我很开心。" }
       ]
     }
   ]

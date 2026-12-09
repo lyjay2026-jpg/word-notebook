@@ -683,6 +683,138 @@
   "score": 1.0,
   "heard": "his dream job is a chef"
  },
+ "8-1": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "there is a new library in the city"
+ },
+ "8-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "you can read many interesting books there"
+ },
+ "8-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "how do we get to the library from school"
+ },
+ "8-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "walk along sunny road turn left at rainbow road"
+ },
+ "8-5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "the library is on your right"
+ },
+ "8-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "you can find it on your left"
+ },
+ "8-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "excuse me how can you get to the library"
+ },
+ "8-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "here we are"
+ },
+ "8-9": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "we are lost"
+ },
+ "8-10": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "let me call her"
+ },
+ "8-11": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "let's ask the man over there for help"
+ },
+ "8-12": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "let's just stay here and wait for mom"
+ },
+ "8-13": {
+  "voice": "bf_vale",
+  "speed": 0.78,
+  "score": 0.833,
+  "heard": "would you please call a mom"
+ },
+ "8-f1": {
+  "voice": "af_maple",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "there is a library in the city"
+ },
+ "8-f2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "look at the map"
+ },
+ "8-f3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i can find the way to the library"
+ },
+ "8-f4": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "it's on garden road"
+ },
+ "8-f5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "walk along sunny road"
+ },
+ "8-f6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.8,
+  "heard": "turn left at gararon road"
+ },
+ "8-f7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "the library is on the right"
+ },
+ "8-f8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i can read books there"
+ },
+ "8-f9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "i'm happy"
+ },
  "week-2026-12-07": {
   "voice": "af_sol",
   "speed": 0.85,
