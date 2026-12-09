@@ -67,3 +67,13 @@ rm *.tar.bz2
 ~/.cache/word-notebook-voice/venv/bin/python -I tools/voice/make_en_audio.py 1-3 5-f2     # 只重做这几句
 ~/.cache/word-notebook-voice/venv/bin/python -I tools/voice/make_en_audio.py --eval       # 比一比几种声音
 ```
+
+### 首页的「本周一句」
+
+每周在 `data/weekly.json` 的 `weeks` 末尾加一条（`from` 写那一周的星期一，`zh`、`en` 各一句话，`who` 写说这句话的人），然后只给这一句做朗读：
+
+```bash
+python -I tools/voice/make_en_audio.py week-2026-12-14
+```
+
+音频放在 `audio-en/week-<日期>.m4a`。首页按今天的日期显示已经开始的最新一条。

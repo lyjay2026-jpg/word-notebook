@@ -1,0 +1,11 @@
+{
+ "about": "每周一句。首页「本周一句」显示 from 不晚于今天的最后一条。每周在 weeks 末尾加一条：from 写那一周星期一的日期，zh、en 各一句话，不加解释；who 是说这句话的人。朗读音频用 python -I tools/voice/make_en_audio.py week-<from> 生成（见 tools/voice/README.md）。",
+ "weeks": [
+  {
+   "from": "2026-12-07",
+   "zh": "敲石头的第 101 下",
+   "en": "The hundred and first blow",
+   "who": "雅各布·里斯"
+  }
+ ]
+}

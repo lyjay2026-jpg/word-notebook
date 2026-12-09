@@ -100,7 +100,8 @@ test('每句都有朗读音频，来源记在 picks-en.json 里', () => {
     assert.ok(statSync(f).size > 3000, '音频太小：' + x.sid);
     assert.ok(picks[x.sid], 'picks-en.json 里没有：' + x.sid);
   }
-  assert.deepEqual(Object.keys(picks).sort(), ALL.map(x => x.sid).sort());
+  // 「本周一句」的音频也记在这里（week-…），由 tests/weekly.test.mjs 检查
+  assert.deepEqual(Object.keys(picks).filter(k => !k.startsWith('week-')).sort(), ALL.map(x => x.sid).sort());
 });
 
 test('句子页面：脚本没有语法错误，用的是共用逻辑和句子表', () => {
