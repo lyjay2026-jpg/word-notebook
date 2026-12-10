@@ -91,6 +91,12 @@ p{margin:0}
 .rhyme{text-align:center;font-family:var(--round);font-weight:700;font-size:16px;color:var(--muted);margin-top:12px}
 .rhyme .p{color:var(--peri)} .rhyme .a{color:var(--area-line)}
 
+/* ---------- 变长方形 ---------- */
+.seg.five{margin-bottom:10px}
+.seg.five button{padding:6px 2px;font-size:15px;min-height:42px}
+.cR{color:var(--bad)}
+.tried{font-size:15px;color:var(--muted);text-align:center;margin-top:4px}
+
 /* ---------- 练习 ---------- */
 .pcard .big-ic{font-size:40px;line-height:1.2}
 .log{font-size:14.5px;color:var(--muted);margin-top:8px}
@@ -200,13 +206,13 @@ const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce
 
 /* ================= 进度（只存在这台设备的浏览器里，「单词小本」导出备份时会一起带上） ================= */
 const KEY = 'shuxue-v1';
-const DEF = () => ({ v: 1, settings: { sfx: true }, lab: { l: 6, w: 4 }, stars: 0, log: [], seed: 0 });
+const DEF = () => ({ v: 1, settings: { sfx: true }, lab: { l: 6, w: 4 }, mv: { k: 'stairs', n: {} }, stars: 0, log: [], seed: 0 });
 let canSave = true;
 function load() {
   try {
     localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t');
     const raw = localStorage.getItem(KEY);
-    if (raw) { const s = JSON.parse(raw), d = DEF(); return Object.assign(d, s, { settings: Object.assign(d.settings, s.settings || {}), lab: Object.assign(d.lab, s.lab || {}) }); }
+    if (raw) { const s = JSON.parse(raw), d = DEF(); return Object.assign(d, s, { settings: Object.assign(d.settings, s.settings || {}), lab: Object.assign(d.lab, s.lab || {}), mv: Object.assign(d.mv, s.mv || {}) }); }
   } catch (e) { canSave = false; }
   return DEF();
 }
@@ -307,6 +313,64 @@ function figDyn(o, s, hl, tt) {
   return out;
 }
 
+/* ================= 横竖边围成的图形（楼梯、缺一角、凸字、凹槽）：画出来、拉一拉 =================
+   图形来自 js/shuxue-core.js。一格 = c 个单位；off[i] = 第 i 条边已经往外拉了多少格。 */
+const isH = g => g.y1 === g.y2;
+const pullDist = g => (g.to == null ? 0 : g.to - (isH(g) ? g.y1 : g.x1));
+const segAt = (g, o) => (!o ? g : isH(g) ? { x1: g.x1, y1: g.y1 + o, x2: g.x2, y2: g.y2 + o } : { x1: g.x1 + o, y1: g.y1, x2: g.x2 + o, y2: g.y2 });
+function inPoly(pts, x, y) {
+  let ins = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins;
+  }
+  return ins;
+}
+// 每条边朝外是哪一边（数字写在图形外面）
+function outSides(sh) {
+  const pts = sh.segs.map(g => [g.x1, g.y1]);
+  return sh.segs.map(g => {
+    const mx = (g.x1 + g.x2) / 2, my = (g.y1 + g.y2) / 2;
+    return isH(g) ? [0, inPoly(pts, mx, my - .25) ? 1 : -1] : [inPoly(pts, mx - .25, my) ? 1 : -1, 0];
+  });
+}
+// 不动的部分：方格、图形（蓝色一片）、要拉到的外框（淡橙虚线）
+function shapeStatic(sh, c, o) {
+  let s = '';
+  if (o.grid) {
+    let g = '';
+    for (let i = 0; i <= sh.W; i++) g += `<line x1="${i * c}" y1="0" x2="${i * c}" y2="${sh.H * c}"/>`;
+    for (let j = 0; j <= sh.H; j++) g += `<line x1="0" y1="${j * c}" x2="${sh.W * c}" y2="${j * c}"/>`;
+    s += `<g stroke="#E8DDC8" stroke-width=".5">${g}</g>`;
+  }
+  s += `<polygon points="${sh.segs.map(g => g.x1 * c + ',' + g.y1 * c).join(' ')}" fill="var(--area)" opacity=".75"/>`;
+  if (o.target) s += `<rect x="0" y="0" width="${sh.W * c}" height="${sh.H * c}" fill="none" stroke="var(--peri)" stroke-width="${o.sw * .35}" stroke-dasharray="${o.sw * 1.2} ${o.sw * .9}" opacity=".5"/>`;
+  return s;
+}
+// 动的部分：边（拉过的在原来的地方留一条淡虚线）、边上的数、带箭头的拉手
+function shapeDyn(sh, c, off, o) {
+  const out = sh.out || (sh.out = outSides(sh)), fs = o.fs, sw = o.sw, hr = o.handles ? c * .32 : 0;
+  let ghost = '', lines = '', labs = '', hands = '';
+  sh.segs.forEach((g, i) => {
+    const p = segAt(g, off[i]), red = o.stayHi && g.stay, locked = o.lock && o.lock[i];
+    if (off[i]) ghost += `<path d="M${g.x1 * c} ${g.y1 * c}L${g.x2 * c} ${g.y2 * c}" stroke="var(--muted)" stroke-width="${sw * .3}" stroke-dasharray="${sw * .8} ${sw * .8}" opacity=".6"/>`;
+    const col = red ? 'var(--bad)' : g.to != null && locked ? 'var(--peri2)' : 'var(--peri)';
+    lines += `<path d="M${p.x1 * c} ${p.y1 * c}L${p.x2 * c} ${p.y2 * c}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    const mx = (p.x1 + p.x2) / 2 * c, my = (p.y1 + p.y2) / 2 * c, [ox, oy] = out[i];
+    const handle = hr && g.to != null && !locked, lab = o.allLabels ? g.len : g.lab;
+    if (lab != null) {
+      const gap = (handle ? hr : sw * .6) + fs * .62;
+      labs += `<text x="${mx + ox * gap}" y="${my + oy * gap}" dy=".36em" text-anchor="middle" font-size="${fs}" fill="${red ? 'var(--bad)' : isH(g) ? 'var(--peri)' : '#C98200'}">${lab}</text>`;
+    }
+    if (handle) {
+      const d = pullDist(g), rot = isH(g) ? (d < 0 ? 0 : 180) : (d > 0 ? 90 : 270), k = c * .07;
+      hands += `<g transform="translate(${mx} ${my}) rotate(${rot})"><circle r="${hr}" fill="#fff" stroke="var(--ink)" stroke-width="${k}"/><path d="M0 ${hr * .5}V${-hr * .5}M${-hr * .38} ${-hr * .12}L0 ${-hr * .52}L${hr * .38} ${-hr * .12}" fill="none" stroke="var(--ink)" stroke-width="${k}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    }
+  });
+  return ghost + lines + labs + hands;
+}
+const ease = p => 1 - (1 - p) * (1 - p);
+
 /* ================= 动画时间线 =================
    画面只由时间 t 决定：暂停 = t 不走；重播 = t 回到 0；改长宽 = 停下并回到 0。 */
 function makeClock(draw, onState) {
@@ -351,21 +415,24 @@ function walkedAt(tl, t) {
 const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
 const I = {
   lab: svg('<rect x="4" y="6" width="16" height="12" rx="1"/><circle cx="4" cy="6" r="1.6" fill="currentColor"/><path d="M8 6h4"/>'),
+  move: svg('<path d="M4 5h7v5h9v9H4z"/><path d="M13 5h7v3" stroke-dasharray="2 2.4"/>'),
   prac: svg('<path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13 7l4 4"/>'),
   set: svg('<path d="M4.5 7h8M17.5 7h2M4.5 12h2.5M11.5 12h8M4.5 17h7M16.5 17h3"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="14" cy="17" r="2.2"/>')
 };
 
 /* ================= 页面 ================= */
 let view = 'lab';
-const TABS = [['lab', '周长实验室'], ['prac', '练习'], ['set', '设置']];
+const TABS = [['lab', '周长实验室'], ['move', '变长方形'], ['prac', '练习'], ['set', '设置']];
 function render(toTop) {
   if (lab) { lab.clock.pause(); lab = null; }
-  $('#app').innerHTML = ({ lab: vLab, prac: vPrac, set: vSet })[view]();
+  mv = null;
+  $('#app').innerHTML = ({ lab: vLab, move: vMove, prac: vPrac, set: vSet })[view]();
   $('#tabs').innerHTML = TABS.map(([v, n]) => `<button data-a="tab" data-v="${v}" class="${v === view ? 'on' : ''}">${I[v]}${n}</button>`).join('');
   if (view === 'lab') mountLab();
+  if (view === 'move') mountMove();
   if (toTop) window.scrollTo(0, 0);
 }
-const header = () => `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">数学 · 周长</div><div class="dt">三年级 · 长方形和正方形的周长</div></div><div class="chips"><span class="chip" title="星星">⭐ ${st.stars}</span></div></header>`;
+const header = () => `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">数学 · 周长</div><div class="dt">三年级 · 周长</div></div><div class="chips"><span class="chip" title="星星">⭐ ${st.stars}</span></div></header>`;
 
 /* ---------- 周长实验室 ---------- */
 let lab = null;
@@ -484,24 +551,247 @@ function setupDrag() {
   board.addEventListener('pointerup', up); board.addEventListener('pointercancel', up);
 }
 
+/* ---------- 变长方形：把不规则图形的边拉到外框上，变成长方形再算 ---------- */
+let mv = null;
+const MV = [['stairs', '楼梯'], ['corner', '缺一角'], ['bump', '凸出来'], ['notch', '凹进去'], ['join', '拼一拼']];
+const MV_SET = {   // 每种 3 个，一格 = 1 厘米，都放得进 10 × 8 的方格板
+  stairs: [[3, 3, 2], [4, 2, 2], [2, 4, 3]],               // 几级、每级宽、每级高
+  corner: [[8, 6, 3, 2], [9, 5, 4, 3], [7, 7, 3, 4]],      // 长、宽、缺口横、缺口竖
+  bump: [[3, 4, 3, 3, 3], [2, 5, 3, 2, 4], [3, 2, 3, 4, 2]], // 左肩、凸出来的宽、右肩、凸出来的高、下面的高
+  notch: [[3, 3, 2, 2, 5], [2, 4, 3, 1, 6], [3, 2, 3, 3, 5]]  // 左段、凹槽宽、右段、凹槽深、高
+};
+const MC = 10;
+const JOIN_ARR = [['row', '排成一排'], ['two', '拼成两排'], ['stack', '摞起来']];
+const JA = 3, JB = 2, JC = 8;   // 拼一拼：卡片长 3 厘米、宽 2 厘米；画的时候一格 8 个单位
+function vMove() {
+  return header() + (canSave ? '' : `<div class="warn">这个浏览器现在存不了进度（可能开了无痕模式）。</div>`) + `<div class="card">
+    <div class="seg five">${MV.map(([k, n]) => `<button data-a="mvKind" data-v="${k}" class="${k === st.mv.k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <p class="lab-q" id="mvq"></p>
+    <svg class="board" id="mvb"><g id="mvg"><g id="mst"></g><g id="mdy"></g></g></svg>
+    <div class="tip" id="mvtip" style="text-align:center"></div>
+    <div class="ctl" id="mvctl"></div>
+    <div class="walk" id="mvwalk"></div>
+    <div class="eqs" id="mveqs"></div>
+  </div>`;
+}
+function mountMove() {
+  mv = { k: MV.some(([k]) => k === st.mv.k) ? st.mv.k : 'stairs' };
+  mvSetup(); mvDrag();
+}
+function mvSetup() {
+  const k = mv.k, n = (st.mv.n && st.mv.n[k]) || 0;
+  Object.assign(mv, { n, done: false, busy: false, mov: {} });
+  $('#mveqs').innerHTML = ''; $('#mvwalk').innerHTML = '';
+  if (k === 'join') { joinSetup(); return; }
+  const P = MV_SET[k][n % MV_SET[k].length], sh = SX[k](...P);
+  Object.assign(mv, { P, sh, off: sh.segs.map(() => 0), lock: sh.segs.map(g => g.to == null) });
+  $('#mvb').setAttribute('viewBox', `-16 -13 126 ${sh.H * MC + 25}`);
+  $('#mvg').setAttribute('transform', `translate(${(10 - sh.W) / 2 * MC} 0)`);
+  $('#mst').innerHTML = shapeStatic(sh, MC, { grid: true, target: true, sw: 2 });
+  $('#mvq').innerHTML = ({
+    stairs: `${P[0]} 级台阶的侧面，每级宽 ${P[1]} 厘米、高 ${P[2]} 厘米。它的<b>周长</b>是多少？`,
+    corner: '长方形缺了一个角。它的<b>周长</b>是多少？',
+    bump: '上面凸出来一块。它的<b>周长</b>是多少？',
+    notch: '上面凹进去一块。它的<b>周长</b>是多少？'
+  })[k];
+  $('#mvtip').textContent = '一格是 1 厘米。按住带箭头的边，往箭头那边拉到虚线上。';
+  mvDraw(); mvCtl();
+}
+function mvDraw() {
+  if (!mv || !mv.sh) return;
+  const left = mv.lock.filter(x => !x).length;
+  $('#mdy').innerHTML = shapeDyn(mv.sh, MC, mv.off, { fs: 5, sw: 2, handles: true, lock: mv.lock, allLabels: true, stayHi: !left && mv.k === 'notch' });
+  if (!left && !mv.done) mvDone();
+  else if (left) $('#mvwalk').innerHTML = mv.lock.some((x, i) => x && mv.sh.segs[i].to != null) ? `还有 <b>${left}</b> 条边` : '';
+}
+const eqCard = (f, n) => `<div class="eq"><div class="f">${f}</div><div class="n">${n}</div></div>`;
+function mvDone() {
+  mv.done = true; beep('win');
+  const k = mv.k, P = mv.P, rep = (v, n) => Array(n).fill(v).join(' + ');
+  let h, walk = '变成长方形了！';
+  if (k === 'stairs') {
+    const [n, a, b] = P, W = n * a, H = n * b;
+    h = eqCard(`<span class="cL">${rep(a, n)} = ${n} × ${a} = ${W}</span>`, `横着的 ${n} 条边拉到上面，连成一条长`)
+      + eqCard(`<span class="cW">${rep(b, n)} = ${n} × ${b} = ${H}</span>`, `竖着的 ${n} 条边拉到右边，连成一条宽`)
+      + eqCard(`（<span class="cL">${W}</span> + <span class="cW">${H}</span>）× 2 = ${2 * (W + H)}`, `一条一条加要加 ${2 * n + 2} 个数；变成长方形，用乘法快多了`);
+  } else if (k === 'corner') {
+    const [l, w] = P;
+    h = eqCard(`（<span class="cL">${l}</span> + <span class="cW">${w}</span>）× 2 = ${2 * (l + w)}`, '缺口的两条边拉出去，正好补上那个角。缺一个角，周长不变');
+  } else if (k === 'bump') {
+    const [s1, t, s2, h1, h2] = P, X = s1 + t + s2, Y = h1 + h2;
+    h = eqCard(`<span class="cL">${s1} + ${t} + ${s2} = ${X}</span>`, '两个肩膀拉到上面，和中间连成一条长')
+      + eqCard(`<span class="cW">${h1} + ${h2} = ${Y}</span>`, '中间两条竖边拉到两边，和下面接成一条宽')
+      + eqCard(`（<span class="cL">${X}</span> + <span class="cW">${Y}</span>）× 2 = ${2 * (X + Y)}`, '变成长方形，周长不变');
+  } else {
+    const [x, w, r, d, hh] = P, W = x + w + r, R = 2 * (W + hh);
+    walk = '变成长方形了，可里面还剩两条边！';
+    h = eqCard(`（<span class="cL">${W}</span> + <span class="cW">${hh}</span>）× 2 = ${R}`, '凹槽的底拉到上面，变成了长方形')
+      + eqCard(`<span class="cR">${d} × 2 = ${2 * d}</span>`, '凹槽两边的短边拉不走，要另外加上')
+      + eqCard(`${R} + ${2 * d} = ${R + 2 * d}`, '凹进去的图形，周长比长方形多');
+  }
+  $('#mvwalk').innerHTML = walk; $('#mveqs').innerHTML = h; mvCtl(); revealLast('#mveqs');
+}
+// 算式出来以后，让最下面一条露出来（手机屏幕矮）
+function revealLast(sel) {
+  const all = document.querySelectorAll(sel + ' > *'), el = all[all.length - 1]; if (!el) return;
+  const r = el.getBoundingClientRect(), tabs = $('#tabs').getBoundingClientRect().top;
+  if (r.bottom > tabs - 8) window.scrollBy({ top: r.bottom - tabs + 16, behavior: reduced ? 'auto' : 'smooth' });
+}
+function mvCtl() {
+  const el = $('#mvctl'); if (!el || !mv) return;
+  if (mv.k === 'join') { el.innerHTML = `<div class="seg" style="flex:1">${JOIN_ARR.map(([k, n]) => `<button data-a="jArr" data-v="${k}" class="${mv.arr === k ? 'on' : ''}"${mv.busy ? ' disabled' : ''}>${n}</button>`).join('')}</div>`; return; }
+  const dis = mv.busy ? ' disabled' : '';
+  el.innerHTML = mv.done ? `<button class="btn big pri" data-a="mvAgain">↺ 再拉一遍</button><button class="btn big" data-a="mvNext">换一个</button>`
+    : `<button class="btn big" data-a="mvAuto"${dis}>帮我拉</button><button class="btn big" data-a="mvNext"${dis}>换一个</button>`;
+}
+// 第 i 条边滑到 to（拉过了一半就滑到外框锁住，不够就弹回去）
+function glide(i, to, lock, dur) {
+  const me = mv, from = me.off[i];
+  me.mov[i] = true;
+  return new Promise(done => {
+    const end = () => { me.off[i] = to; delete me.mov[i]; if (lock) { me.lock[i] = true; beep('tick'); } if (mv === me) mvDraw(); done(); };
+    if (reduced || !dur || from === to) { end(); return; }
+    const t0 = performance.now();
+    const step = now => {
+      if (mv !== me) { done(); return; }
+      const p = Math.min(1, (now - t0) / (dur * 1000));
+      if (p >= 1) { end(); return; }
+      me.off[i] = from + (to - from) * ease(p); mvDraw(); requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+async function mvAuto() {
+  const me = mv; me.busy = true; mvCtl();
+  for (let i = 0; i < me.sh.segs.length; i++) {
+    if (mv !== me) return;
+    if (me.lock[i]) continue;
+    await glide(i, pullDist(me.sh.segs[i]), true, .45);
+    await new Promise(r => setTimeout(r, reduced ? 0 : 120));
+  }
+  if (mv === me) { me.busy = false; mvCtl(); }
+}
+// 手指（或鼠标）按住一条边往外拉：找离按下的地方最近、0.9 格以内还没拉好的边
+function mvDrag() {
+  const b = $('#mvb');
+  let d = null;
+  const pt = e => {
+    const p = b.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const q = p.matrixTransform($('#mvg').getScreenCTM().inverse());
+    return [q.x / MC, q.y / MC];
+  };
+  b.addEventListener('pointerdown', e => {
+    if (!mv || !mv.sh || mv.busy) return;
+    const [x, y] = pt(e);
+    let best = -1, bd = .9;
+    mv.sh.segs.forEach((g, i) => {
+      if (mv.lock[i] || mv.mov[i]) return;
+      const p = segAt(g, mv.off[i]);
+      const dd = Math.hypot(x - clamp(x, Math.min(p.x1, p.x2), Math.max(p.x1, p.x2)), y - clamp(y, Math.min(p.y1, p.y2), Math.max(p.y1, p.y2)));
+      if (dd < bd) { bd = dd; best = i; }
+    });
+    if (best < 0) return;
+    d = { i: best, x, y, o0: mv.off[best], far: 0 };
+    b.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  b.addEventListener('pointermove', e => {
+    if (!d || !mv || !mv.sh) return;
+    const g = mv.sh.segs[d.i], D = pullDist(g), [x, y] = pt(e), along = isH(g) ? y - d.y : x - d.x;
+    d.far = Math.max(d.far, Math.abs(along));
+    mv.off[d.i] = clamp(d.o0 + along, Math.min(0, D), Math.max(0, D)); mvDraw();
+  });
+  const up = () => {
+    if (!d || !mv || !mv.sh) { d = null; return; }
+    const i = d.i, D = pullDist(mv.sh.segs[i]), tap = d.far < .15;
+    d = null;
+    if (tap || Math.abs(mv.off[i]) >= Math.abs(D) * .4) glide(i, D, true, tap ? .35 : .18);   // 只点一下也帮它滑过去
+    else glide(i, 0, false, .18);
+  };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+}
+
+/* 拼一拼：4 张一样的卡片，三种拼法，比一比周长 */
+const JFREE = [[0, 0], [4, 0], [0, 3], [4, 3]];   // 还没拼：分开放
+function joinPos(arr) {
+  if (!arr) return JFREE.map(([x, y]) => [x + 2.75, y]);
+  const j = SX.join(JA, JB, arr);
+  return j.cards.map(c => [c.x + (12.5 - j.W) / 2, c.y]);
+}
+function joinSetup() {
+  Object.assign(mv, { arr: null, sh: null, pos: joinPos(null), tried: {} });
+  $('#mvb').setAttribute('viewBox', `-16 -13 126 ${8 * JC + 25}`);
+  $('#mvg').removeAttribute('transform');
+  $('#mst').innerHTML = '';
+  $('#mvq').innerHTML = `4 张一样的卡片，每张长 ${JA} 厘米、宽 ${JB} 厘米。拼成一个大长方形，<b>周长</b>是多少？`;
+  $('#mvtip').textContent = '点下面的按钮，拼一拼。';
+  joinDraw(); mvCtl();
+}
+function joinDraw() {
+  const c = JC, done = mv.arr && !mv.busy, t = (x, y, v, col, anchor) => `<text x="${x}" y="${y}" dy=".36em" text-anchor="${anchor || 'middle'}" font-size="5" fill="${col}">${v}</text>`;
+  let s = '';
+  mv.pos.forEach(([x, y]) => {
+    s += `<rect x="${x * c}" y="${y * c}" width="${JA * c}" height="${JB * c}" fill="var(--area)" opacity=".75" stroke="${done ? '#9AA3B5' : 'var(--peri)'}" stroke-width="${done ? .6 : 1.6}"${done ? ' stroke-dasharray="1.6 1.2"' : ''}/>`;
+  });
+  if (done) {
+    const j = SX.join(JA, JB, mv.arr), x0 = (12.5 - j.W) / 2 * c;
+    s += `<rect x="${x0}" y="0" width="${j.W * c}" height="${j.H * c}" fill="none" stroke="var(--peri)" stroke-width="2" stroke-linejoin="round"/>`;
+    s += t(x0 + j.W * c / 2, -4.5, j.W, 'var(--peri)') + t(x0 - 2.5, j.H * c / 2, j.H, '#C98200', 'end');
+  } else if (!mv.arr) {
+    const [x, y] = mv.pos[0];
+    s += t(x * c + JA * c / 2, y * c - 4.5, JA, 'var(--peri)') + t(x * c - 2.5, y * c + JB * c / 2, JB, '#C98200', 'end');
+  }
+  $('#mdy').innerHTML = s;
+}
+function joinTo(arr) {
+  if (!mv || mv.busy) return;
+  const me = mv, from = me.pos.map(p => p.slice()), to = joinPos(arr), t0 = performance.now(), dur = reduced ? 0 : 550;
+  me.arr = arr; me.busy = true; mvCtl(); $('#mveqs').innerHTML = '';
+  const step = now => {
+    if (mv !== me) return;
+    const p = dur ? Math.min(1, (now - t0) / dur) : 1, e = ease(p);
+    me.pos = from.map((f, i) => [f[0] + (to[i][0] - f[0]) * e, f[1] + (to[i][1] - f[1]) * e]);
+    if (p >= 1) { me.busy = false; joinDraw(); joinDone(); mvCtl(); return; }
+    joinDraw(); requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function joinDone() {
+  const j = SX.join(JA, JB, mv.arr), P = 2 * (j.W + j.H);
+  mv.tried[mv.arr] = P; beep('ok');
+  const first = mv.arr === 'row' ? eqCard(`<span class="cL">${JA} × 4 = ${j.W}</span>`, `4 张短边挨着短边，长是 4 个 ${JA}`)
+    : mv.arr === 'two' ? eqCard(`<span class="cL">${JA} × 2 = ${j.W}</span>，<span class="cW">${JB} × 2 = ${j.H}</span>`, '每排 2 张，一共 2 排')
+    : eqCard(`<span class="cW">${JB} × 4 = ${j.H}</span>`, `4 张长边挨着长边，宽是 4 个 ${JB}`);
+  let h = first + eqCard(`（<span class="cL">${j.W}</span> + <span class="cW">${j.H}</span>）× 2 = ${P}`, '挨在一起的边（灰色虚线）藏到里面了，不算');
+  const tried = JOIN_ARR.filter(([k]) => mv.tried[k] != null);
+  $('#mvwalk').innerHTML = `<div class="tried">${tried.map(([k, n]) => `${n} ${mv.tried[k]} 厘米`).join(' · ')}</div>`
+    + (tried.length === 3 ? '<div class="tried" style="color:var(--ink)">拼法不同，周长也不同：藏进去的边越长，周长越短</div>' : '');
+  $('#mveqs').innerHTML = h; revealLast('#mveqs');
+}
+
 /* ---------- 练习 ---------- */
 const PRAC_TYPES = ['rect', 'square', 'rect', 'side', 'rect', 'sqside'];   // 面积题等「面积实验室」做好再加
 const PRAC_N = 10;
-const CODE_NAME = { half: '只算了半圈（长 + 宽），忘了 × 2', onex2: '有一条边忘了 × 2', area: '把周长算成了面积', unit: '单位写错', sqOne: '正方形只算了一条边', sqTwo: '正方形只算了两条边', sideNoHalf: '求宽时没先 ÷ 2', sideHalfOnly: '算到半圈就停了', sideTwoW: '算出两条宽忘了 ÷ 2', sideDiv4: '把长方形当成了正方形', sqsideDiv2: '正方形边长用了 ÷ 2' };
+const PRAC = {
+  basic: { types: PRAC_TYPES, n: PRAC_N },
+  move: { types: ['stairs', 'corner', 'bump', 'notch', 'join', 'stairs', 'bump', 'notch'], n: 8 }   // 拉成长方形再算
+};
+const CODE_NAME = { half: '只算了半圈（长 + 宽），忘了 × 2', onex2: '有一条边忘了 × 2', area: '把周长算成了面积', unit: '单位写错', sqOne: '正方形只算了一条边', sqTwo: '正方形只算了两条边', sideNoHalf: '求宽时没先 ÷ 2', sideHalfOnly: '算到半圈就停了', sideTwoW: '算出两条宽忘了 ÷ 2', sideDiv4: '把长方形当成了正方形', sqsideDiv2: '正方形边长用了 ÷ 2',
+  stHalf: '楼梯只算了半圈', stOne: '楼梯只算了一级', mvHalf: '拉成长方形后忘了 × 2', cutLess: '以为缺了角周长会变短', labels: '只加了标出来的数', missEdge: '没标数的边忘了算', notchForget: '凹槽两边的短边忘了加', notchOne: '凹槽的短边只加了一条', sumSmall: '把藏到里面的边也算了', oneCard: '只算了一张卡片' };
 function vPrac() {
   let h = header();
-  h += `<div class="card pcard" style="text-align:center"><div class="big-ic">✏️</div><h3>周长练习</h3><p class="tip" style="margin:4px 0 14px">一组 ${PRAC_N} 道题：长方形、正方形的周长，还有知道周长求边长。不计时，慢慢想。答错一次给提示，再错就看酷洛米演示。</p><button class="btn big pri" data-a="pracGo" style="width:100%">开始一组</button></div>`;
+  h += `<div class="card pcard" style="text-align:center"><div class="big-ic">✏️</div><h3>周长练习</h3><p class="tip" style="margin:4px 0 14px">一组 ${PRAC_N} 道题：长方形、正方形的周长，还有知道周长求边长。不计时，慢慢想。答错一次给提示，再错就看酷洛米演示。</p><button class="btn big pri" data-a="pracGo" data-v="basic" style="width:100%">开始一组</button></div>`;
+  h += `<div class="card pcard" style="text-align:center"><div class="big-ic">🧩</div><h3>拉成长方形再算</h3><p class="tip" style="margin:4px 0 14px">一组 ${PRAC.move.n} 道：楼梯、缺一角、凸出来、凹进去，还有拼卡片。答错一次给提示，再错就看边怎么拉。</p><button class="btn big pri" data-a="pracGo" data-v="move" style="width:100%">开始一组</button></div>`;
   if (st.log.length) {
-    h += `<div class="card"><h3>最近的练习</h3><div class="log">${st.log.slice(0, 6).map(x => `<div>${esc(x.d)} · 一次做对 ${x.first}/${x.n} ${'⭐'.repeat(x.stars)}${x.miss && x.miss.length ? `<br><span style="font-size:13px">常错：${x.miss.map(esc).join('、')}</span>` : ''}</div>`).join('')}</div></div>`;
+    h += `<div class="card"><h3>最近的练习</h3><div class="log">${st.log.slice(0, 6).map(x => `<div>${x.k === 'move' ? '拉成长方形' : '周长练习'} · ${esc(x.d)} · 一次做对 ${x.first}/${x.n} ${'⭐'.repeat(x.stars)}${x.miss && x.miss.length ? `<br><span style="font-size:13px">常错：${x.miss.map(esc).join('、')}</span>` : ''}</div>`).join('')}</div></div>`;
   }
   return h;
 }
 
 let S = null;
-function pracStart() {
+function pracStart(kind) {
   st.seed = (st.seed || 0) + 1; save();
-  const seed = (Date.now() % 100000) * 31 + st.seed;
-  S = { qs: SX.makeSet(PRAC_TYPES, PRAC_N, seed), i: 0, first: 0, codes: [] };
+  const seed = (Date.now() % 100000) * 31 + st.seed, set = PRAC[kind] || PRAC.basic;
+  S = { kind: PRAC[kind] ? kind : 'basic', qs: SX.makeSet(set.types, set.n, seed), i: 0, first: 0, codes: [] };
   document.body.classList.add('in-ses'); $('#ses').hidden = false;
   showQ();
 }
@@ -514,7 +804,20 @@ function qFigOpts(q, demo) {
   const c = Math.min(100 / q.l, 56 / q.w);   // 不按真实比例的格子，只是示意
   return { L: q.l, W: q.w, cell: c, grid: demo, top: q.fig.top, side: q.fig.side, fs: 6.5, fill: true };
 }
+// 不规则图形和拼卡片的题图：按比例画，边上只写数，右下角写单位
+function shapeFigC(sh) { return Math.min(100 / sh.W, 56 / sh.H); }
+function moveFig(q, demo) {
+  const sh = q.sh, c = shapeFigC(sh), w = sh.W * c, h = sh.H * c;
+  let s;
+  if (q.type === 'join') {
+    s = sh.cards.map(k => `<rect x="${k.x * c}" y="${k.y * c}" width="${k.w * c}" height="${k.h * c}" fill="var(--area)" opacity=".75" stroke="var(--ink)" stroke-width=".5"/>`).join('')
+      + `<rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="var(--peri)" stroke-width="1.6"/>`
+      + `<text x="${q.v.a * c / 2}" y="-4" text-anchor="middle" font-size="6.5" fill="var(--peri)">${q.v.a}</text><text x="-4" y="${q.v.b * c / 2}" dy=".36em" text-anchor="end" font-size="6.5" fill="#C98200">${q.v.b}</text>`;
+  } else s = `<g>${shapeStatic(sh, c, { target: demo, sw: 1.6 })}</g><g id="qdy">${shapeDyn(sh, c, sh.segs.map(() => 0), { fs: 6.5, sw: 1.6 })}</g>`;
+  return `<svg class="fig" viewBox="-14 -12 ${w + 28} ${h + 26}" id="qfig">${s}<text x="${w + 12}" y="${h + 12}" text-anchor="end" font-size="5" fill="var(--muted)">单位：${esc(q.unit)}</text></svg>`;
+}
 function figSvg(q, demo) {
+  if (q.sh) return moveFig(q, demo);
   const o = qFigOpts(q, demo), w = q.l * o.cell, hgt = q.w * o.cell;
   return `<svg class="fig" viewBox="-14 -12 ${w + 24} ${hgt + 20}" id="qfig"><g>${figStatic(o)}</g><g id="qdy"></g>${q.fig.total ? `<text x="${w / 2}" y="${hgt + 7}" text-anchor="middle" font-size="5.5" fill="var(--peri)">周长 ${esc(q.fig.total)}</text>` : ''}</svg>`;
 }
@@ -524,7 +827,7 @@ function renderQ() {
   let fb = '';
   if (S.state === 'hint') fb = `<div class="fb hint"><b>再想想：</b>${esc(SX.hint(q, S.code))}</div>`;
   if (S.state === 'right') fb = `<div class="fb good"><b>✓ 对了！</b><div class="sol">${SX.solution(q).map(x => `<div>${esc(x)}</div>`).join('')}</div></div>`;
-  if (S.state === 'show') fb = `<div class="fb show"><b>看看酷洛米怎么飞：</b><div class="sol" id="demoSol" hidden>${SX.solution(q).map(x => `<div>${esc(x)}</div>`).join('')}<div style="color:var(--ok)">答案：${q.answer} ${esc(q.unit)}</div></div><div class="miniCtl" style="margin-top:8px" id="demoCtl"></div></div>`;
+  if (S.state === 'show') fb = `<div class="fb show"><b>${q.type === 'join' ? '看看怎么算：' : q.sh ? '看看边怎么拉：' : '看看酷洛米怎么飞：'}</b><div class="sol" id="demoSol" hidden>${SX.solution(q).map(x => `<div>${esc(x)}</div>`).join('')}<div style="color:var(--ok)">答案：${q.answer} ${esc(q.unit)}</div></div><div class="miniCtl" style="margin-top:8px" id="demoCtl"></div></div>`;
   const ask = S.state === 'ask' || S.state === 'hint';
   const disp = `<div class="disp${S.shake ? ' bad' : ''}" id="disp">${S.val ? `<span>${esc(S.val)}</span>` : '<span class="ph">点下面的数字</span>'}${S.unit ? `<span class="u">${esc(S.unit)}</span>` : ''}</div>`;
   S.shake = false;
@@ -537,8 +840,29 @@ function renderQ() {
     <div class="s-bot">${bot}</div></div>`;
   if (S.state === 'show') startDemo(q);
 }
+// 第二次答错：不规则图形把能拉的边一条一条滑到外框上，再出讲解；拼卡片直接给讲解
+function shapeDemo(q) {
+  if (q.type === 'join') { const sol = $('#demoSol'); if (sol) sol.hidden = false; $('#demoCtl').innerHTML = ''; S.demo = null; return; }
+  const sh = q.sh, c = shapeFigC(sh), mov = sh.segs.map((g, i) => (g.to != null ? i : -1)).filter(i => i >= 0);
+  const per = clamp(4 / mov.length, .35, .7), T0 = .4, end = T0 + mov.length * per + .5;
+  const draw = t => {
+    const el = $('#qdy'); if (!el) return;
+    const off = sh.segs.map(() => 0), lock = sh.segs.map(g => g.to == null);
+    mov.forEach((i, k) => { const p = clamp((t - T0 - k * per) / (per * .75), 0, 1); off[i] = pullDist(sh.segs[i]) * ease(p); lock[i] = p >= 1; });
+    el.innerHTML = shapeDyn(sh, c, off, { fs: 6.5, sw: 1.6, lock, stayHi: t >= end - .3 });
+    const sol = $('#demoSol'); if (sol) sol.hidden = t < end - .2;
+  };
+  S.demo = makeClock(draw, demoCtl);
+  S.demo.setEnd(end);
+  if (reduced) S.demo.skipToEnd(); else S.demo.play();
+}
+function demoCtl() {
+  const c = S && S.demo, el = $('#demoCtl'); if (!c || !el) return;
+  el.innerHTML = c.playing ? '<button class="btn sm" data-a="demoPause">⏸ 暂停</button>' : c.done ? '<button class="btn sm" data-a="demoReplay">↺ 再看一遍</button>' : '<button class="btn sm" data-a="demoPlay">▶ 继续</button><button class="btn sm" data-a="demoReplay">↺ 重播</button>';
+}
 // 第二次答错：酷洛米在题目的图上飞给孩子看
 function startDemo(q) {
+  if (q.sh) { shapeDemo(q); return; }
   const o = qFigOpts(q, true), kind = q.type === 'side' ? 'half' : 'demo';
   const tl = timeline(q.l, q.w, kind);
   const draw = t => {
@@ -547,10 +871,7 @@ function startDemo(q) {
     el.innerHTML = figDyn(o, s, null, t) + (s > 0 ? `<text x="${q.l * o.cell / 2}" y="${q.w * o.cell / 2 + 2.5}" text-anchor="middle" font-size="7" fill="var(--peri)">${Math.floor(s + 1e-9)}</text>` : '');
     const sol = $('#demoSol'); if (sol) sol.hidden = t < tl.steps[0].at;
   };
-  S.demo = makeClock(draw, () => {
-    const c = S.demo, el = $('#demoCtl'); if (!c || !el) return;
-    el.innerHTML = c.playing ? '<button class="btn sm" data-a="demoPause">⏸ 暂停</button>' : c.done ? '<button class="btn sm" data-a="demoReplay">↺ 再看一遍</button>' : '<button class="btn sm" data-a="demoPlay">▶ 继续</button><button class="btn sm" data-a="demoReplay">↺ 重播</button>';
-  });
+  S.demo = makeClock(draw, demoCtl);
   S.demo.setEnd(tl.end);
   if (reduced) S.demo.skipToEnd(); else S.demo.play();
 }
@@ -575,7 +896,7 @@ function pracFinish() {
   const cnt = {}; S.codes.forEach(c => { if (CODE_NAME[c]) cnt[c] = (cnt[c] || 0) + 1; });
   const miss = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3).map(c => CODE_NAME[c]);
   st.stars += stars;
-  st.log.unshift({ d: today(), n, first: S.first, stars, miss }); st.log = st.log.slice(0, 100);
+  st.log.unshift({ d: today(), k: S.kind, n, first: S.first, stars, miss }); st.log = st.log.slice(0, 100);
   save(); beep(S.first === n ? 'win' : 'ok');
   $('#ses').innerHTML = `<div class="s-wrap"><div class="s-mid mid">
     <div class="stars">${[1, 2, 3].map(k => `<span class="${k <= stars ? '' : 'no'}">⭐</span>`).join('')}</div>
@@ -610,8 +931,13 @@ const A = {
   labPause() { lab.clock.pause(); },
   labReplay() { lab.clock.stop(); boardToTop(); lab.clock.play(); },
   labSkip() { lab.clock.skipToEnd(); },
-  pracGo() { pracStart(); },
-  pracAgain() { closeSes(); pracStart(); },
+  mvKind(el) { st.mv.k = el.dataset.v; save(); render(); },
+  mvAuto() { mvAuto(); },
+  mvNext() { st.mv.n = st.mv.n || {}; st.mv.n[mv.k] = (mv.n + 1) % MV_SET[mv.k].length; save(); mvSetup(); },
+  mvAgain() { mv.off = mv.sh.segs.map(() => 0); mv.lock = mv.sh.segs.map(g => g.to == null); mv.done = false; $('#mveqs').innerHTML = ''; $('#mvwalk').innerHTML = ''; mvDraw(); mvCtl(); },
+  jArr(el) { joinTo(el.dataset.v); },
+  pracGo(el) { pracStart(el.dataset.v); },
+  pracAgain() { const k = S.kind; closeSes(); pracStart(k); },
   key(el) {
     const k = el.dataset.v;
     if (k === '⌫') S.val = S.val.slice(0, -1);
