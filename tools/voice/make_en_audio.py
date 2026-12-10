@@ -1,9 +1,11 @@
-# 开发用：给英语句子（data/english-3a-juzi.json）和首页的「本周一句」（data/weekly.json）生成朗读音频，放到 audio-en/<编号>.m4a
-# （1-3 = Unit 1 第 3 句，1-f2 = Unit 1 范文第 2 句，week-2026-12-07 = 2026-12-07 那一周的一句）。
+# 开发用：给英语句子（data/english-3a-juzi.json）、首页的「本周一句」（data/weekly.json）和归纳纸上的短语（data/english-3a-guina.json）
+# 生成朗读音频，放到 audio-en/<编号>.m4a
+# （1-3 = Unit 1 第 3 句，1-f2 = Unit 1 范文第 2 句，week-2026-12-07 = 2026-12-07 那一周的一句，p5-14 = Unit 5 第 14 条短语）。
 # 用 Kokoro v1.1 的英文女声离线生成。每句用几种语速读几遍，让语音识别程序听，挑听得最准的一遍；主声音读不准再换别的声音。
 #   python -I tools/voice/make_en_audio.py                  全部
 #   python -I tools/voice/make_en_audio.py 1-3 5-f2         只重做这几句
 #   python -I tools/voice/make_en_audio.py week-2026-12-14  每周加了新的一句，只做这一句
+#   python -I tools/voice/make_en_audio.py p3-4 p5-14       只重做这几条短语
 #   python -I tools/voice/make_en_audio.py --out DIR 1-3    先放到别处试听，不动 audio-en/
 #   python -I tools/voice/make_en_audio.py --eval           每种声音都读一遍全部句子，比比哪个最清楚（不写文件）
 # 准备工作和语文的一样，见 README.md。
@@ -14,6 +16,7 @@ from voice import REPO, KOKORO, BUILD, framed, write_m4a, recogniser
 
 DATA = json.load(open(os.path.join(REPO, 'data/english-3a-juzi.json'), encoding='utf-8'))
 WEEKLY = json.load(open(os.path.join(REPO, 'data/weekly.json'), encoding='utf-8'))
+GUINA = json.load(open(os.path.join(REPO, 'data/english-3a-guina.json'), encoding='utf-8'))
 PICKS = os.path.join(REPO, 'tools/voice/picks-en.json')
 # 拼音人名 Kokoro 的词典里没有，会被直接跳过不读。这里按普通话的音写进去（老师上课也是这么读的）
 NAMES = {'xiaopu': 'ɕ j ˈ W p u', 'shenshen': 'ʂ ˈ ə n ʂ ə n', 'minmin': 'm ˈ ɪ n m ɪ n', 'yaoyao': 'j ˈ W j W',
@@ -32,6 +35,10 @@ def items():
                 yield f"{U['u']}-{k}{i + 1}", s
     for w in WEEKLY['weeks']:
         yield 'week-' + w['from'], w
+    # 归纳纸上的短语（单词页用；有道读不了长一点的短语）。和 index.html 的 PH_AUDIO 一样编号
+    for U in GUINA['units']:
+        for i, x in enumerate(U['phrases']):
+            yield f"p{U['u']}-{i + 1}", dict({'en': x['w']}, **({'say': x['say']} if 'say' in x else {}))
 
 def text(s): return s.get('say') or s['en']
 def words(s): return re.sub(r"[^a-z0-9' ]", ' ', s.lower().replace('’', "'")).split()
@@ -65,7 +72,7 @@ def extra_lexicon(lex):
             assert w in have, f'{sid} 的「{w}」带连字符，词典里没有，会被跳过不读：给这句写 say，把它连起来写或拆开写'
         for w in words(text(s)):
             if w not in have and w not in out and not w.isdigit():
-                p = derive(w, have)
+                p = derive(w, {**have, **out})   # minmin's 要从人名 minmin 推
                 assert p, f'「{w}」词典里没有，也推不出读音：在 NAMES 里补上，或者给句子写 say'
                 out[w] = p
     dst = os.path.join(BUILD, f'lexicon-en-extra-{lex}.txt')
@@ -90,12 +97,12 @@ def heard(rec, a, sr):
     return st.result.text.strip()
 
 # 识别程序是中文模型，英文只能听个大概：同音的写法（your / you're、mom / mum……）都算一样
-SAME = {"you're": 'your', "we're": 'were', 'where': 'were', "they're": 'there', 'their': 'there', "it's": 'its', "i'm": 'im',
+SAME = {"o'clock": 'oclock', "you're": 'your', "we're": 'were', 'where': 'were', "they're": 'there', 'their': 'there', "it's": 'its', "i'm": 'im',
         'too': 'to', 'two': 'to', 'tea': 't', 'see': 'sea', 'okay': 'ok', 'mom': 'mum', 'mister': 'mr', "he's": 'his', 'eye': 'i'}
 def canon(s): return [SAME.get(w, w) for w in words(s.replace('every day', 'everyday'))]
 def score(s, got):
     """识别出来的词和要读的句子有多像（0–1）。人名识别程序本来就听不出，不算在里面。"""
-    a = [w for w in canon(text(s)) if w not in NAMES]
+    a = [w for w in canon(text(s)) if w not in NAMES and w.removesuffix("'s") not in NAMES]   # minmin's 也不算
     return round(difflib.SequenceMatcher(None, a, canon(got)).ratio(), 3)
 
 def main(argv):

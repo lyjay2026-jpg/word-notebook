@@ -1,0 +1,234 @@
+{
+  "about": "3A Unit 1–8 归纳纸上的词。words：「主要词汇」里、课本单词表（index.html 的 BOOK）没有的词，叫「拓展单词」；同一个词在前面单元出现过就不再放。phrases：「主要词组」，一条不落（和课本单词表重复的也留着，加进待学队列时会自动跳过已经有的）。中文意思是自己写的。w=英文，m=中文，e=配图，say=朗读时怎么念（只影响声音）。短语的朗读音频在 audio-en/p<单元>-<第几条>.m4a。",
+  "units": [
+    {
+      "u": 1,
+      "words": [],
+      "phrases": [
+        { "w": "a new start", "m": "一个新的开始", "e": "🌱" },
+        { "w": "make a goal leaf", "m": "做一片目标树叶", "e": "🍃" },
+        { "w": "my goal", "m": "我的目标", "e": "🎯" },
+        { "w": "Minmin's goal", "m": "旻旻的目标", "e": "🎯" },
+        { "w": "want to ...", "m": "想要（做某事）", "e": "🙋", "say": "want to" },
+        { "w": "time for ...", "m": "该……的时候了", "e": "⏰", "say": "time for" },
+        { "w": "study hard", "m": "努力学习", "e": "📚" },
+        { "w": "play hard", "m": "尽情地玩", "e": "🤸" },
+        { "w": "meet my classmates and teachers", "m": "和我的同学、老师见面", "e": "🏫" },
+        { "w": "set a goal", "m": "定一个目标", "e": "🎯" },
+        { "w": "be a good football player", "m": "当一名好的足球运动员", "e": "⚽" },
+        { "w": "try to meet it", "m": "努力去实现它", "e": "💪" },
+        { "w": "make a plan and follow it", "m": "订一个计划，照着去做", "e": "📝" },
+        { "w": "play well", "m": "踢得好", "e": "⚽" }
+      ]
+    },
+    {
+      "u": 2,
+      "words": [
+        { "w": "drawing", "m": "画画（draw 加 -ing）", "e": "🎨" },
+        { "w": "dancing", "m": "跳舞（dance 加 -ing）", "e": "💃" },
+        { "w": "singing", "m": "唱歌（sing 加 -ing）", "e": "🎤" },
+        { "w": "running", "m": "跑步（run 加 -ing）", "e": "🏃" },
+        { "w": "flying", "m": "飞（fly 加 -ing）", "e": "🕊️" },
+        { "w": "jumping", "m": "跳（jump 加 -ing）", "e": "🤸" },
+        { "w": "proud", "m": "自豪的；骄傲的", "e": "🏅" },
+        { "w": "computer", "m": "电脑", "e": "💻" },
+        { "w": "story", "m": "故事", "e": "📖" },
+        { "w": "stories", "m": "故事（不止一个）", "e": "📚" },
+        { "w": "I'm", "m": "我是（I am 的缩写）", "e": "🙋" },
+        { "w": "use", "m": "使用；用", "e": "🔧" },
+        { "w": "using", "m": "使用（use 加 -ing）", "e": "🔧" },
+        { "w": "myself", "m": "我自己", "e": "🙋" }
+      ],
+      "phrases": [
+        { "w": "be proud of", "m": "为……感到自豪", "e": "🏅" },
+        { "w": "be good at", "m": "擅长……", "e": "🏆" },
+        { "w": "be good at running", "m": "擅长跑步", "e": "🏃" },
+        { "w": "can run fast", "m": "能跑得很快", "e": "💨" },
+        { "w": "tell a story", "m": "讲一个故事", "e": "📖" },
+        { "w": "use the computer", "m": "用电脑", "e": "💻" },
+        { "w": "look unhappy", "m": "看起来不开心", "e": "☹️" },
+        { "w": "lost the game", "m": "输了这场比赛", "e": "😞" },
+        { "w": "feel better", "m": "感觉好一些了", "e": "🙂" },
+        { "w": "need an umbrella", "m": "需要一把伞", "e": "☂️" }
+      ]
+    },
+    {
+      "u": 3,
+      "words": [
+        { "w": "tree", "m": "树", "e": "🌳" },
+        { "w": "let's", "m": "让我们（let us 的缩写）", "e": "👫" },
+        { "w": "sunflower", "m": "向日葵", "e": "🌻" },
+        { "w": "bee", "m": "蜜蜂", "e": "🐝" },
+        { "w": "tomatoes", "m": "番茄（不止一个）", "e": "🍅" },
+        { "w": "leaves", "m": "叶子（不止一片）", "e": "🍃" },
+        { "w": "strawberry", "m": "草莓", "e": "🍓" },
+        { "w": "strawberries", "m": "草莓（不止一个）", "e": "🍓" }
+      ],
+      "phrases": [
+        { "w": "an orange tree", "m": "一棵橘子树", "e": "🍊" },
+        { "w": "some orange trees", "m": "一些橘子树", "e": "🍊" },
+        { "w": "in our school garden", "m": "在我们学校的花园里", "e": "🏫" },
+        { "w": "at 9 o'clock", "m": "在九点", "e": "🕘", "say": "at nine o'clock" },
+        { "w": "in the morning", "m": "在早上", "e": "🌅" },
+        { "w": "in the afternoon", "m": "在下午", "e": "🌤️" },
+        { "w": "have a look", "m": "看一看", "e": "👀" },
+        { "w": "come and have fun", "m": "来玩吧", "e": "🎈" },
+        { "w": "a beautiful school garden", "m": "一个美丽的学校花园", "e": "🌺" },
+        { "w": "a carrot plant", "m": "一棵胡萝卜苗", "e": "🥕" },
+        { "w": "help the plants", "m": "帮助植物", "e": "🪴" },
+        { "w": "water the plants", "m": "给植物浇水", "e": "💧" },
+        { "w": "Grandpa's garden", "m": "爷爷的菜园", "e": "🏡" },
+        { "w": "grow many tomatoes", "m": "种很多番茄", "e": "🍅" },
+        { "w": "lots of ...", "m": "很多……", "e": "🔢", "say": "lots of" },
+        { "w": "grow ... for ...", "m": "给……种……", "e": "🌱", "say": "grow, for" },
+        { "w": "tea leaves", "m": "茶叶", "e": "🍵" },
+        { "w": "my school garden report", "m": "我的学校花园报告", "e": "📝" }
+      ]
+    },
+    {
+      "u": 4,
+      "words": [
+        { "w": "air", "m": "空气", "e": "💨" }
+      ],
+      "phrases": [
+        { "w": "find me", "m": "找到我", "e": "🔍" },
+        { "w": "meet friends from rivers", "m": "和河里来的朋友会合", "e": "🏞️" },
+        { "w": "become clouds", "m": "变成云", "e": "☁️" },
+        { "w": "in rivers, lakes and seas", "m": "在河里、湖里和海里", "e": "🌊" },
+        { "w": "little by little", "m": "一点一点地", "e": "🐢" },
+        { "w": "in the air", "m": "在空气里", "e": "💨" },
+        { "w": "make plants grow", "m": "让植物生长", "e": "🌱" },
+        { "w": "keep food nice", "m": "让食物保持新鲜", "e": "🧊" },
+        { "w": "some water drops", "m": "一些水滴", "e": "💧" },
+        { "w": "become water vapour", "m": "变成水蒸气", "e": "♨️" },
+        { "w": "go up", "m": "往上升", "e": "⬆️" },
+        { "w": "ice leaves", "m": "冰叶子", "e": "❄️" },
+        { "w": "in the sky", "m": "在天上", "e": "🌤️" },
+        { "w": "come from", "m": "来自", "e": "➡️" }
+      ]
+    },
+    {
+      "u": 5,
+      "words": [
+        { "w": "helper", "m": "帮手", "e": "🙋" },
+        { "w": "dish", "m": "碟子；盘子", "e": "🍽️" },
+        { "w": "dishes", "m": "碟子（不止一个）", "e": "🍽️" }
+      ],
+      "phrases": [
+        { "w": "be a good helper", "m": "做个好帮手", "e": "🙋" },
+        { "w": "walk the dog", "m": "遛狗", "e": "🐕" },
+        { "w": "clean the table", "m": "擦桌子", "e": "🧽" },
+        { "w": "do the dishes", "m": "洗碗碟", "e": "🍽️" },
+        { "w": "give your seat", "m": "让座", "e": "💺" },
+        { "w": "ready to help", "m": "随时准备帮忙", "e": "🙌" },
+        { "w": "help with cooking", "m": "帮忙做饭", "e": "🍳" },
+        { "w": "help with family chores", "m": "帮忙做家务", "e": "🧹" },
+        { "w": "young and small", "m": "又小又年幼", "e": "👶" },
+        { "w": "help others", "m": "帮助别人", "e": "🤝" },
+        { "w": "take my seat", "m": "坐我的座位", "e": "💺" },
+        { "w": "give her seat to a woman on the bus", "m": "在公交车上把座位让给一位女士", "e": "🚌" },
+        { "w": "over there", "m": "在那边", "e": "👉" },
+        { "w": "help an old man find Shanghai No.1 School", "m": "帮一位老爷爷找到上海第一学校", "e": "🏫", "say": "help an old man find Shanghai Number One School" },
+        { "w": "give my old clothes to people in need", "m": "把我的旧衣服送给需要的人", "e": "👚" },
+        { "w": "help people", "m": "帮助人们", "e": "🤝" },
+        { "w": "give them my old toys", "m": "给他们我的旧玩具", "e": "🧸" },
+        { "w": "give my old toys to them", "m": "把我的旧玩具给他们", "e": "🧸" },
+        { "w": "excuse me", "m": "劳驾；打扰一下", "e": "🙋" },
+        { "w": "drink water from the river", "m": "喝河里的水", "e": "🚰" },
+        { "w": "fall into it", "m": "掉进去", "e": "💦" },
+        { "w": "see him", "m": "看见他", "e": "👀" },
+        { "w": "drop a leaf into the river", "m": "往河里丢一片叶子", "e": "🍃" },
+        { "w": "want to eat the bird", "m": "想吃掉那只鸟", "e": "🐦" },
+        { "w": "bite the fox", "m": "咬狐狸", "e": "🦊" }
+      ]
+    },
+    {
+      "u": 6,
+      "words": [
+        { "w": "feeling", "m": "感觉；情绪", "e": "💭" },
+        { "w": "know", "m": "知道", "e": "💡" },
+        { "w": "her", "m": "她的；她", "e": "👧" },
+        { "w": "herself", "m": "她自己", "e": "👧" }
+      ],
+      "phrases": [
+        { "w": "Mr Tree", "m": "树先生", "e": "🌳" },
+        { "w": "feel good", "m": "感觉很好", "e": "👍" },
+        { "w": "feel bad", "m": "感觉很糟", "e": "👎" },
+        { "w": "get excited", "m": "兴奋起来", "e": "🤩" },
+        { "w": "try the big wheel", "m": "试着坐摩天轮", "e": "🎡" },
+        { "w": "out of service", "m": "暂停使用", "e": "🚫" },
+        { "w": "tired but happy", "m": "累，但是开心", "e": "😊" },
+        { "w": "answer this question", "m": "回答这个问题", "e": "❓" },
+        { "w": "feel much better", "m": "感觉好多了", "e": "😌" },
+        { "w": "take a walk", "m": "散散步", "e": "🚶" },
+        { "w": "you're", "m": "你是；你们是（you are 的缩写）", "e": "👉" },
+        { "w": "we're", "m": "我们是（we are 的缩写）", "e": "👫" }
+      ]
+    },
+    {
+      "u": 7,
+      "words": [
+        { "w": "car", "m": "小汽车", "e": "🚗" },
+        { "w": "train", "m": "火车", "e": "🚆" },
+        { "w": "say", "m": "说", "e": "💬" },
+        { "w": "bring", "m": "带来", "e": "🎁" },
+        { "w": "together", "m": "一起", "e": "🤝" },
+        { "w": "work", "m": "工作", "e": "💼" },
+        { "w": "learn", "m": "学习；学会", "e": "📖" },
+        { "w": "live", "m": "生活；住", "e": "🏠" },
+        { "w": "taikonaut", "m": "（中国的）航天员", "e": "🚀" },
+        { "w": "group", "m": "小组", "e": "👥" },
+        { "w": "interview", "m": "采访", "e": "🎤" },
+        { "w": "they", "m": "他们；她们；它们", "e": "👥" },
+        { "w": "their", "m": "他们的；她们的；它们的", "e": "👥" },
+        { "w": "his", "m": "他的", "e": "👦" }
+      ],
+      "phrases": [
+        { "w": "an engineer", "m": "一名工程师", "e": "👷" },
+        { "w": "an astronaut", "m": "一名宇航员", "e": "👨‍🚀" },
+        { "w": "a careful driver", "m": "一名细心的司机", "e": "🚕" },
+        { "w": "a brave police officer", "m": "一名勇敢的警察", "e": "👮" },
+        { "w": "a good teacher", "m": "一位好老师", "e": "👩‍🏫" },
+        { "w": "grow up", "m": "长大", "e": "🌱" },
+        { "w": "big and tall", "m": "又高又大", "e": "🦒" },
+        { "w": "dream job", "m": "梦想的工作", "e": "🌠" },
+        { "w": "fly into space", "m": "飞进太空", "e": "🚀" },
+        { "w": "in a spaceship", "m": "在宇宙飞船里", "e": "🛸" },
+        { "w": "on a space station", "m": "在空间站上", "e": "🛰️" },
+        { "w": "work hard", "m": "努力工作", "e": "💪" },
+        { "w": "my group interview", "m": "我们小组的采访", "e": "🎤" }
+      ]
+    },
+    {
+      "u": 8,
+      "words": [
+        { "w": "notice", "m": "通知", "e": "📢" },
+        { "w": "first", "m": "首先；第一", "e": "🥇" }
+      ],
+      "phrases": [
+        { "w": "go to the library", "m": "去图书馆", "e": "📚" },
+        { "w": "get to the library from school", "m": "从学校到图书馆", "e": "🏫" },
+        { "w": "read many interesting books", "m": "读很多有趣的书", "e": "📖" },
+        { "w": "turn left", "m": "向左转", "e": "⬅️" },
+        { "w": "turn right", "m": "向右转", "e": "➡️" },
+        { "w": "meet your classmates at school", "m": "在学校和同学们会合", "e": "🏫" },
+        { "w": "walk along", "m": "沿着……走", "e": "🚶" },
+        { "w": "ask one parent to go with you", "m": "请一位家长和你们一起去", "e": "👪" },
+        { "w": "on your left", "m": "在你的左边", "e": "⬅️" },
+        { "w": "on your right", "m": "在你的右边", "e": "➡️" },
+        { "w": "at Garden Road", "m": "在花园路", "e": "🛣️" },
+        { "w": "find the way to the library", "m": "找到去图书馆的路", "e": "🗺️" },
+        { "w": "be lost", "m": "迷路", "e": "😟" },
+        { "w": "Mum's phone number", "m": "妈妈的电话号码", "e": "📱" },
+        { "w": "wait for Mum", "m": "等妈妈", "e": "⏳" },
+        { "w": "ask the police officer for help", "m": "请警察帮忙", "e": "👮" },
+        { "w": "at the museum", "m": "在博物馆", "e": "🏛️" },
+        { "w": "calm down", "m": "冷静下来", "e": "😌" },
+        { "w": "stay here", "m": "待在这里", "e": "📍" },
+        { "w": "call our mum", "m": "给我们的妈妈打电话", "e": "📞" },
+        { "w": "the man over there", "m": "那边的那位先生", "e": "👨" },
+        { "w": "excuse me", "m": "劳驾；打扰一下", "e": "🙋" }
+      ]
+    }
+  ]
+}

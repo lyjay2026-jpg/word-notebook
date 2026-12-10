@@ -78,6 +78,16 @@ python -I tools/voice/make_en_audio.py week-2026-12-14
 
 音频放在 `audio-en/week-<日期>.m4a`。首页按今天的日期显示已经开始的最新一条。
 
+### 归纳纸上的短语（audio-en/p…，单词页用）
+
+`data/english-3a-guina.json` 里的短语（「词库 → 📙 短语」）也用上面的英文脚本做：`p5-14` 是 Unit 5 第 14 条短语。有道读不了长一点的短语，单词页读到这些短语时先放这里的音频。带数字、省略号的短语在表里写了 `say`（「at nine o'clock」「grow, for」），只影响念法。
+
+```bash
+python -I tools/voice/make_en_audio.py p3-4 p5-14     # 只重做这几条
+```
+
+新加的短语记得在 zsh 里用 `echo $IDS | xargs …` 传一串编号（zsh 不会自己按空格拆开）。
+
 ### 英语句子的中文意思（audio-zh/，「听中文」用）
 
 「听中文」出题时读句子的中文意思，孩子写出英文句子。生成：

@@ -378,6 +378,24 @@ const BOOK = [
 ['Unit 9', 'special days=特别的日子=🎉|miss=怀念；思念=🥺|get together=团聚；聚会=👨‍👩‍👧‍👦|the Double Ninth Festival=重阳节=🌼|celebrate=庆祝；庆贺=🎊|climb the mountain=爬山=⛰️|Chinese New Year=春节；中国农历新年=🧧|the Spring Festival=春节=🧨|visit=拜访；看望；参观=🚪|the Lantern Festival=元宵节=🏮|holiday=假期=🏖️|dragon dance=舞龙表演=🐉|Long time no see.=好久不见。=👋|It\'s great to see you again.=很高兴再次见到你（们）。=🤗|Very well.=很好。=👍'],
 ['Unit 10', 'food=食物=🍽️|world=世界=🌍|famous=著名的；出名的=🌟|noodle=面条（复数 noodles）=🍜|pizza=比萨饼=🍕|sandwich=三明治=🥪|hot dog=热狗（香肠面包）=🌭|*taste=尝起来；尝出……的味道=😋|different=不同的；有区别的=🔀|long=（长度或距离）长的=📏|fish and chips=炸鱼薯条=🍟|beef=牛肉=🥩|bread=面包=🍞|flour=（尤指小麦的）面粉=🌾|cake=糕饼；蛋糕=🍰']
 ].map(([u, s]) => ({ u, list: s.split('|').map(p => { const [w0, m, e] = p.split('='); const old = w0[0] === '*'; return { w: old ? w0.slice(1) : w0, m, e, old, u }; }) }));
+/* ================= 归纳纸上的拓展单词和短语（data/english-3a-guina.json，打开页面时读进来）=================
+   拓展单词：「主要词汇」里课本单词表没有的；短语：「主要词组」。每个单元一组，组名「拓展 Unit 2」「短语 Unit 3」，不和课本单元混 */
+let GN = null;
+const PH_AUDIO = {};   // 短语 → 做好的朗读音频
+function loadGuina() {
+  fetch('data/english-3a-guina.json').then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return;
+    const pack = (k, tag) => d.units.filter(U => U[k].length).map(U => ({ u: tag + ' Unit ' + U.u, list: U[k].map((x, i) => {
+      const lk = x.w.toLowerCase();
+      if (x.e && !EMO[lk]) EMO[lk] = x.e;
+      if (!DICT[lk]) DICT[lk] = x.m;
+      if (k === 'phrases') PH_AUDIO[lk] = 'audio-en/p' + U.u + '-' + (i + 1) + '.m4a';
+      return { w: x.w, m: x.m, u: tag + ' Unit ' + U.u };
+    }) }));
+    GN = { words: pack('words', '拓展'), phrases: pack('phrases', '短语') };
+    if (view === 'words' && !S) render();
+  }).catch(() => {});
+}
 const BOOK_N = BOOK.reduce((a, b) => a + b.list.length, 0), BOOK_OLD = BOOK.reduce((a, b) => a + b.list.filter(x => x.old).length, 0);
 
 /* ================= 内置配图（表情图，不联网也能显示） ================= */
@@ -437,7 +455,7 @@ const mdZh = s => { const d = parse(s); return (d.getMonth() + 1) + '月' + d.ge
 const rel = s => { const n = diffDays(s, today()); return n === 0 ? '今天' : n === 1 ? '明天' : n === 2 ? '后天' : n === -1 ? '昨天' : n > 0 ? n + ' 天后' : (-n) + ' 天前'; };
 const norm = s => String(s).replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim();
 // 判对错用：标点（? ! . , 和 ...）不用写，空格多少不计较
-const key = s => norm(s).replace(/\.{2,}|…/g, ' ').replace(/[?!.,;:]/g, '').replace(/\s+/g, ' ').trim();
+const key = s => norm(s).replace(/\.{2,}|…/g, ' ').replace(/[?!.,;:]/g, '').replace(/\s+/g, ' ').trim().replace(/([a-z])\s+(?=\d)/gi, '$1');
 const PUNCT = /[?!.,;:…]/;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -609,9 +627,23 @@ function speak(text, times, onDone) {
   };
   sayOnce(text, tok, after);
 }
-function sayOnce(text, tok, done) {
+function sayOnce(text, tok, done, noLocal) {
   let fin = false;
   const end = () => { if (fin || tok !== spTok) return; fin = true; clearTimeout(spTimer); done(); };
+  // 归纳纸上的短语：有道读不了长一点的，先放做好的音频（audio-en/p…），放不出来再走有道
+  const local = !noLocal && PH_AUDIO[norm(text).toLowerCase()];
+  if (local) {
+    let gone = false;
+    const next = () => { if (gone || fin || tok !== spTok) return; gone = true; clearTimeout(spTimer); try { player.pause(); } catch (e) {} sayOnce(text, tok, done, true); };
+    player.onerror = next;
+    player.onplaying = () => { if (tok === spTok && !gone) { clearTimeout(spTimer); spTimer = setTimeout(end, 15000); } };
+    player.onended = () => { if (tok === spTok && !gone) end(); };
+    player.src = local;
+    const p = player.play();
+    if (p && p.catch) p.catch(e => { if (e && e.name === 'AbortError') return; next(); });
+    spTimer = setTimeout(next, 3500);
+    return;
+  }
   // 设备朗读：有的手机读完不报，到点自己往下走
   const viaTts = () => { clearTimeout(spTimer); tts(text, end); spTimer = setTimeout(end, 2500 + text.length * 150); };
   if (ydFail >= 2 && Date.now() < ydRetryAt) return viaTts();
@@ -796,12 +828,28 @@ function vBook(per, have) {
     ${left ? `<button class="btn pri" data-a="addBook" style="margin-top:12px">按顺序全部加入（Unit 1 → 10）</button>` : ''}
     <p class="tip" style="margin-top:10px">按每天 ${per} 个新词，课本单词一共要 <b>${days}</b> 天学完新词；每组学完后还会按第 ${st.settings.intervals.join('、')} 天回来复习。</p></div>`;
 }
+function vMore(k, per, have) {
+  if (!GN) return '';
+  const ph = k === 'phrases', unit = ph ? '条' : '个';
+  let total = 0, left = 0;
+  const rows = GN[k].map((b, i) => {
+    const n = b.list.length, d = Math.ceil(n / per), inN = b.list.filter(x => have.has(x.w.toLowerCase())).length;
+    total += n; left += n - inN;
+    const btn = inN === n ? '<span class="ud">✓ 已加入</span>' : `<button class="btn sm" data-a="addMore" data-k="${k}" data-i="${i}">${inN ? '加入剩下 ' + (n - inN) + ' ' + unit : '加入'}</button>`;
+    const ws = b.list.map(x => `<span class="uwd">${esc(x.w)} <span class="m">${esc(x.m)}</span></span>`).join('');
+    return `<div class="urow${inN === n ? ' in' : ''}"><details><summary><b>${esc(b.u.replace(/^\S+ /, ''))}</b><span class="m">${n} ${unit} · ${d > 1 ? '分 ' + d + ' 天' : '1 天'}</span></summary><div class="uws">${ws}</div></details>${btn}</div>`;
+  }).join('');
+  return `<div class="card"><h3>${ph ? '📙 短语' : '📗 拓展单词'}<span class="m" style="font-size:14px;font-weight:500;margin-left:6px">归纳纸 · Unit 1–8 · ${total} ${unit}</span></h3>
+    <p class="tip">${ph ? '归纳纸上的「主要词组」。课本单词里已经有的，加的时候自动跳过。' : '归纳纸「主要词汇」里有、课本单词表里没有的词。'}</p>
+    <div class="units">${rows}</div>
+    ${left ? `<button class="btn pri" data-a="addMoreAll" data-k="${k}" style="margin-top:12px">按顺序全部加入（Unit 1 → 8）</button>` : ''}</div>`;
+}
 const haveSet = () => { const s = new Set(st.queue.map(q => q.w.toLowerCase())); Object.values(st.words).forEach(w => s.add(w.w.toLowerCase())); return s; };
 function vWords() {
   const per = st.settings.perDay, off = st.settings.intervals, have = haveSet();
   const errs = Object.keys(st.words).filter(id => st.words[id].err).sort((a, b) => st.words[a].err.due < st.words[b].err.due ? -1 : 1);
   let h = `<h1 class="pg">词库<small>家长管理</small></h1>`;
-  h += vBook(per, have);
+  h += vBook(per, have) + vMore('words', per, have) + vMore('phrases', per, have);
   h += `<div class="card"><h3>添加单词</h3><p class="tip">一行一个：英文在前，中文在后。常见词只写英文也行，中文会自动补上。一次放多少都可以，系统每天自动发 ${per} 个。常见词自带图片；没有图的词，加进来后点它左边的「＋」可以配图。</p><textarea id="inp" placeholder="apple 苹果&#10;banana 香蕉&#10;ice cream 冰淇淋" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div class="pv" id="pv"></div><label class="ck"><input type="checkbox" id="front">排到最前面（下一组就学这些）</label><button class="btn pri" data-a="addWords">加入待学队列</button></div>`;
   h += `<div class="card"><h3>常用词包</h3><p class="tip" style="margin-bottom:10px">小学低年级常见词，每包 10 个，点一下就加入待学队列。和上面的课本单词是分开的。</p><div class="packs">` + PACKS.map((p, i) => { const all = p.list.every(x => have.has(x.w.toLowerCase())); return `<button class="pack ${all ? 'in' : ''}" data-a="addPack" data-i="${i}">${all ? '✓ ' : '+ '}${p.name}</button>`; }).join('') + `</div></div>`;
   h += `<div class="card" id="errcard"><h3>错词本（${errs.length}）</h3><p class="tip">在这里默错的词会自动进来，连续 3 次一遍写对才会离开。学校默写、作业里写错的词，可以在下面自己加。</p>
@@ -1024,7 +1072,7 @@ function press(k, phys) {
   if (k === 'enter') return confirmTyped();
   if (k === 'del') S.typed = S.typed.slice(0, -1);
   else if (k === 'shift') S.shift = !S.shift;
-  else if (S.typed.length < 40) {
+  else if (S.typed.length < 60) {
     if (k === ' ' && (!S.typed || S.typed.endsWith(' '))) return;
     S.typed += (!phys && S.shift) ? k.toUpperCase() : k;
     if (!phys) S.shift = false;
@@ -1132,7 +1180,8 @@ const askRow = (it, big) => `<div class="ask">${picHtml(it.w, big && innerHeight
 const topBar = (done, total, label) => `<div class="s-top"><button class="x" data-a="quit" aria-label="退出">✕</button><div class="bar"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></div><span class="cnt">${label}</span></div>`;
 function kbd(off) {
   const row = s => s.split('').map(c => `<button class="k k-l" data-k="${c}">${c}</button>`).join('');
-  return `<div class="kb ${off ? 'off' : ''}"><div class="kr">${row('qwertyuiop')}</div><div class="kr r2">${row('asdfghjkl')}</div><div class="kr"><button class="k k-fn" data-k="shift" aria-label="大写">⇧</button>${row('zxcvbnm')}<button class="k k-fn" data-k="del" aria-label="删除">⌫</button></div><div class="kr"><button class="k k-sm" data-k="'">'</button><button class="k k-sm" data-k="-">-</button><button class="k k-sp" data-k=" ">空格</button><button class="k k-ok" data-k="enter">确定</button></div></div>`;
+  const num = S && S.items && curItem() && /\d/.test(curItem().w);   // 「at 9 o'clock」这种才有数字
+  return `<div class="kb ${off ? 'off' : ''}">${num ? `<div class="kr">${row('1234567890')}</div>` : ''}<div class="kr">${row('qwertyuiop')}</div><div class="kr r2">${row('asdfghjkl')}</div><div class="kr"><button class="k k-fn" data-k="shift" aria-label="大写">⇧</button>${row('zxcvbnm')}<button class="k k-fn" data-k="del" aria-label="删除">⌫</button></div><div class="kr"><button class="k k-sm" data-k="'">'</button><button class="k k-sm" data-k="-">-</button><button class="k k-sp" data-k=" ">空格</button><button class="k k-ok" data-k="enter">确定</button></div></div>`;
 }
 function diff(typed, target) {
   const a = typed.toLowerCase(), b = target.toLowerCase(), n = a.length, m = b.length;
@@ -1229,6 +1278,14 @@ const A = {
   addBook() {
     let n = 0; BOOK.forEach((_, i) => { n += addList(bookList(i), false).added; });
     toast(n ? `课本单词已加入 ${n} 个，按单元排好了` : '课本单词都已经加过了'); render();
+  },
+  addMore(el) {
+    const b = GN[el.dataset.k][+el.dataset.i], r = addList(b.list, false);
+    toast(r.added ? `${b.u} 已加入 ${r.added} ${el.dataset.k === 'phrases' ? '条' : '个'}` : '这些都已经有了'); render();
+  },
+  addMoreAll(el) {
+    let n = 0; GN[el.dataset.k].forEach(b => { n += addList(b.list, false).added; });
+    toast(n ? `已加入 ${n} ${el.dataset.k === 'phrases' ? '条' : '个'}，按单元排好了` : '都已经加过了'); render();
   },
   addPack(el) { if (el.classList.contains('in')) return; const p = PACKS[+el.dataset.i]; const n = addList(p.list, false).added; toast(n ? `「${p.name}」已加入 ${n} 个词` : '这些词都已经有了'); render(); },
   addErr() {
@@ -1350,7 +1407,7 @@ document.addEventListener('keydown', e => {
   const k = e.key;
   if (!typing()) { if (k === 'Enter') { const b = $('#ses .s-primary'); if (b) { e.preventDefault(); b.click(); } } return; }
   if (k === 'Enter') press('enter'); else if (k === 'Backspace') press('del');
-  else if (k.length === 1 && /[a-zA-Z' \-]/.test(k)) press(k, true); else return;
+  else if (k.length === 1 && /[a-zA-Z0-9' \-]/.test(k)) press(k, true); else return;
   e.preventDefault();
 });
 $('#file').addEventListener('change', e => {
@@ -1383,6 +1440,7 @@ document.addEventListener('visibilitychange', () => {
 
 render();
 loadWeek();
+loadGuina();
 })();
 </script>
 </body>

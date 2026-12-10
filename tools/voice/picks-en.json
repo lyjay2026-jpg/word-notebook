@@ -815,6 +815,774 @@
   "score": 1.0,
   "heard": "i'm happy"
  },
+ "p1-1": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "a new start"
+ },
+ "p1-2": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 0.571,
+  "heard": "make a golling"
+ },
+ "p1-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.8,
+  "heard": "it's my goal"
+ },
+ "p1-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.0,
+  "heard": "membance go"
+ },
+ "p1-5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.5,
+  "heard": "one two"
+ },
+ "p1-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "time for"
+ },
+ "p1-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "study hard"
+ },
+ "p1-8": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 0.667,
+  "heard": "play 哈"
+ },
+ "p1-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "meet my classmates and teachers"
+ },
+ "p1-10": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "set a goal"
+ },
+ "p1-11": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "be a good football player"
+ },
+ "p1-12": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "try to meet it"
+ },
+ "p1-13": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "make a plan and follow it"
+ },
+ "p1-14": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "play well"
+ },
+ "p2-1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "be proud of"
+ },
+ "p2-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "be good at"
+ },
+ "p2-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "be good at running"
+ },
+ "p2-4": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "can run fast"
+ },
+ "p2-5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "tell a story"
+ },
+ "p2-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "use the computer"
+ },
+ "p2-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "look unhappy"
+ },
+ "p2-8": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "lost the game"
+ },
+ "p2-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "feel better"
+ },
+ "p2-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "need an umbrella"
+ },
+ "p3-1": {
+  "voice": "bf_vale",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "an orange tree"
+ },
+ "p3-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "some orange trees"
+ },
+ "p3-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "in our school garden"
+ },
+ "p3-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "at nine oclock"
+ },
+ "p3-5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "in the morning"
+ },
+ "p3-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "in the afternoon"
+ },
+ "p3-7": {
+  "voice": "bf_vale",
+  "speed": 0.78,
+  "score": 0.857,
+  "heard": "i have a look"
+ },
+ "p3-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "come and have fun"
+ },
+ "p3-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "a beautiful school garden"
+ },
+ "p3-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.667,
+  "heard": "a carry plant"
+ },
+ "p3-11": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "help the plants"
+ },
+ "p3-12": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "water the plants"
+ },
+ "p3-13": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.5,
+  "heard": "grandpas garden"
+ },
+ "p3-14": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "grow many tomatoes"
+ },
+ "p3-15": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "lots of"
+ },
+ "p3-16": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "grow for"
+ },
+ "p3-17": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "t leaves"
+ },
+ "p3-18": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "my school garden report"
+ },
+ "p4-1": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "find me"
+ },
+ "p4-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "meet friends from rivers"
+ },
+ "p4-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "become clouds"
+ },
+ "p4-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "in rivers lakes and seas"
+ },
+ "p4-5": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 0.8,
+  "heard": "little by"
+ },
+ "p4-6": {
+  "voice": "bf_vale",
+  "speed": 0.95,
+  "score": 0.667,
+  "heard": "in the as"
+ },
+ "p4-7": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 0.667,
+  "heard": "make plans grow"
+ },
+ "p4-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "keep food nice"
+ },
+ "p4-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "some water drops"
+ },
+ "p4-10": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 0.857,
+  "heard": "to become water vapour"
+ },
+ "p4-11": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "go up"
+ },
+ "p4-12": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.0,
+  "heard": "i sleaves"
+ },
+ "p4-13": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "in the sky"
+ },
+ "p4-14": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "come from"
+ },
+ "p5-1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "be a good helper"
+ },
+ "p5-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "walk the dog"
+ },
+ "p5-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "clean the table"
+ },
+ "p5-4": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "do the dishes"
+ },
+ "p5-5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "give your seat"
+ },
+ "p5-6": {
+  "voice": "bf_vale",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "ready to help"
+ },
+ "p5-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "help with cooking"
+ },
+ "p5-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "help with family chores"
+ },
+ "p5-9": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "young and small"
+ },
+ "p5-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "help others"
+ },
+ "p5-11": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "take my seat"
+ },
+ "p5-12": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "give her seat to a woman on the bus"
+ },
+ "p5-13": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "over there"
+ },
+ "p5-14": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "help an old man find shanghai number one school"
+ },
+ "p5-15": {
+  "voice": "bf_vale",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "give my old clothes to people in need"
+ },
+ "p5-16": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "help people"
+ },
+ "p5-17": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "give them my old toys"
+ },
+ "p5-18": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "give my old toys to them"
+ },
+ "p5-19": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "excuse me"
+ },
+ "p5-20": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "drink water from the river"
+ },
+ "p5-21": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "fall into it"
+ },
+ "p5-22": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "see him"
+ },
+ "p5-23": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "drop a leaf into the river"
+ },
+ "p5-24": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "want to eat the bird"
+ },
+ "p5-25": {
+  "voice": "bf_vale",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "bite the fox"
+ },
+ "p6-1": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "mr tree"
+ },
+ "p6-2": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "feel good"
+ },
+ "p6-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "feel bad"
+ },
+ "p6-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "get excited"
+ },
+ "p6-5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.75,
+  "heard": "try the big way"
+ },
+ "p6-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "out of service"
+ },
+ "p6-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "tired but happy"
+ },
+ "p6-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "answer this question"
+ },
+ "p6-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "feel much better"
+ },
+ "p6-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "take a walk"
+ },
+ "p6-11": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "your"
+ },
+ "p6-12": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "where"
+ },
+ "p7-1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "an engineer"
+ },
+ "p7-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "an astronaut"
+ },
+ "p7-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "a careful driver"
+ },
+ "p7-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "a brave police officer"
+ },
+ "p7-5": {
+  "voice": "bf_vale",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "a good teacher"
+ },
+ "p7-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "grow up"
+ },
+ "p7-7": {
+  "voice": "af_maple",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "big and tall"
+ },
+ "p7-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "dream job"
+ },
+ "p7-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "fly into space"
+ },
+ "p7-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "in a spaceship"
+ },
+ "p7-11": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "on a space station"
+ },
+ "p7-12": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "work hard"
+ },
+ "p7-13": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "my group interview"
+ },
+ "p8-1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "go to the library"
+ },
+ "p8-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "get to the library from school"
+ },
+ "p8-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "read many interesting books"
+ },
+ "p8-4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.8,
+  "heard": "turn left it"
+ },
+ "p8-5": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "turn right"
+ },
+ "p8-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "meet your classmates at school"
+ },
+ "p8-7": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "walk along"
+ },
+ "p8-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "ask one parent to go with you"
+ },
+ "p8-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "on your left"
+ },
+ "p8-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "on you're right"
+ },
+ "p8-11": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.667,
+  "heard": "hi garden road"
+ },
+ "p8-12": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "find the way to the library"
+ },
+ "p8-13": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "be lost"
+ },
+ "p8-14": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "mum's phone number"
+ },
+ "p8-15": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "wait for mum"
+ },
+ "p8-16": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.833,
+  "heard": "ask the police officer for him"
+ },
+ "p8-17": {
+  "voice": "bf_vale",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "at the museum"
+ },
+ "p8-18": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "calm down"
+ },
+ "p8-19": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "stay here"
+ },
+ "p8-20": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 0.857,
+  "heard": "the call our mom"
+ },
+ "p8-21": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 0.857,
+  "heard": "the man over"
+ },
+ "p8-22": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "excuse me"
+ },
  "week-2026-12-07": {
   "voice": "af_sol",
   "speed": 0.85,
