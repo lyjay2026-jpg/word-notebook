@@ -58,12 +58,13 @@
   const charOk = c => !!c && !c.hinted && !c.gaveUp;
   const wordOk = chars => chars.length > 0 && chars.every(charOk);
 
-  /* ---------- 错词本 ----------
+  /* ---------- 错词本（和背单词、英语句子同一套规则） ----------
      err = { 词: { n: 一共错过几次, ok: 写错以后连续写对了几次, okAt: 最近一次算写对的日期, at: 最近一次写错的日期, l: 课次 } }
-     规则：写错一次就进来（已经在里面就 n+1、ok 清零）；
-           在错词本里的词写对一次 ok+1，同一天写对多次只算一次；
-           ok 到 GRAD（2）就移出，也就是要在不同的两天各写对一次，中间没再错。 */
-  const GRAD = 2;
+     规则：写错一次就进来（已经在里面就 n+1、ok 清零），第二天加练；
+           写对一次 ok+1，再隔 2 天、4 天各练一次，连续写对 GRAD（3）次就移出；
+           同一天写对多次只算一次，写错当天订正的不算。 */
+  const GRAD = 3;
+  const errDue = e => (e.ok >= 1 && e.okAt ? addDays(e.okAt, e.ok === 1 ? 2 : 4) : addDays(e.at, 1));   // 哪天加练
   const copy = err => { const e = {}; for (const k in err) e[k] = Object.assign({}, err[k]); return e; };
 
   // results: [{ w, l, ok }]，返回新的错词本和这次新进来、移出去的词（不改原来的对象）
@@ -74,7 +75,7 @@
       if (!r.ok) {
         if (!cur) added.push(r.w);
         e[r.w] = { n: (cur ? cur.n : 0) + 1, ok: 0, okAt: '', at: day, l: r.l || (cur && cur.l) || '' };
-      } else if (cur && cur.okAt !== day) {
+      } else if (cur && cur.okAt !== day && cur.at !== day) {
         const ok = cur.ok + 1;
         if (ok >= GRAD) { delete e[r.w]; graduated.push(r.w); } else { cur.ok = ok; cur.okAt = day; }
       }
@@ -101,7 +102,7 @@
 
   /* ---------- 每天几个词 + 到日子复习（艾宾浩斯，和背单词、英语句子同一套规则） ----------
      st.queue  = [{ w, l }]           还没学的词，按加进来的顺序排队
-     st.groups = [{ id, date, l, ws, stage, last, due, hist }]   每天学的一组：哪天学的、哪一课、哪些词、复习了几次、下次哪天
+     st.groups = [{ id, date, l, ls, ws, stage, last, due, hist, old }]   每天学的一组：哪天学的、哪几课（以前存的只有 l）、哪些词、复习了几次、下次哪天；old = 用每天安排之前就练过的词
      st.settings.perDay 每天几个新词；st.settings.intervals 学完后第几天复习 */
   const PER = [3, 30], OFF = [1, 2, 4, 7, 15, 30];
   const dnum = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
@@ -115,23 +116,25 @@
     const add = pickWords(data, ids).filter(x => !have.has(x.w)).map(x => ({ w: x.w, l: x.l }));
     return { queue: st.queue.concat(add), added: add.length };
   }
-  /* 待学的词怎么分成每天一组：同一课的放在一起，不和别的课混；超过每天的量就平均分成几天（11 个、每天 10 个 → 6 + 5） */
+  // 待学的词怎么分成每天一组：按课本顺序，每天凑满 perDay 个，相邻的课可以拼在一天（250 个词、每天 10 个 → 正好 25 天）
   function plan(st) {
-    const q = st.queue, per = st.settings.perDay, out = [], learned = {};
-    st.groups.forEach(g => { learned[g.l] = (learned[g.l] || 0) + g.ws.length; });
-    let i = 0;
-    while (i < q.length) {
-      const l = q[i].l; let j = i; while (j < q.length && q[j].l === l) j++;
-      const L = learned[l] || 0, T = L + (j - i), parts = Math.ceil(T / per), base = Math.floor(T / parts), extra = T % parts;
-      let b = 0, k = i;
-      for (let p = 0; p < parts && k < j; p++) {
-        const e = b + base + (p < extra ? 1 : 0);
-        if (e > L) { const n = Math.min(e - Math.max(b, L), j - k); out.push({ s: k, n, l, p: p + 1, of: parts }); k += n; }
-        b = e;
-      }
-      learned[l] = T; i = j;
-    }
+    const q = st.queue, per = st.settings.perDay, out = [];
+    for (let s = 0; s < q.length; s += per) { const x = q.slice(s, s + per); out.push({ s, n: x.length, ls: Array.from(new Set(x.map(y => y.l))) }); }
     return out;
+  }
+  const lesOf = g => g.ls || (g.l ? [g.l] : []);
+  const learnedOn = (st, day) => st.groups.some(g => g.date === day && !g.old);   // 这天学过新词没有
+  /* 第一次设置：从第 fromId 课开始，后面的课按课本顺序全部排进去，前面的不排。
+     错词本里的词算学过，不再当新词：每 perDay 个一组，从明天起一天一组进复习 */
+  function setup(data, st, fromId, day) {
+    const ids = data.lessons.map(l => l.id), known = errWords(data, st.err), per = st.settings.perDay; let seq = st.seq || 1;
+    const had = new Set(st.groups.flatMap(g => g.ws)), old = known.filter(x => !had.has(x.w)), add = [];
+    for (let s = 0; s < old.length; s += per) {
+      const x = old.slice(s, s + per), last = addDays(day, s / per), g = { id: 'g' + seq++, date: day, l: x[0].l, ls: Array.from(new Set(x.map(y => y.l))), ws: x.map(y => y.w), stage: 0, last, due: null, hist: [{ d: day, r: 0, n: x.length }], old: true };
+      g.due = nextDue(g, st.settings.intervals); add.push(g);
+    }
+    const groups = st.groups.concat(add);
+    return { queue: enqueue(data, { queue: st.queue, groups }, ids.slice(Math.max(0, ids.indexOf(fromId)))).queue, groups, seq };
   }
   // 下次复习是哪天。晚了几天再默，后面的日期跟着顺延，不会一下子堆出好几次
   const nextDue = (g, off) => (g.stage >= off.length ? null : addDays(g.last, off[g.stage] - (g.stage ? off[g.stage - 1] : 0)));
@@ -139,20 +142,22 @@
   // 今天要做的：该复习的组、该加练的错词、今天的新词
   function tasks(st, data, day) {
     const due = st.groups.filter(g => g.due && g.due <= day).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
-    const c = plan(st)[0] || null, fresh = c ? st.queue.slice(c.s, c.s + c.n) : [], learnedToday = st.groups.some(g => g.date === day);
+    const c = plan(st)[0] || null, fresh = c ? st.queue.slice(c.s, c.s + c.n) : [], learnedToday = learnedOn(st, day);
     // 今天反正要写的词（到期的组、今天的新词），错词加练里不重复出
     const inDay = new Set(due.flatMap(g => g.ws).concat(learnedToday ? [] : fresh.map(x => x.w)));
-    // 今天刚写错的明天再练；今天写对过一次的，换一天再写才算数，所以今天也不出
-    const err = errWords(data, st.err).filter(x => { const e = st.err[x.w]; return e.at !== day && e.okAt !== day && !inDay.has(x.w); });
+    const err = errWords(data, st.err).filter(x => errDue(st.err[x.w]) <= day && !inDay.has(x.w));
     return { due, err, c, fresh, learnedToday, done: st.log.filter(x => x.d === day) };
   }
+  // 今天还剩哪几项，按做的顺序：复习一组一组来，再错词，再新词
+  const steps = T => T.due.map(g => ({ k: 'rev', gid: g.id, n: g.ws.length })).concat(T.err.length ? { k: 'err', n: T.err.length } : [], T.fresh.length && !T.learnedToday ? { k: 'new', n: T.fresh.length } : []);
   // 一组默完了：新词 → 变成一组，排好第一次复习；复习 → 次数加一，排下一次。返回 { queue, groups, seq, g }（不改原来的）
   function finishGroup(st, run, results, day) {
     const off = st.settings.intervals, h = { d: day, r: results.filter(x => x.ok).length, n: results.length };
     let queue = st.queue, groups = st.groups, seq = st.seq || 1, g = null;
     if (run.kind === 'new') {
       const ws = results.map(x => x.w), out = new Set(ws);
-      g = { id: 'g' + seq++, date: day, l: results[0].l, ws, stage: 0, last: day, due: null, hist: [h] };
+      const ls = Array.from(new Set(queue.filter(x => ws.includes(x.w)).map(x => x.l)));   // 按课本顺序，不管写的时候打没打乱
+      g = { id: 'g' + seq++, date: day, l: ls[0] || results[0].l, ls: ls.length ? ls : [results[0].l], ws, stage: 0, last: day, due: null, hist: [h] };
       g.due = nextDue(g, off);
       queue = queue.filter(x => !out.has(x.w)); groups = groups.concat(g);
     } else if (run.kind === 'review') {
@@ -174,7 +179,7 @@
       for (let s = g.stage + 1; s < off.length; s++) { d = addDays(d, off[s] - off[s - 1]); add(d, g.ws.length); }
     });
     const cs = plan(st);
-    for (let i = st.groups.some(g => g.date === day) ? 1 : 0, k = 0; i < n && k < cs.length; i++, k++) {
+    for (let i = learnedOn(st, day) ? 1 : 0, k = 0; i < n && k < cs.length; i++, k++) {
       days[i].fresh = cs[k].n; days[i].c = cs[k]; off.forEach(o => add(addDays(days[i].d, o), cs[k].n));
     }
     return days;
@@ -219,5 +224,5 @@
     return { list: o.list.map(x => ({ w: x.w, py: known.get(x.w).py, l: x.l || known.get(x.w).l })), i: o.phase === 'check' ? n : i, from, gid: o.gid || '', stage0: o.stage0 || 0, mode: o.mode, write: o.write, res, phase: o.phase, day: o.day || '' };
   };
 
-  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP, packRun, unpackRun, PER, OFF, addDays, diffDays, enqueue, plan, nextDue, tasks, finishGroup, forecast, parseIntervals, reschedule, streak };
+  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP, packRun, unpackRun, PER, OFF, addDays, diffDays, errDue, enqueue, plan, lesOf, learnedOn, setup, steps, nextDue, tasks, finishGroup, forecast, parseIntervals, reschedule, streak };
 });

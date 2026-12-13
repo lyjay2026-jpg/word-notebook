@@ -1,11 +1,13 @@
 // 听写的声音：没声音时不往下走、能修好、进度不丢。跑法：npm run e2e
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, serve, launch, open, until } from './kit.mjs';
 
 let B, W; before(async () => { W = await serve(); B = await launch(); }); after(async () => { await B.close(); W.close(); });
 const M4A = join(ROOT, 'audio/5c71-5761.m4a');
+const LIST = JSON.parse(readFileSync(join(ROOT, 'data/yuwen-g3-shang-ciyu.json'), 'utf8')).lessons.filter(l => ['1', '2', '5'].includes(l.id)).flatMap(l => l.words.map(x => x[0]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const YK = 'yuwen-tingxie-v1', DAY = '2026-12-13', YEST = '2026-12-12';
 const L1 = ['山坡', '学校', '飘扬', '课文', '声音', '招引'];
@@ -69,6 +71,18 @@ test('语文：读到一半切出去再回来：点「接着」，从被打断�
   await p.evaluate(() => T.leave(true)); await sleep(2500); assert.equal(await num(p), 3); await p.evaluate(() => T.leave(false));
   await p.act('autoGo'); await until(async () => (await heard(p)).length === 6, 3e4, '读完');
   assert.deepEqual(await heard(p), L1); assert.equal(await p.evaluate(() => T.players), 2); await p.context().close();
+});
+
+test('照真机清单走一遍：自己选 3 课连报 35 个词，中途离开两次，每个词都有声音', { timeout: 2e5 }, async () => {
+  reset(); const p = await openYw(yw()); await p.act('tab', '[data-v="list"]'); await p.locator('.free summary').click();
+  for (const id of ['1', '2', '5']) await p.act('les', `[data-id="${id}"]`);
+  await p.act('go'); const seen = () => p.evaluate(() => T.played);
+  for (const at of [5, 20]) {
+    await until(async () => (await num(p)) === at && (await p.evaluate(() => document.querySelector('#auto').textContent)).length > 0, 9e4, `第 ${at} 个`);
+    await p.evaluate(() => T.leave(true)); await sleep(1500); await p.evaluate(() => T.leave(false)); await p.act('autoGo');
+  }
+  await until(async () => (await num(p)) === 35, 1e5, '第 35 个'); await until(async () => (await heard(p)).at(-1) === LIST[34], 1e4, '最后一个读完');
+  const log = await p.logs(); assert.ok(log.every(x => x.ok && x.k === '录音')); assert.deepEqual(log.map(x => x.w), LIST.slice(-30), '日志留最近 30 次：第 6 到第 35 个，顺序一样，没有漏的'); assert.ok((await seen()) >= 35); assert.deepEqual(await p.evaluate(() => T.spoke), []); assert.deepEqual(p.errs, []); await p.context().close();
 });
 
 test('语文：以前选了「手机自带」的，打开后换回录音；声音日志连点 5 下「朗读」打开', { timeout: 6e4 }, async () => {

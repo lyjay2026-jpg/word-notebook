@@ -113,16 +113,23 @@ test('错词本：写错就进来，再错次数加一、写对的次数清零',
   assert.equal(r.err['山坡'].ok, 0);
 });
 
-test('错词本：不同的两天各写对一次才移出，同一天写对多次只算一次', () => {
+test('错词本和英语一样：写错第二天加练，连续写对 3 次才移出，中间隔 2 天、4 天', () => {
+  const ok = (e, day) => YW.applyResults(e, [{ w: '湿润', l: '2', ok: true }], day);
   let e = YW.applyResults({}, [{ w: '湿润', l: '2', ok: false }], '2026-12-08').err;
-  let r = YW.applyResults(e, [{ w: '湿润', l: '2', ok: true }], '2026-12-08');
-  assert.equal(r.err['湿润'].ok, 1, '写错当天再写对，算 1 次');
-  r = YW.applyResults(r.err, [{ w: '湿润', l: '2', ok: true }], '2026-12-08');
-  assert.equal(r.err['湿润'].ok, 1, '同一天再对，不加');
-  assert.deepEqual(r.graduated, []);
-  r = YW.applyResults(r.err, [{ w: '湿润', l: '2', ok: true }], '2026-12-09');
-  assert.deepEqual(r.graduated, ['湿润']);
-  assert.equal(r.err['湿润'], undefined);
+  assert.equal(YW.errDue(e['湿润']), '2026-12-09');
+  let r = ok(e, '2026-12-08'); assert.equal(r.err['湿润'].ok, 0, '写错当天订正，不算');
+  r = ok(r.err, '2026-12-09'); assert.equal(r.err['湿润'].ok, 1); assert.equal(YW.errDue(r.err['湿润']), '2026-12-11');
+  r = ok(r.err, '2026-12-09'); assert.equal(r.err['湿润'].ok, 1, '同一天再对，不加');
+  r = ok(r.err, '2026-12-11'); assert.equal(r.err['湿润'].ok, 2); assert.equal(YW.errDue(r.err['湿润']), '2026-12-15'); assert.deepEqual(r.graduated, []);
+  const back = YW.applyResults(r.err, [{ w: '湿润', l: '2', ok: false }], '2026-12-15').err['湿润'];
+  assert.deepEqual([back.ok, back.n, YW.errDue(back)], [0, 2, '2026-12-16'], '中间写错就从头数');
+  r = ok(r.err, '2026-12-15'); assert.deepEqual(r.graduated, ['湿润']); assert.equal(r.err['湿润'], undefined);
+});
+
+test('错词本：以前存的照样认，已经对过的次数留着', () => {
+  const old = { 山坡: { n: 2, ok: 1, okAt: '2026-12-12', at: '2026-12-10', l: '1' } };
+  assert.equal(YW.errDue(old['山坡']), '2026-12-14');
+  assert.equal(YW.applyResults(old, [{ w: '山坡', ok: true }], '2026-12-14').err['山坡'].ok, 2);
 });
 
 test('错词本：不改传进来的对象', () => {
