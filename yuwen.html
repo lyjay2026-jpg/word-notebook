@@ -677,7 +677,7 @@ function showWord() {
    「等一下」停住倒数；最后一个词不倒数（写完自己点「对答案」） */
 const autoOn = () => !!S && S.phase === 'q' && S.write === 'paper' && st.settings.gap > 0 && S.i < S.list.length - 1;
 function stopAuto() { if (S) { clearInterval(S.cd); S.cd = 0; } }
-function sayThen(w, times) { S.reading = true; paintAuto(); say(w, times, () => { if (!S) return; S.reading = false; armAuto(); }); }
+function sayThen(w, times) { S.cut = false; S.reading = true; paintAuto(); say(w, times, () => { if (!S) return; S.reading = false; armAuto(); }); }
 function armAuto(left) {
   stopAuto();
   if (!autoOn() || S.paused || S.reading) return paintAuto();
@@ -887,7 +887,7 @@ const A = {
   // 听写界面
   replay() { stopAuto(); sayThen(S.list[S.i].w, 1); },   // 再听一遍：倒数重新开始
   autoStop() { S.paused = true; stopAuto(); paintAuto(); },
-  autoGo() { S.paused = false; armAuto(S.left > 0 ? S.left : 0); },
+  autoGo() { S.paused = false; if (S.cut) return sayThen(S.list[S.i].w, st.settings.reps); armAuto(S.left > 0 ? S.left : 0); },
   peek() { S.peek = !S.peek; $('#sw').classList.toggle('showpy', S.peek); $('#ses .peekb').textContent = S.peek ? '藏起拼音' : '听不清？看拼音'; },
   next() {
     if (S.write === 'paper') S.res[S.i] = true;   // 本子上写的，先都算对，对答案时再标错
@@ -931,7 +931,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { if (!S && view !== 'set') render(); return; }   // 隔天再打开：换成今天的任务
   stopSpeak();
-  if (S && S.phase === 'q' && autoOn()) { S.paused = true; S.reading = false; stopAuto(); paintAuto(); }   // 切出去或锁屏：倒数停住，回来点「接着」
+  if (S && S.phase === 'q' && autoOn()) { S.cut = S.cut || !!S.reading; S.paused = true; S.reading = false; stopAuto(); paintAuto(); }   // 切出去或锁屏：倒数停住，回来点「接着」；正读着的词（cut）会重读一遍
 });
 // 家长填的数字：边打边存；离开输入框时把超出范围的改回范围里
 const NUM = typeof YW === 'undefined' ? {} : { reps: YW.REPS, gap: YW.GAP };

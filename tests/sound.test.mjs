@@ -88,3 +88,12 @@ test('有道连着没加载出来：只歇 30 秒就再试；没有自带朗读�
     assert.match(h, /const CAN_TTS = /, f);
   }
 });
+
+test('切出去时正读着的词，回来先重读一遍，不会漏掉（三个听写页）', () => {
+  for (const f of ['index.html', 'juzi.html', 'yuwen.html']) {
+    const h = readFileSync(join(root, f), 'utf8');
+    assert.match(h, /S\.cut = S\.cut \|\| !!S\.reading; S\.paused = true; S\.reading = false;/, f + '：切出去时记下来');
+    assert.match(h, /autoGo\(\) \{[^\n]*if \(S\.cut\) return (sayThen|paperSay)\(/, f + '：回来重读');
+    assert.match(h, /S\.cut = false; S\.reading = true;/, f + '：重读以后清掉');
+  }
+});

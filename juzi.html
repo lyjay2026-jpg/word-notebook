@@ -923,8 +923,8 @@ function stopAuto() { if (S) { clearInterval(S.cd); S.cd = 0; } }
 function paperSay(times) {
   stopAuto();
   const it = curItem();
-  if (qMode(it) === 'zh' && !times) { spTok++; S.reading = false; prefetch(S.items[S.q[S.pi + 1]]); return armAuto(); }
-  S.reading = true; paintAuto();
+  if (qMode(it) === 'zh' && !times) { spTok++; S.cut = S.reading = false; prefetch(S.items[S.q[S.pi + 1]]); return armAuto(); }
+  S.cut = false; S.reading = true; paintAuto();
   sayQ(it, times || nReps(), () => { if (!S || S.phase !== 'paper') return; S.reading = false; armAuto(); });
   prefetch(S.items[S.q[S.pi + 1]]);
 }
@@ -1060,7 +1060,7 @@ const A = {
   goNew() { startNew(); }, goRev(el) { startReview(el.dataset.id); }, goErr() { startErr(); },
   say() { if (!S || S.phase === 'done') return; if (S.phase === 'paper') paperSay(1); else if (S.phase === 'test' && S.sub === 'ask') sayQ(curItem()); else speak(curItem()); },   // 本子上：再听一遍，倒数重新开始
   autoStop() { if (!S) return; S.paused = true; stopAuto(); paintAuto(); },
-  autoGo() { if (!S) return; S.paused = false; armAuto(S.left > 0 ? S.left : 0); },
+  autoGo() { if (!S) return; S.paused = false; if (S.cut) return paperSay(); armAuto(S.left > 0 ? S.left : 0); },
   hear(el) { speak(el.dataset.sid ? (BY[el.dataset.sid] || { sid: el.dataset.sid, w: el.dataset.w }) : { w: el.dataset.w }, 1, null, !!el.dataset.zh); },
   quit() { askQuit(); },
   resume() { resumeRun(); },
@@ -1169,7 +1169,7 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (S && S.phase === 'paper' && autoOn()) { S.paused = true; S.reading = false; stopAuto(); paintAuto(); } return; }   // 锁屏或切出去：倒数停住
+  if (document.hidden) { if (S && S.phase === 'paper' && autoOn()) { S.cut = S.cut || !!S.reading; S.paused = true; S.reading = false; stopAuto(); paintAuto(); } return; }   // 锁屏或切出去：倒数停住；正读着的句子（cut）回来重读一遍
   if (!S) render();
 });
 

@@ -1119,7 +1119,7 @@ function finish() {
 const autoOn = () => !!S && S.phase === 'paper' && nGap() > 0 && S.pi < S.q.length - 1;
 function stopAuto() { if (S) { clearInterval(S.cd); S.cd = 0; } }
 function paperSay(times) {
-  stopAuto(); S.reading = true; paintAuto();
+  stopAuto(); S.cut = false; S.reading = true; paintAuto();
   speak(curItem().w, times || nReps(), () => { if (!S || S.phase !== 'paper') return; S.reading = false; armAuto(); });
 }
 function armAuto(left) {
@@ -1252,7 +1252,7 @@ const A = {
   goNew() { startNew(); }, goRev(el) { startReview(el.dataset.id); }, goErr() { startErr(); },
   say() { if (!S || S.phase === 'done') return; if (S.phase === 'paper') paperSay(1); else speak(curItem().w); },   // 本子上：再听一遍，倒数重新开始
   autoStop() { if (!S) return; S.paused = true; stopAuto(); paintAuto(); },
-  autoGo() { if (!S) return; S.paused = false; armAuto(S.left > 0 ? S.left : 0); },
+  autoGo() { if (!S) return; S.paused = false; if (S.cut) return paperSay(); armAuto(S.left > 0 ? S.left : 0); },
   hear(el) { speak(el.dataset.w); },
   weekSay() { weekSay(); },
   quit() { askQuit(); },
@@ -1437,7 +1437,7 @@ $('#picfile').addEventListener('change', e => {
 });
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') e.target.hidden = true; });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (S && S.phase === 'paper' && autoOn()) { S.paused = true; S.reading = false; stopAuto(); paintAuto(); } return; }   // 锁屏或切出去：倒数停住
+  if (document.hidden) { if (S && S.phase === 'paper' && autoOn()) { S.cut = S.cut || !!S.reading; S.paused = true; S.reading = false; stopAuto(); paintAuto(); } return; }   // 锁屏或切出去：倒数停住；正读着的词（cut）回来重读一遍
   if (!S) render();
 });
 
