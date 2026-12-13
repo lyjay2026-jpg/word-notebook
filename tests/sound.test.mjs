@@ -73,7 +73,7 @@ test('浏览器不支持也不报错', () => {
 test('四个页面都用这个模块，不再自己建声音通道', () => {
   for (const f of ['index.html', 'juzi.html', 'yuwen.html', 'shuxue.html']) {
     const h = readFileSync(join(root, f), 'utf8');
-    assert.match(h, /<script src="js\/sound\.js"><\/script>/, f);
+    assert.match(h, /<script src="js\/sound\.js\?v=/, f);
     assert.match(h, /SND\.use\(\(\) => st\.settings\.sfx\)/, f);
     assert.match(h, /SND\.play\(actx =>/, f);
     assert.doesNotMatch(h, /new \(window\.AudioContext/, f);

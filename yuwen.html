@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
+<meta name="ver" content="52f8e95b">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -261,11 +262,12 @@ details.grp[open] summary{margin-bottom:4px}
 <div id="dlg" hidden><div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="dlg-msg"><p id="dlg-msg"></p><div class="dlg-row"><button class="btn" id="dlg-no" type="button"></button><button class="btn pri" id="dlg-yes" type="button"></button></div></div></div>
 <div id="toast" hidden></div>
 
-<script src="vendor/hanzi-writer.min.js"></script>
-<script src="js/yuwen-core.js"></script>
-<script src="js/cheer.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/voice.js"></script>
+<script src="js/fresh.js?v=35dfe996"></script>
+<script src="vendor/hanzi-writer.min.js?v=17b11a1e"></script>
+<script src="js/yuwen-core.js?v=0933372d"></script>
+<script src="js/cheer.js?v=0954f254"></script>
+<script src="js/sound.js?v=00484c7d"></script>
+<script src="js/voice.js?v=84fd87b9"></script>
 <script>
 (() => {
 'use strict';
@@ -973,7 +975,7 @@ document.addEventListener('change', e => {
 if (typeof HanziWriter === 'undefined' || typeof YW === 'undefined' || typeof VOICE === 'undefined') {
   $('#app').innerHTML = '<div class="warn">页面没加载完整，检查一下网络再刷新。</div>';
 } else {
-  fetch('data/yuwen-g3-shang-ciyu.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  fetch('data/yuwen-g3-shang-ciyu.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     DATA = d; LES = {}; d.lessons.forEach(l => { LES[l.id] = l; });
     WORDSET = new Set(YW.allWords(d).map(x => x.w));
     if (!['tt', 'yd'].includes(st.settings.voice)) st.settings.voice = 'tt';   // 以前选了「手机自带」的，换回录音

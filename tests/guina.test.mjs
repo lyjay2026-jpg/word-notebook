@@ -61,7 +61,7 @@ test('每条短语都有做好的朗读（audio-en/p…），来源记在 picks-
 });
 
 test('单词页：读进来、两张卡、加入按钮、短语先放做好的音频、带数字的才出数字键', () => {
-  assert.ok(HTML.includes("fetch('data/english-3a-guina.json')"));
+  assert.ok(HTML.includes("fetch('data/english-3a-guina.json'"));
   assert.ok(HTML.includes("PH_AUDIO[lk] = 'audio-en/p' + U.u + '-' + (i + 1) + '.m4a';"));
   assert.ok(HTML.includes("vBook(per, have) + vMore('words', per, have) + vMore('phrases', per, have)"));
   assert.ok(HTML.includes('📗 拓展单词') && HTML.includes('📙 短语'));

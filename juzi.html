@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
+<meta name="ver" content="26424406">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -300,10 +301,11 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 <div id="dlg" hidden><div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="dlg-msg"><p id="dlg-msg"></p><div class="dlg-row"><button class="btn" id="dlg-no" type="button"></button><button class="btn pri" id="dlg-yes" type="button"></button></div></div></div>
 <div id="toast" hidden></div>
 
-<script src="js/juzi-core.js"></script>
-<script src="js/cheer.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/voice.js"></script>
+<script src="js/fresh.js?v=35dfe996"></script>
+<script src="js/juzi-core.js?v=19bc4205"></script>
+<script src="js/cheer.js?v=0954f254"></script>
+<script src="js/sound.js?v=00484c7d"></script>
+<script src="js/voice.js?v=84fd87b9"></script>
 <script>
 (() => {
 'use strict';
@@ -762,7 +764,7 @@ function syncBook() {
 }
 function loadBook() {
   bookErr = false;
-  fetch('data/english-3a-juzi.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  fetch('data/english-3a-juzi.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     BOOK = JZ.sections(d); BY = {}; BOOK.forEach(b => b.list.forEach(x => { BY[x.sid] = x; }));
     syncBook(); if (!S) render();
   }).catch(() => { bookErr = true; if (!S) render(); });

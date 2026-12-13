@@ -47,7 +47,7 @@ test('2026-12-07 这一周：敲石头的第 101 下', () => {
 });
 
 test('首页：读 data/weekly.json，按今天挑已经开始的最新一条，放在最上面，能点着听', () => {
-  assert.ok(HTML.includes("fetch('data/weekly.json')"));
+  assert.ok(HTML.includes("fetch('data/weekly.json'"));
   assert.ok(HTML.includes('x.from <= t'), '还没到日子的不能提前显示');
   assert.ok(HTML.includes('h += weekCard();'));
   assert.ok(HTML.includes('data-a="weekSay"') && HTML.includes('weekSay() { weekSay(); }'));

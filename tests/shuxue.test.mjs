@@ -124,7 +124,7 @@ test('背单词的备份会带上数学进度；首页有数学入口', async ()
   assert.match(html, /href="shuxue\.html"/);
   const sx = readFileSync(join(root, 'shuxue.html'), 'utf8');
   assert.match(sx, /const KEY = 'shuxue-v1'/);
-  assert.match(sx, /<script src="js\/shuxue-core\.js"><\/script>/);
+  assert.match(sx, /<script src="js\/shuxue-core\.js\?v=/);
 });
 
 test('沿着边飞的是酷洛米（透明底图片），不再是蚂蚁', async () => {

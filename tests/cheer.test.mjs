@@ -42,7 +42,7 @@ test('鼓励的话：按情况挑，连着两次不会挑到同一句', () => {
 test('四个页面：都引入 js/cheer.js，在结果标题下面加一句；背单词、英语句子学完也加一句', () => {
   for (const f of ['index.html', 'juzi.html', 'yuwen.html', 'shuxue.html']) {
     const h = page(f);
-    assert.ok(h.includes('<script src="js/cheer.js"></script>'), f);
+    assert.ok(h.includes('<script src="js/cheer.js?v='), f);
     assert.ok(h.includes('function cheerLine(o, kind)'), f);
     assert.ok(h.includes('.cheer{'), f);
   }

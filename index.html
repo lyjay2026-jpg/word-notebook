@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
+<meta name="ver" content="0b19798b">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -336,9 +337,10 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 <input type="file" id="file" accept="application/json,.json" hidden>
 <input type="file" id="picfile" accept="image/*" hidden>
 
-<script src="js/cheer.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/voice.js"></script>
+<script src="js/fresh.js?v=35dfe996"></script>
+<script src="js/cheer.js?v=0954f254"></script>
+<script src="js/sound.js?v=00484c7d"></script>
+<script src="js/voice.js?v=84fd87b9"></script>
 <script>
 (() => {
 'use strict';
@@ -386,7 +388,7 @@ const BOOK = [
 let GN = null;
 const PH_AUDIO = {};   // 短语 → 做好的朗读音频
 function loadGuina() {
-  fetch('data/english-3a-guina.json').then(r => r.ok ? r.json() : null).then(d => {
+  fetch('data/english-3a-guina.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
     if (!d) return;
     const pack = (k, tag) => d.units.filter(U => U[k].length).map(U => ({ u: tag + ' Unit ' + U.u, list: U[k].map((x, i) => {
       const lk = x.w.toLowerCase();
@@ -739,7 +741,7 @@ function vHome() {
 /* 本周一句（data/weekly.json）：每周加一条，首页显示已经开始的最新一条 */
 let WEEK = null;
 function loadWeek() {
-  fetch('data/weekly.json').then(r => r.ok ? r.json() : null).then(d => {
+  fetch('data/weekly.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
     const t = today();
     const on = ((d && d.weeks) || []).filter(x => x && x.from <= t && x.en).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0);
     WEEK = on[on.length - 1] || null;

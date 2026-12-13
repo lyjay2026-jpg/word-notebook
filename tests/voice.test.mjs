@@ -176,7 +176,7 @@ const has = (h, re, msg) => assert.ok(re.test(h), msg + '：少了 ' + re), not 
 test('三个听写页都走 js/voice.js，不再自己建播放器、自己调设备朗读', () => {
   for (const f of ['index.html', 'juzi.html', 'yuwen.html']) {
     const h = readFileSync(join(root, f), 'utf8');
-    has(h, /<script src="js\/voice\.js"><\/script>/, f);
+    has(h, /<script src="js\/voice\.js\?v=/, f);
     not(h, /new Audio\(|speechSynthesis\.(speak|cancel)\(|new SpeechSynthesisUtterance/, f);
     for (const re of [/data-a="fixSnd"/, /声音好像出了点问题/, /🔊 再读一遍/, /data-sndlog/]) has(h, re, f);
   }

@@ -106,8 +106,8 @@ test('每句都有朗读音频，来源记在 picks-en.json 里', () => {
 
 test('句子页面：脚本没有语法错误，用的是共用逻辑和句子表', () => {
   const html = readFileSync(join(root, 'juzi.html'), 'utf8');
-  assert.ok(html.includes('<script src="js/juzi-core.js"></script>'));
-  assert.ok(html.includes("fetch('data/english-3a-juzi.json')"));
+  assert.ok(html.includes('<script src="js/juzi-core.js?v='));
+  assert.ok(html.includes("fetch('data/english-3a-juzi.json'"));
   const code = html.match(/<script>\n([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(() => new Function(code));
   assert.ok(html.includes("const KEY = 'juzi-v1'"));

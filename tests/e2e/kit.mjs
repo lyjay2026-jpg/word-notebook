@@ -12,13 +12,14 @@ export const ROOT = process.env.SITE_ROOT || join(dirname(fileURLToPath(import.m
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.m4a': 'audio/mp4' };
 
 // net.mode：ok 正常，off 断线，404 找不到，slow 一直不回。只影响录音
+// net.patch(路径, 内容)：假装线上换了新文件；net.age：让浏览器把文件存多少秒（GitHub Pages 是 600）
 export async function serve() {
-  const net = { mode: 'ok', hits: 0 };
+  const net = { mode: 'ok', hits: 0, patch: null, age: 0 };
   const srv = http.createServer((q, r) => {
     const f = join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')), ext = extname(f);
     if (ext === '.m4a') { net.hits++; if (net.mode === 'off') return q.socket.destroy(); if (net.mode === 'slow') return; if (net.mode === '404') { r.writeHead(404); return r.end(); } }
     if (!f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
-    const b = readFileSync(f), h = { 'Content-Type': TYPE[ext] || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' }, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
+    const p = f.slice(ROOT.length + 1), b = net.patch ? Buffer.from(net.patch(p, readFileSync(f))) : readFileSync(f), h = { 'Content-Type': TYPE[ext] || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': net.age ? 'max-age=' + net.age : 'no-store' }, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
     if (!m) { r.writeHead(200, { ...h, 'Content-Length': b.length }); return r.end(b); }
     const s = +m[1], e = m[2] ? Math.min(+m[2], b.length - 1) : b.length - 1;
     r.writeHead(206, { ...h, 'Content-Range': `bytes ${s}-${e}/${b.length}`, 'Content-Length': e - s + 1 }); r.end(b.subarray(s, e + 1));
