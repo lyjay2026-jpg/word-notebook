@@ -174,6 +174,7 @@ p{margin:0}
 
 <script src="js/shuxue-core.js"></script>
 <script src="js/cheer.js"></script>
+<script src="js/sound.js"></script>
 <script>
 (() => {
 'use strict';
@@ -219,11 +220,11 @@ function load() {
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { canSave = false; } }
 let st = load();
 
-let actx;
+// 声音通道归 js/sound.js 管（手机上什么时候能开、被系统停了怎么恢复都在那里）
+if (self.SND) SND.use(() => st.settings.sfx);
 function beep(kind) {
-  if (!st.settings.sfx) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (!self.SND) return;   // 小模块没加载到，只是不响，别的照常
+  SND.play(actx => {
     const now = actx.currentTime;
     const notes = kind === 'ok' ? [[880, 0], [1175, .09]] : kind === 'bad' ? [[185, 0]] : kind === 'tick' ? [[660, 0]] : [[523, 0], [659, .11], [784, .22], [1047, .33]];
     notes.forEach(([f, dl]) => {
@@ -233,7 +234,7 @@ function beep(kind) {
       g.gain.setValueAtTime(.0001, now + dl); g.gain.exponentialRampToValueAtTime(vol, now + dl + .02); g.gain.exponentialRampToValueAtTime(.0001, now + dl + (kind === 'tick' ? .08 : .26));
       o.connect(g); g.connect(actx.destination); o.start(now + dl); o.stop(now + dl + .3);
     });
-  } catch (e) {}
+  });
 }
 function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.hidden = false;

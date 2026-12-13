@@ -301,6 +301,7 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 
 <script src="js/juzi-core.js"></script>
 <script src="js/cheer.js"></script>
+<script src="js/sound.js"></script>
 <script>
 (() => {
 'use strict';
@@ -513,11 +514,11 @@ function sayOnce(it, tok, done, zh) {
   spTimer = setTimeout(fb, 8000);
 }
 const prefetch = it => { if (it && it.sid) fetch(S && qMode(it) === 'hearzh' && S.phase !== 'learn' ? JZ.zhAudioFile(it.sid) : JZ.audioFile(it.sid)).catch(() => {}); };
-let actx;
+// 声音通道归 js/sound.js 管（手机上什么时候能开、被系统停了怎么恢复都在那里）
+if (self.SND) SND.use(() => st.settings.sfx);
 function beep(kind) {
-  if (!st.settings.sfx) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (!self.SND) return;   // 小模块没加载到，只是不响，别的照常
+  SND.play(actx => {
     const now = actx.currentTime;
     const notes = kind === 'ok' ? [[880, 0], [1175, .09]] : kind === 'bad' ? [[185, 0]] : [[523, 0], [659, .11], [784, .22], [1047, .33]];
     notes.forEach(([f, dl]) => {
@@ -526,7 +527,7 @@ function beep(kind) {
       g.gain.setValueAtTime(.0001, now + dl); g.gain.exponentialRampToValueAtTime(.14, now + dl + .02); g.gain.exponentialRampToValueAtTime(.0001, now + dl + .26);
       o.connect(g); g.connect(actx.destination); o.start(now + dl); o.stop(now + dl + .3);
     });
-  } catch (e) {}
+  });
 }
 
 /* ================= 图标 ================= */

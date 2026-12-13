@@ -99,22 +99,125 @@
   };
   const REPS = [1, 10], GAP = [0, 120];   // 每个词读 1–10 遍；读完隔 0–120 秒报下一个（0 = 不自动）
 
+  /* ---------- 每天几个词 + 到日子复习（艾宾浩斯，和背单词、英语句子同一套规则） ----------
+     st.queue  = [{ w, l }]           还没学的词，按加进来的顺序排队
+     st.groups = [{ id, date, l, ws, stage, last, due, hist }]   每天学的一组：哪天学的、哪一课、哪些词、复习了几次、下次哪天
+     st.settings.perDay 每天几个新词；st.settings.intervals 学完后第几天复习 */
+  const PER = [3, 30], OFF = [1, 2, 4, 7, 15, 30];
+  const dnum = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
+  const addDays = (d, n) => new Date((dnum(d) + n) * 864e5).toISOString().slice(0, 10);
+  const diffDays = (a, b) => dnum(a) - dnum(b);
+
+  // 把几课的词排进去：按课本顺序，已经在排队的、学过的跳过
+  function enqueue(data, st, ids) {
+    const have = new Set(st.queue.map(x => x.w));
+    st.groups.forEach(g => g.ws.forEach(w => have.add(w)));
+    const add = pickWords(data, ids).filter(x => !have.has(x.w)).map(x => ({ w: x.w, l: x.l }));
+    return { queue: st.queue.concat(add), added: add.length };
+  }
+  /* 待学的词怎么分成每天一组：同一课的放在一起，不和别的课混；超过每天的量就平均分成几天（11 个、每天 10 个 → 6 + 5） */
+  function plan(st) {
+    const q = st.queue, per = st.settings.perDay, out = [], learned = {};
+    st.groups.forEach(g => { learned[g.l] = (learned[g.l] || 0) + g.ws.length; });
+    let i = 0;
+    while (i < q.length) {
+      const l = q[i].l; let j = i; while (j < q.length && q[j].l === l) j++;
+      const L = learned[l] || 0, T = L + (j - i), parts = Math.ceil(T / per), base = Math.floor(T / parts), extra = T % parts;
+      let b = 0, k = i;
+      for (let p = 0; p < parts && k < j; p++) {
+        const e = b + base + (p < extra ? 1 : 0);
+        if (e > L) { const n = Math.min(e - Math.max(b, L), j - k); out.push({ s: k, n, l, p: p + 1, of: parts }); k += n; }
+        b = e;
+      }
+      learned[l] = T; i = j;
+    }
+    return out;
+  }
+  // 下次复习是哪天。晚了几天再默，后面的日期跟着顺延，不会一下子堆出好几次
+  const nextDue = (g, off) => (g.stage >= off.length ? null : addDays(g.last, off[g.stage] - (g.stage ? off[g.stage - 1] : 0)));
+
+  // 今天要做的：该复习的组、该加练的错词、今天的新词
+  function tasks(st, data, day) {
+    const due = st.groups.filter(g => g.due && g.due <= day).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
+    const c = plan(st)[0] || null, fresh = c ? st.queue.slice(c.s, c.s + c.n) : [], learnedToday = st.groups.some(g => g.date === day);
+    // 今天反正要写的词（到期的组、今天的新词），错词加练里不重复出
+    const inDay = new Set(due.flatMap(g => g.ws).concat(learnedToday ? [] : fresh.map(x => x.w)));
+    // 今天刚写错的明天再练；今天写对过一次的，换一天再写才算数，所以今天也不出
+    const err = errWords(data, st.err).filter(x => { const e = st.err[x.w]; return e.at !== day && e.okAt !== day && !inDay.has(x.w); });
+    return { due, err, c, fresh, learnedToday, done: st.log.filter(x => x.d === day) };
+  }
+  // 一组默完了：新词 → 变成一组，排好第一次复习；复习 → 次数加一，排下一次。返回 { queue, groups, seq, g }（不改原来的）
+  function finishGroup(st, run, results, day) {
+    const off = st.settings.intervals, h = { d: day, r: results.filter(x => x.ok).length, n: results.length };
+    let queue = st.queue, groups = st.groups, seq = st.seq || 1, g = null;
+    if (run.kind === 'new') {
+      const ws = results.map(x => x.w), out = new Set(ws);
+      g = { id: 'g' + seq++, date: day, l: results[0].l, ws, stage: 0, last: day, due: null, hist: [h] };
+      g.due = nextDue(g, off);
+      queue = queue.filter(x => !out.has(x.w)); groups = groups.concat(g);
+    } else if (run.kind === 'review') {
+      groups = groups.map(x => {
+        if (x.id !== run.gid) return x;
+        g = Object.assign({}, x, { stage: x.stage + 1, last: day, hist: x.hist.concat(h) });
+        g.due = nextDue(g, off); return g;
+      });
+    }
+    return { queue, groups, seq, g };
+  }
+  // 往后 n 天，每天要复习几个、新学几个
+  function forecast(st, data, day, n) {
+    const off = st.settings.intervals, days = Array.from({ length: n }, (_, i) => ({ d: addDays(day, i), review: 0, fresh: 0, c: null }));
+    const add = (d, c) => { const i = diffDays(d, day); if (i >= 0 && i < n) days[i].review += c; };
+    st.groups.forEach(g => {
+      if (!g.due) return;
+      let d = g.due < day ? day : g.due; add(d, g.ws.length);
+      for (let s = g.stage + 1; s < off.length; s++) { d = addDays(d, off[s] - off[s - 1]); add(d, g.ws.length); }
+    });
+    const cs = plan(st);
+    for (let i = st.groups.some(g => g.date === day) ? 1 : 0, k = 0; i < n && k < cs.length; i++, k++) {
+      days[i].fresh = cs[k].n; days[i].c = cs[k]; off.forEach(o => add(addDays(days[i].d, o), cs[k].n));
+    }
+    return days;
+  }
+  const parseIntervals = text => Array.from(new Set(String(text).split(/[^\d]+/).filter(Boolean).map(Number).filter(n => n >= 1 && n <= 365))).sort((a, b) => a - b).slice(0, 10);
+  // 换复习节奏：看已经复习到「学后第几天」，新节奏里不晚于这一天的都算做过
+  function reschedule(groups, old, off) {
+    return groups.map(g0 => {
+      const g = Object.assign({}, g0), p = g.stage ? old[Math.min(g.stage, old.length) - 1] : 0;
+      g.stage = off.filter(o => o <= p).length;
+      g.hist = [g.hist[0]].concat(g.stage ? g.hist.slice(1).slice(-g.stage) : []);
+      g.due = g.stage >= off.length ? null : addDays(g.last, Math.max(1, off[g.stage] - p));
+      return g;
+    });
+  }
+  // 连续打卡几天：今天还没做，从昨天往前数
+  function streak(log, day) {
+    const has = new Set(log.map(x => x.d)); let d = day, n = 0;
+    if (!has.has(d)) d = addDays(d, -1);
+    while (has.has(d)) { n++; d = addDays(d, -1); }
+    return n;
+  }
+
   // 写到一半退出：把这一轮存下来，下次接着写。只存能原样恢复的东西
   const packRun = (S, day) => ({
-    v: 1, day, list: S.list.map(x => ({ w: x.w, py: x.py, l: x.l })), i: S.i, from: S.from, mode: S.mode, write: S.write,
-    res: S.list.map((_, k) => S.res[k] === true ? true : S.res[k] === false ? false : null), phase: S.phase === 'check' ? 'check' : 'q'
+    v: 1, day, list: S.list.map(x => ({ w: x.w, py: x.py, l: x.l })), i: S.i, from: S.from, gid: S.gid || '', stage0: S.stage0 || 0, mode: S.mode, write: S.write,
+    res: S.list.map((_, k) => S.res[k] === true ? true : S.res[k] === false ? false : null), phase: S.phase === 'check' || S.phase === 'look' ? S.phase : 'q'
   });
-  // 读回来时检查一遍：词还在词语表里、位置没越界，不对就当没有
-  const unpackRun = (o, data) => {
+  // 读回来时检查一遍：词还在词语表里、位置没越界；学新词的还在排队、复习的那一次还没做过。不对就当没有
+  const FROM = ['sel', 'err', 'new', 'rev'];
+  const unpackRun = (o, data, st) => {
     if (!o || o.v !== 1 || !Array.isArray(o.list) || !o.list.length) return null;
     const known = new Map(allWords(data).map(x => [x.w, x]));
     if (!o.list.every(x => x && known.has(x.w))) return null;
     const n = o.list.length, i = Number.isInteger(o.i) ? o.i : -1;
-    if (o.phase === 'q' ? !(i >= 0 && i < n) : o.phase !== 'check') return null;
+    if (o.phase === 'q' || o.phase === 'look' ? !(i >= 0 && i < n) : o.phase !== 'check') return null;
+    const from = FROM.includes(o.from) ? o.from : 'sel';
+    if (from === 'new' && !(st && o.list.every(x => st.queue.some(q => q.w === x.w)))) return null;
+    if (from === 'rev' && !(st && st.groups.some(g => g.id === o.gid && g.stage === o.stage0))) return null;
     if (!['listen', 'pinyin'].includes(o.mode) || !['paper', 'screen'].includes(o.write)) return null;
     const res = o.list.map((_, k) => (Array.isArray(o.res) && typeof o.res[k] === 'boolean' ? o.res[k] : undefined));
-    return { list: o.list.map(x => ({ w: x.w, py: known.get(x.w).py, l: x.l || known.get(x.w).l })), i: o.phase === 'check' ? n : i, from: o.from === 'err' ? 'err' : 'sel', mode: o.mode, write: o.write, res, phase: o.phase, day: o.day || '' };
+    return { list: o.list.map(x => ({ w: x.w, py: known.get(x.w).py, l: x.l || known.get(x.w).l })), i: o.phase === 'check' ? n : i, from, gid: o.gid || '', stage0: o.stage0 || 0, mode: o.mode, write: o.write, res, phase: o.phase, day: o.day || '' };
   };
 
-  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP, packRun, unpackRun };
+  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP, packRun, unpackRun, PER, OFF, addDays, diffDays, enqueue, plan, nextDue, tasks, finishGroup, forecast, parseIntervals, reschedule, streak };
 });

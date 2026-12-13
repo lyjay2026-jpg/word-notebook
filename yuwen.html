@@ -85,7 +85,44 @@ p{margin:0}
 .go{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:4;display:flex;padding:6px 0 2px}
 .go.top{position:static;padding:0 0 14px}
 
+/* ---------- 今天 / 计划表（和背单词一样） ---------- */
+.sec{font-family:var(--round);font-size:15px;font-weight:700;color:var(--muted);margin:22px 2px 10px}
+.late{color:var(--bad);font-weight:700}
+.task.rev .ic{background:var(--sky)} .task.new .ic{background:var(--warm)}
+.t-words{font-family:var(--kai);font-size:16px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task.done{box-shadow:none;border-style:dashed;background:rgba(255,255,255,.55);padding:11px 16px;margin-bottom:10px}
+.task.done .ic{width:36px;height:36px;font-size:17px;background:var(--okbg);color:var(--ok);font-weight:700}
+.task.done .t-title{font-size:15.5px}
+.allok{text-align:center;background:var(--okbg)} .allok .emo{font-size:44px;line-height:1.1} .allok h2{font-size:21px;margin:4px 0}
+.next{font-size:14.5px;color:var(--muted);text-align:center;margin:6px 0 16px}
+.ob ol{padding-left:22px;margin:4px 0 14px;font-size:15px} .ob li{margin-bottom:6px}
+details.free{margin-top:16px} .free:not([open])+.go{display:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats div{background:#fff;border:2px solid var(--ink);border-radius:12px;text-align:center;padding:8px 4px;font-size:13px;color:var(--muted)}
+.stats b{display:block;font-size:20px;color:var(--ink);font-family:var(--round);line-height:1.2}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.day{flex:0 0 84px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;color:var(--muted)}
+.day.t{background:var(--warm)}
+.day b{display:block;font-size:16px;color:var(--ink);font-family:var(--round)}
+.day em{display:block;font-style:normal;font-size:12.5px;font-weight:700;border-radius:6px;margin-top:4px;padding:1px 0;color:var(--ink)}
+.day em.r{background:var(--sky)} .day em.n{background:var(--pri)} .day em.z{font-weight:400;color:var(--muted)}
+.tblw{overflow-x:auto;border:2px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 4px 0 var(--ink);-webkit-overflow-scrolling:touch}
+table.plan{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+.plan th,.plan td{padding:9px 10px;text-align:center;border-bottom:1.5px solid var(--soft)}
+.plan tr:last-child td{border-bottom:0}
+.plan th{background:var(--sky);font-weight:700;border-bottom:2px solid var(--ink)}
+.plan th:first-child,.plan td:first-child{text-align:left;position:sticky;left:0;z-index:1;border-right:2px solid var(--ink)}
+.plan td:first-child{background:#fff}
+.c-done{color:var(--ok);font-weight:700} .c-today{background:var(--warm);font-weight:700} .c-late{background:var(--badbg);color:var(--bad);font-weight:700} .c-plan{color:var(--muted)}
+table.sched tr.c-today td{background:var(--warm)}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--soft);border-radius:12px;background:#fff;padding:10px 12px;margin-top:10px;cursor:pointer}
+.opt.on{border-color:var(--ink);background:var(--warm)}
+.opt b{display:block;font-size:15.5px} .opt span{font-size:13px;color:var(--muted)}
+.opt input{display:block;width:100%;margin-top:8px;height:44px;border:2px solid var(--ink);border-radius:11px;padding:0 10px;font:700 17px var(--zh);color:var(--ink);background:#fff}
+
 /* ---------- 错词本 / 词表 ---------- */
+details.grp summary .sp{flex:1}
+details.grp summary .ud{font-family:var(--zh);font-size:13.5px;font-weight:700;color:var(--ok);white-space:nowrap}
 .wrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--soft)}
 .wrow:last-child{border-bottom:0}
 .zw{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
@@ -223,6 +260,7 @@ details.grp[open] summary{margin-bottom:4px}
 <script src="vendor/hanzi-writer.min.js"></script>
 <script src="js/yuwen-core.js"></script>
 <script src="js/cheer.js"></script>
+<script src="js/sound.js"></script>
 <script>
 (() => {
 'use strict';
@@ -256,7 +294,7 @@ const today = () => FAKE || fmt(new Date());
 
 /* ================= 进度（只存在这台设备的浏览器里，「单词小本」导出备份时会一起带上） ================= */
 const KEY = 'yuwen-tingxie-v1';
-const DEF = () => ({ v: 1, settings: { mode: 'listen', write: 'paper', order: 'seq', reps: 2, gap: 0, sfx: true, voice: 'tt' }, sel: [], err: {}, log: [], stars: 0 });
+const DEF = () => ({ v: 1, settings: { mode: 'listen', write: 'paper', order: 'seq', reps: 2, gap: 0, sfx: true, voice: 'tt', perDay: 10, intervals: [1, 2, 4, 7, 15, 30] }, seq: 1, queue: [], groups: [], sel: [], err: {}, log: [], stars: 0 });
 let canSave = true;
 function load() {
   try {
@@ -274,11 +312,16 @@ if (typeof YW !== 'undefined') fixNums();
 
 /* 写到一半的这一轮：每写一个词就存一次，退出、关掉页面、没电了都不丢，下次回来接着写 */
 const RKEY = KEY + '-run';
-const loadRun = () => { try { return DATA ? YW.unpackRun(JSON.parse(localStorage.getItem(RKEY)), DATA) : null; } catch (e) { return null; } };
+const loadRun = () => { try { return DATA ? YW.unpackRun(JSON.parse(localStorage.getItem(RKEY)), DATA, st) : null; } catch (e) { return null; } };
 const saveRun = () => { try { if (S && S.phase !== 'done') localStorage.setItem(RKEY, JSON.stringify(YW.packRun(S, S.day || today()))); } catch (e) {} };
 const clearRun = () => { try { localStorage.removeItem(RKEY); } catch (e) {} };
+const WK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const wk = d => WK[new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)).getDay()];
+const md = d => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
+const rel = d => { const n = YW.diffDays(d, today()); return n === 0 ? '今天' : n === 1 ? '明天' : n === 2 ? '后天' : n > 0 ? n + ' 天后' : (-n) + ' 天前'; };
 const dayZh = d => d ? Number(d.slice(5, 7)) + '月' + Number(d.slice(8, 10)) + '日' : '';
-const runLabel = o => `${o.mode === 'listen' ? '听写' : '看拼音写词语'} · ${o.write === 'paper' ? '本子上' : '屏幕田字格'} · ${o.phase === 'check' ? `写完了，还没对答案` : `写到第 ${o.i + 1}/${o.list.length} 个`}${o.from === 'err' ? ' · 错词' : ''}`;
+const FROM_ZH = { new: '新词 · ', rev: '复习 · ', err: '错词 · ', sel: '' };
+const runLabel = o => `${FROM_ZH[o.from]}${o.mode === 'listen' ? '听写' : '看拼音写词语'} · ${o.write === 'paper' ? '本子上' : '屏幕田字格'} · ${o.phase === 'check' ? `写完了，还没对答案` : o.phase === 'look' ? '还没开始写' : `写到第 ${o.i + 1}/${o.list.length} 个`}`;
 
 let DATA = null, LES = {};
 const lesName = id => (LES[id] ? LES[id].name : '');
@@ -290,6 +333,8 @@ const lesName = id => (LES[id] ? LES[id].name : '');
 const player = new Audio();
 let WORDSET = new Set();
 let spTok = 0, ydFail = 0, ydOffUntil = 0, zhVoice = null;
+// 有的浏览器（比如微信里打开的）没有设备朗读
+const CAN_TTS = !!window.speechSynthesis && 'SpeechSynthesisUtterance' in window;
 const ydBad = new Set();   // 有道读不了的词（比如「急急忙忙」这类叠词），以后直接用设备语音
 // 挑手机里最清楚的普通话声音。苹果设备上 Eddy、Flo、Grandma 这些是很机械的合成声，排在最后
 const ROBOT = /Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox/i;
@@ -335,12 +380,12 @@ function sayOnce(text, tok, done) {
   if (v === 'dev') return device();
   // 默认放提前生成好的音频（词语表里的词都有）；选了「有道」或者不是表里的词才去有道要
   const local = v !== 'yd' && WORDSET.has(text);
-  if (!local && (ydBad.has(text) || Date.now() < ydOffUntil)) return device();
+  if (CAN_TTS && !local && (ydBad.has(text) || Date.now() < ydOffUntil)) return device();
   let fell = false;
   const fb = () => {
     if (fell || fin || tok !== spTok) return;
     fell = true;
-    if (!local) { ydBad.add(text); if (++ydFail >= 3) ydOffUntil = Date.now() + 3e5; }   // 有道连着失败几次，多半是网不好，5 分钟内先不用
+    if (!local) { ydBad.add(text); if (++ydFail >= 3) ydOffUntil = Date.now() + 3e4; }   // 有道连着失败几次，多半是网不好，歇 30 秒再试
     try { player.pause(); } catch (e) {}
     device();
   };
@@ -365,11 +410,11 @@ function say(text, times, onDone) {
   sayOnce(text, tok, next);
 }
 
-let actx;
+// 声音通道归 js/sound.js 管（手机上什么时候能开、被系统停了怎么恢复都在那里）
+if (self.SND) SND.use(() => st.settings.sfx);
 function beep(kind) {
-  if (!st.settings.sfx) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (!self.SND) return;   // 小模块没加载到，只是不响，别的照常
+  SND.play(actx => {
     const now = actx.currentTime;
     const notes = kind === 'ok' ? [[880, 0], [1175, .09]] : kind === 'bad' ? [[185, 0]] : [[523, 0], [659, .11], [784, .22], [1047, .33]];
     notes.forEach(([f, dl]) => {
@@ -378,14 +423,15 @@ function beep(kind) {
       g.gain.setValueAtTime(.0001, now + dl); g.gain.exponentialRampToValueAtTime(kind === 'bad' ? .08 : .14, now + dl + .02); g.gain.exponentialRampToValueAtTime(.0001, now + dl + .26);
       o.connect(g); g.connect(actx.destination); o.start(now + dl); o.stop(now + dl + .3);
     });
-  } catch (e) {}
+  });
 }
 
 /* ================= 图标 ================= */
 const svg = (d, extra) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ' + (extra || '') + '>' + d + '</svg>';
 const SPK = svg('<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/>');
 const I = {
-  home: svg('<path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13 7l4 4"/>'),
+  home: svg('<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.7 2.7 4.9-5.6"/>'),
+  plan: svg('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M9.2 10v10M14.8 10v10M8 3v3.5M16 3v3.5"/>'),
   err: svg('<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>'),
   list: svg('<path d="M12 6.6C10 5.1 7 4.6 4 5.1v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6.6v13"/>'),
   set: svg('<path d="M4.5 7h8M17.5 7h2M4.5 12h2.5M11.5 12h8M4.5 17h7M16.5 17h3"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="14" cy="17" r="2.2"/>')
@@ -393,11 +439,11 @@ const I = {
 
 /* ================= 页面 ================= */
 let view = 'home';
-const TABS = [['home', '听写'], ['err', '错词本'], ['list', '词表'], ['set', '设置']];
+const TABS = [['home', '今天'], ['plan', '计划表'], ['list', '词表'], ['err', '错词本'], ['set', '设置']];
 const errList = () => YW.errWords(DATA, st.err);
 function render(toTop) {
   if (!DATA) return;
-  $('#app').innerHTML = ({ home: vHome, err: vErr, list: vList, set: vSet })[view]();
+  $('#app').innerHTML = ({ home: vHome, plan: vPlan, err: vErr, list: vList, set: vSet })[view]();
   const ne = errList().length;
   $('#tabs').innerHTML = TABS.map(([v, n]) => `<button data-a="tab" data-v="${v}" class="${v === view ? 'on' : ''}">${I[v]}${n}${v === 'err' && ne ? `<span class="n">${ne}</span>` : ''}</button>`).join('');
   if (toTop) window.scrollTo(0, 0);
@@ -410,12 +456,16 @@ const segBtn = (k, v, label) => `<button data-a="set" data-k="${k}" data-v="${v}
 const selWords = () => YW.pickWords(DATA, st.sel);
 
 function vHome() {
-  const s = st.settings, ne = errList().length, n = selWords().length;
-  let h = `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">语文听写</div><div class="dt">三年级上册 · 词语表</div></div><div class="chips"><span class="chip" title="星星">⭐ ${st.stars}</span></div></header>`;
+  const s = st.settings, n = selWords().length, has = hasPlan(), T = has ? YW.tasks(st, DATA, today()) : null, ne = has ? T.err.length : errList().length;
+  let h = `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">语文听写</div><div class="dt">三年级上册 · 词语表</div></div><div class="chips"><span class="chip" title="连续打卡">🔥 ${YW.streak(st.log, today())} 天</span><span class="chip" title="星星">⭐ ${st.stars}</span></div></header>`;
   if (!canSave) h += `<div class="warn">这个浏览器现在存不了进度（可能开了无痕模式）。换成普通模式再用，不然关掉就没了。</div>`;
   const run = loadRun();
   if (run) h += `<div class="card resume"><div class="task"><div class="ic">📌</div><div class="tx"><div class="t-title">上次没写完</div><div class="t-sub">${esc(runLabel(run))}${run.day && run.day !== today() ? '（' + dayZh(run.day) + '）' : ''}</div></div></div><div class="row" style="margin-top:12px"><button class="btn pri" style="flex:1" data-a="resume">接着写</button><button class="btn sm" data-a="dropRun">不要了</button></div></div>`;
-  if (ne) h += `<div class="card task"><div class="ic">✍️</div><div class="tx"><div class="t-title">错词本里有 ${ne} 个词</div><div class="t-sub">${errList().slice(0, 8).map(x => esc(x.w)).join(' · ')}</div></div><button class="btn pri" data-a="goErr">只练错词</button></div>`;
+  if (has) h += todayHtml(T);
+  else {
+    h += `<div class="card ob"><h3>每天自动安排</h3><ol><li>先到「词表」，把要默的课加进来。</li><li>以后每天自动发 ${s.perDay} 个新词。</li><li>学过的词，第 ${s.intervals.join('、')} 天自动回来再默一次。</li></ol><div class="row"><button class="btn pri" data-a="tab" data-v="list">去加词</button></div></div>`;
+    if (ne) h += `<div class="card task"><div class="ic">✍️</div><div class="tx"><div class="t-title">错词本里有 ${ne} 个词</div><div class="t-sub">${errList().slice(0, 8).map(x => esc(x.w)).join(' · ')}</div></div><button class="btn pri" data-a="goErr">只练错词</button></div>`;
+  }
   h += `<div class="card"><h3>怎么写</h3>
     <div class="ol">方式</div><div class="seg">${segBtn('mode', 'listen', '🔊 听写')}${segBtn('mode', 'pinyin', '🔤 看拼音写词语')}</div>
     <div class="ol">写在哪</div><div class="seg">${segBtn('write', 'paper', '✏️ 本子上')}${segBtn('write', 'screen', '👆 屏幕田字格')}</div>
@@ -423,12 +473,63 @@ function vHome() {
     ${rhythm()}
     <p class="tip" style="margin-top:10px">${s.write === 'paper' ? '写在本子上，全部写完再对答案，写错的点一下就进错词本。' : '在格子里一笔一笔写，会检查笔顺。某一笔连错 3 次会出提示，出了提示或点了「不会写」的词记进错词本。'}</p></div>`;
   const all = DATA.lessons.length === st.sel.length;
-  h += `<div class="card"><div class="lh"><h3>选课 <span class="m" style="font-size:14px">可以多选</span></h3><button class="btn sm" data-a="selAll">${all ? '全不选' : '全选'}</button></div><div class="lgrid">${DATA.lessons.map(l => {
+  h += `<details class="card grp free" data-l="free"${openL.has('free') ? ' open' : ''}><summary><b>自己选课听写</b><span class="m">不影响每天的安排</span></summary><div class="lh" style="margin-top:8px"><span class="m">可以多选</span><button class="btn sm" data-a="selAll">${all ? '全不选' : '全选'}</button></div><div class="lgrid">${DATA.lessons.map(l => {
     const on = st.sel.includes(l.id), y = l.id[0] === 'y';
     return `<button class="les ${on ? 'on' : ''}" data-a="les" data-id="${esc(l.id)}" aria-pressed="${on}"><b>${y ? '语文园地' : '第 ' + esc(l.id) + ' 课'}</b><span>${y ? esc(l.id.slice(1)) + '课后 · ' + l.words.length + '个' : l.words.length + ' 个词'}</span></button>`;
-  }).join('')}</div></div>`;
+  }).join('')}</div></details>`;
   h += `<div class="go"><button class="btn big pri" data-a="go" ${n ? '' : 'disabled'}>${n ? `开始${s.mode === 'listen' ? '听写' : '默写'}（${n} 个词）` : '先在上面选课'}</button></div>`;
   return h;
+}
+
+/* 每天的安排：该复习的组、该加练的错词、今天的新词（规则在 js/yuwen-core.js，和背单词一样） */
+const hasPlan = () => st.queue.length > 0 || st.groups.length > 0;
+const cShort = c => lesName(c.l) + (c.of > 1 ? ` · ${c.p}/${c.of}` : '');
+function todayHtml(T) {
+  const t = today(), off = st.settings.intervals, todo = []; let h = '';
+  const card = (cls, ic, title, sub, words, act) => `<div class="card task ${cls}"><div class="ic">${ic}</div><div class="tx"><div class="t-title">${title}</div><div class="t-sub">${sub}</div>${words ? `<div class="t-words">${words.map(esc).join(' · ')}</div>` : ''}</div><button class="btn pri" ${act}>开始</button></div>`;
+  T.due.forEach(g => {
+    const late = YW.diffDays(t, g.due);
+    todo.push(card('rev', '🔁', `复习 ${dayZh(g.date)}的词`, `${g.ws.length} 个 · 第 ${g.stage + 1} 次，共 ${off.length} 次${late > 0 ? ` · <span class="late">晚了 ${late} 天</span>` : ''}`, null, `data-a="goRev" data-id="${esc(g.id)}"`));
+  });
+  if (T.err.length) todo.push(card('err', '✍️', `错词加练 ${T.err.length} 个`, '上次写错的词，再来一遍', T.err.slice(0, 8).map(x => x.w), 'data-a="goErrDay"'));
+  if (T.fresh.length && !T.learnedToday) todo.push(card('new', '🌱', `今天的新词 ${T.fresh.length} 个`, esc(cShort(T.c)), T.fresh.map(x => x.w), 'data-a="goNew"'));
+  if (todo.length) h += `<div class="sec">今天要做的（${todo.length} 项）</div>` + todo.join('');
+  else if (T.done.length) h += `<div class="card allok"><div class="emo">🎉</div><h2>今天的任务全部完成！</h2><p>明天记得再来哦。</p></div>`;
+  else {
+    const nx = st.groups.filter(g => g.due).map(g => g.due).sort()[0];
+    h += `<div class="card allok"><div class="emo">🎈</div><h2>今天没有任务</h2><p>${nx ? '下次复习：' + dayZh(nx) + '（' + rel(nx) + '）' : '所有词都复习完了'}</p></div>`;
+  }
+  if (T.done.length) h += `<div class="sec">今天已完成</div>` + T.done.map(x => {
+    const name = x.k === 'new' ? `学了 ${x.n} 个新词` : x.k === 'rev' ? `复习 ${dayZh(x.gd)}的词（第 ${x.rd} 次）` : x.k === 'err' ? `错词加练 ${x.n} 个` : `自己选课听写 ${x.n} 个`;
+    return `<div class="card task done"><div class="ic">✓</div><div class="tx"><div class="t-title">${name}</div><div class="t-sub">写对 ${x.n - x.bad}/${x.n}</div></div></div>`;
+  }).join('');
+  if (T.learnedToday && st.queue.length && !todo.length) h += `<div class="next"><button class="btn sm" data-a="goNew">还想再学一组新词</button></div>`;
+  if (!st.queue.length) h += `<div class="next">待学的新词用完了，<button class="btn ghost sm" data-a="tab" data-v="list">去词表加一些</button></div>`;
+  const tm = YW.forecast(st, DATA, t, 2)[1], p = [];
+  if (tm.review) p.push('复习 ' + tm.review + ' 个词'); if (tm.fresh) p.push('新词 ' + tm.fresh + ' 个');
+  return h + (p.length ? `<div class="next">明天：${p.join(' + ')}</div>` : '');
+}
+function vPlan() {
+  const t = today(), off = st.settings.intervals, f = YW.forecast(st, DATA, t, 14), cs = YW.plan(st), s0 = st.groups.some(g => g.date === t) ? 1 : 0;
+  const cnt = a => a.reduce((n, g) => n + g.ws.length, 0);
+  let h = `<h2 class="pg">计划表</h2><p class="lead">每组词学完后，在第 ${off.join('、')} 天各默写一次。写错的词进错词本，第二天加练。</p>`;
+  h += `<div class="stats"><div><b>${cnt(st.groups)}</b>已学</div><div><b>${st.queue.length}</b>待学</div><div><b>${errList().length}</b>错词本</div><div><b>${cnt(st.groups.filter(g => !g.due))}</b>已毕业</div></div>`;
+  if (!hasPlan()) return h + `<div class="card mid" style="margin-top:16px"><p>还没有排词。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" data-a="tab" data-v="list">去加词</button></div></div>`;
+  h += `<div class="sec">未来两周每天要默多少</div><div class="days">${f.map((d, i) => `<div class="day ${i ? '' : 't'}"><span>${i === 0 ? '今天还剩' : i === 1 ? '明天' : wk(d.d)}</span><b>${md(d.d)}</b>${d.review ? `<em class="r">复习 ${d.review}</em>` : ''}${d.fresh ? `<em class="n">新词 ${d.fresh}</em>` : ''}${d.c ? `<em class="z">${esc(cShort(d.c))}</em>` : ''}${!d.review && !d.fresh ? '<em class="z">休息</em>' : ''}</div>`).join('')}</div>`;
+  if (cs.length) h += `<div class="sec">新词安排（每天一组，共 ${cs.length} 组）</div><div class="tblw"><table class="plan sched"><thead><tr><th>日期</th><th>学什么</th><th>个数</th></tr></thead><tbody>${cs.slice(0, 30).map((c, k) => { const d = YW.addDays(t, s0 + k); return `<tr${k === 0 ? ' class="c-today"' : ''}><td><b>${md(d)}</b> <span class="m">${k + s0 === 0 ? '今天' : k + s0 === 1 ? '明天' : wk(d)}</span></td><td>${esc(cShort(c))}</td><td>${c.n}</td></tr>`; }).join('')}${cs.length > 30 ? `<tr><td colspan="3" class="m">……后面还有 ${cs.length - 30} 组</td></tr>` : ''}</tbody></table></div><p class="tip" style="margin-top:8px">每天都学的话，${dayZh(YW.addDays(t, s0 + cs.length - 1))}学完。哪天没学，后面往后顺延。</p>`;
+  if (!st.groups.length) return h;
+  h += `<div class="sec">每组词的复习表</div><div class="tblw"><table class="plan"><thead><tr><th>学习日</th>${off.map(o => `<th>${o} 天后</th>`).join('')}</tr></thead><tbody>`;
+  st.groups.slice().reverse().forEach(g => {
+    const base = g.due && g.due < t ? t : g.due;
+    h += `<tr><td><b>${md(g.date)}</b> <span class="m">${esc(lesName(g.l))} · ${g.ws.length} 词</span></td>`;
+    for (let k = 1; k <= off.length; k++) {
+      if (k <= g.stage) { const x = g.hist[k]; h += `<td class="c-done">${x ? md(x.d) : ''} ✓</td>`; }
+      else if (k === g.stage + 1) h += g.due < t ? `<td class="c-late">欠 ${md(g.due)}</td>` : g.due === t ? `<td class="c-today">今天</td>` : `<td class="c-plan">${md(g.due)}</td>`;
+      else h += `<td class="c-plan">${md(YW.addDays(base, off[k - 1] - off[g.stage]))}</td>`;
+    }
+    h += `</tr>`;
+  });
+  return h + `</tbody></table></div>`;
 }
 
 // 报词节奏：每个词读几遍、读完隔几秒自动报下一个。家长直接填数字
@@ -457,9 +558,15 @@ function vErr() {
 }
 
 function vList() {
-  let h = `<h2 class="pg">词表 <small>${YW.allWords(DATA).length} 个词</small></h2><p class="lead">点 🔊 听读音。学校听写错的词，点「记成写错」放进错词本。</p>`;
-  h += DATA.lessons.map(l => `<details class="card grp" data-l="${esc(l.id)}"${openL.has(l.id) ? ' open' : ''}><summary><b>${esc(l.name)}</b><span class="m">${l.words.length} 个词</span></summary>${l.words.map(([w, py]) =>
-    `<div class="wrow"><button class="say" data-a="say" data-w="${esc(w)}" aria-label="读 ${esc(w)}">${SPK}</button><div class="zw"><b>${esc(w)}</b><span class="m">${esc(py)}</span></div>${st.err[w] ? '<span class="mk on">在错词本里</span>' : `<button class="mk" data-a="markErr" data-w="${esc(w)}" data-l="${esc(l.id)}">记成写错</button>`}</div>`).join('')}</details>`).join('');
+  const inQ = new Set(st.queue.map(x => x.w)), old = new Set(st.groups.flatMap(g => g.ws)), total = YW.allWords(DATA).length, days = YW.plan(st).length;
+  let h = `<h2 class="pg">词表 <small>${total} 个词</small></h2><p class="lead">把要默的课加进来，每天自动发 ${st.settings.perDay} 个。学校听写错的词，点开那一课，点「记成写错」。</p>`;
+  h += `<div class="card"><div class="lh"><h3>待学 ${st.queue.length} 个</h3><button class="btn sm" data-a="tab" data-v="set">每天 ${st.settings.perDay} 个 · 改</button></div>${days ? `<p class="tip">每天一组，${days} 天学完。</p>` : ''}<div class="row" style="margin-top:10px">${inQ.size + old.size < total ? `<button class="btn pri" data-a="addAll">按课本顺序全部加入</button>` : ''}${st.queue.length ? `<button class="btn ghost sm" data-a="clearQ">清空待学</button>` : ''}</div></div>`;
+  h += DATA.lessons.map(l => {
+    const q = l.words.filter(([w]) => inQ.has(w)).length, o = l.words.filter(([w]) => old.has(w)).length, left = l.words.length - q - o;
+    const btn = left ? `<button class="btn sm" data-a="addLes" data-id="${esc(l.id)}">${q + o ? `加入剩下 ${left} 个` : '加入'}</button>` : q ? `<span class="ud">✓ 已加入</span><button class="btn ghost sm" data-a="rmLes" data-id="${esc(l.id)}">移出</button>` : '<span class="ud">✓ 学过了</span>';
+    return `<details class="card grp" data-l="${esc(l.id)}"${openL.has(l.id) ? ' open' : ''}><summary><b>${esc(l.name)}</b><span class="m">${l.words.length} 个词</span><span class="sp"></span>${btn}</summary>${l.words.map(([w, py]) =>
+      `<div class="wrow"><button class="say" data-a="say" data-w="${esc(w)}" aria-label="读 ${esc(w)}">${SPK}</button><div class="zw"><b>${esc(w)}</b><span class="m">${esc(py)}</span></div>${st.err[w] ? '<span class="mk on">在错词本里</span>' : `<button class="mk" data-a="markErr" data-w="${esc(w)}" data-l="${esc(l.id)}">记成写错</button>`}</div>`).join('')}</details>`;
+  }).join('');
   return h;
 }
 const openL = new Set();
@@ -467,21 +574,28 @@ document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && 
 
 function vSet() {
   const s = st.settings;
+  const off = s.intervals, iv = off.join(','), pre = iv === '1,2,4,7,15,30' ? 'std' : iv === '2,7,15,30' ? 'lite' : 'custom';
   let h = `<h2 class="pg">设置</h2>`;
+  h += `<div class="card"><h3>每天的安排</h3>
+    <div class="set"><div class="lb">每天新词</div><div class="step"><button data-a="per" data-d="-1" aria-label="减少">−</button><b>${s.perDay}</b><button data-a="per" data-d="1" aria-label="增加">+</button></div><div class="ds">坚持一个月后，每天大约要默 ${s.perDay * (off.length + 1)} 个词（新词 ${s.perDay} + 复习 ${s.perDay * off.length}）。觉得多就调小。</div></div>
+    <div class="lb" style="font-weight:700;margin-top:12px">学完后第几天再默</div>
+    <button class="opt ${pre === 'std' ? 'on' : ''}" data-a="preset" data-v="1,2,4,7,15,30"><b>标准（推荐）</b><span>第 1、2、4、7、15、30 天，共 6 次</span></button>
+    <button class="opt ${pre === 'lite' ? 'on' : ''}" data-a="preset" data-v="2,7,15,30"><b>轻松</b><span>第 2、7、15、30 天，共 4 次</span></button>
+    <div class="opt ${pre === 'custom' ? 'on' : ''}" style="cursor:default"><b>自己定</b><span>用逗号隔开，例如 1,3,7,14,30</span><input type="text" id="iv" value="${pre === 'custom' ? iv : ''}" placeholder="1,3,7,14,30" inputmode="numeric" aria-label="自己定复习的天数"></div></div>`;
   h += `<div class="card"><h3>朗读</h3>
     <div class="set"><div class="lb">声音</div><div class="seg">${segBtn('voice', 'tt', '标准女声')}${segBtn('voice', 'yd', '有道')}${segBtn('voice', 'dev', '手机自带')}</div><div class="ds">默认是提前做好的「标准女声」，按课本拼音读（多音字、轻声都对过），每台手机都一样。「有道」要联网，叠词读不了。「手机自带」看手机，有的手机没有中文声音。<br>这台设备自带的普通话声音：${zhVoice ? esc(zhVoice.name) : '没找到'}</div></div>
     <div class="set"><div class="lb">试听</div><div class="row">${['山坡', '湿润', '急急忙忙'].map(w => `<button class="btn sm" data-a="say" data-w="${w}">🔊 ${w}</button>`).join('')}</div></div></div>`;
   h += `<div class="card"><div class="set"><div class="lb">听写时每个词读几遍</div><div class="nrow">${nin('reps')} 遍</div><div class="ds">填 1 到 10。同一个词两遍之间停 1 秒多。</div></div>
     <div class="set"><div class="lb">读完隔几秒报下一个</div><div class="nrow">${nin('gap')} 秒</div><div class="ds">写在本子上时，读完最后一遍开始数，到点自动报下一个。填 0 就不自动，写好了自己点「下一个」。在屏幕田字格里写时不自动，写完自己点。</div></div>
     <div class="set"><div class="lb">答对答错的提示音</div><div class="seg">${segBtn('sfx', true, '开')}${segBtn('sfx', false, '关')}</div></div></div>`;
-  h += `<div class="card"><h3>数据备份</h3><p class="tip" style="margin-bottom:12px">听写的进度和背单词存在一起，只在这台设备的这个浏览器里。备份时到「背单词 → 设置 → 导出备份」，导出的文件里语文听写的错词本也在。换设备时在那里「导入备份」就都回来了。</p><div class="row"><a class="btn sm" href="./#settings" style="text-decoration:none">去背单词的设置</a></div></div>`;
+  h += `<div class="card"><h3>数据备份</h3><p class="tip" style="margin-bottom:12px">听写的进度和背单词存在一起，只在这台设备的这个浏览器里。备份时到「背单词 → 设置 → 导出备份」，导出的文件里语文的安排和错词本也在。换设备时在那里「导入备份」就都回来了。</p><div class="row"><a class="btn sm" href="./#settings" style="text-decoration:none">去背单词的设置</a></div></div>`;
   const last = st.log[0];
   h += `<div class="card"><h3>听写记录</h3><p class="tip">${last ? `一共听写了 ${st.log.length} 次。最近一次 ${esc(last.d)}：写了 ${last.n} 个，错 ${last.bad} 个。` : '还没有听写过。'}</p></div>`;
   h += `<div class="card"><h3>关于</h3><ul class="lic">
     <li>词语按课本「词语表」录入。朗读是用开源语音模型按课本拼音提前生成的音频：大部分是 Matcha-TTS 标贝女声（标贝科技开放数据训练，限非商业使用），个别词用 ZipVoice、Kokoro 补读。设置里也能换成有道词典或手机自带的语音。</li>
     <li>田字格手写用的是开源组件 Hanzi Writer，按 MIT 许可使用：<a href="vendor/hanzi-writer-LICENSE.txt">许可全文</a>。</li>
     <li>笔顺数据来自 Make Me a Hanzi 项目，原始字形来自文鼎科技（Arphic Technology）1999 年发布的字体，按 Arphic Public License 使用：<a href="hanzi/ARPHICPL.TXT">许可全文</a>。</li></ul></div>`;
-  h += `<div class="card"><h3>清空</h3><p class="tip" style="margin-bottom:10px">只清空语文听写的错词本、星星和记录，不影响背单词。</p><button class="btn sm danger" data-a="reset">清空语文听写的进度</button></div>`;
+  h += `<div class="card"><h3>清空</h3><p class="tip" style="margin-bottom:10px">只清空语文听写的安排、错词本、星星和记录，不影响背单词。</p><button class="btn sm danger" data-a="reset">清空语文听写的进度</button></div>`;
   return h;
 }
 
@@ -489,28 +603,37 @@ function vSet() {
 let S = null, writer = null;
 const chars = x => YW.charsIn(x.w);
 
-async function startRun(list, from) {
+async function startRun(list, from, extra) {
   if (!list.length) return toast('没有要写的词');
   const old = loadRun();
   if (old && !(await ask(`上次还有一轮没写完（${runLabel(old)}）。不要那一轮了，开始新的吗？`, '开始新的', '先不'))) return;
   clearRun();
   const s = st.settings;
-  S = { list: s.order === 'shuffle' ? YW.shuffled(list) : list.slice(), i: 0, from, mode: s.mode, write: s.write, res: [], phase: 'q', tok: 0, day: today() };
+  S = Object.assign({ list: list.slice(), i: 0, from, mode: s.mode, write: s.write, res: [], phase: 'q', tok: 0, day: today() }, extra);
   openSes();
-  showWord();
+  if (S.phase === 'look') return renderLook();
+  mixUp(); showWord();
+}
+const mixUp = () => { if (st.settings.order === 'shuffle') S.list = YW.shuffled(S.list); };
+const wordsOf = ws => { const m = new Map(YW.allWords(DATA).map(x => [x.w, x])); return ws.map(w => m.get(w)).filter(Boolean); };
+// 新词先看一遍、读一读，再合上书默写
+function renderLook() {
+  saveRun();
+  const rows = S.list.map(x => `<div class="wrow"><button class="say" data-a="say" data-w="${esc(x.w)}" aria-label="读 ${esc(x.w)}">${SPK}</button><div class="zw"><b>${esc(x.w)}</b><span class="m">${esc(x.py)}</span></div></div>`).join('');
+  $('#ses').innerHTML = `<div class="s-wrap">${topBar()}<div class="s-mid top"><h2 class="ck-h">今天的新词</h2><p class="hint" style="text-align:center">先看一看，大声读 3 遍</p><div class="card">${rows}</div></div><div class="s-bot"><button class="btn big pri s-primary" data-a="lookOk">记住了，开始${S.mode === 'listen' ? '听写' : '默写'}</button></div></div>`;
 }
 function resumeRun() {
   const o = loadRun(); if (!o) { render(); return toast('上次的记录找不到了'); }
   S = Object.assign(o, { tok: 0 });
   openSes();
-  if (S.phase === 'check') renderCheck(); else showWord();
+  if (S.phase === 'check') renderCheck(); else if (S.phase === 'look') renderLook(); else showWord();
 }
 function openSes() { document.body.classList.add('in-ses'); $('#ses').hidden = false; if (!(history.state && history.state.ses)) pushSesState(); }
 /* 手机的返回手势 / 返回键：写的过程中不直接离开，先问一句 */
 let popSelf = 0;
 function pushSesState() { try { history.pushState({ ses: 1 }, ''); } catch (e) {} }
 function dropSesState() { try { if (history.state && history.state.ses) { popSelf++; history.back(); } } catch (e) {} }
-const quitMsg = () => S.phase === 'check'
+const quitMsg = () => S.phase === 'look' ? '先退出吗？还没开始写。下次回来点「接着写」，从这里接着。' : S.phase === 'check'
   ? '先退出吗？还没对完答案，已经存好了。下次回来点「接着写」接着对。'
   : `先退出吗？写到第 ${S.i + 1}/${S.list.length} 个了，已经存好。下次回来点「接着写」，从这个词接着写。`;
 // 弹框问的时候，先停住「自动报下一个」的倒数；选了接着写，再从停的地方接着数
@@ -528,8 +651,8 @@ window.addEventListener('popstate', () => {
   askQuit();
 });
 function topBar() {
-  const n = S.list.length, k = S.phase === 'q' ? S.i : n;
-  return `<div class="s-top"><button class="x" data-a="quit" aria-label="退出">✕</button><div class="bar"><i style="width:${k / n * 100}%"></i></div><div class="cnt">${Math.min(S.i + 1, n)}/${n}</div></div>`;
+  const n = S.list.length, k = S.phase === 'check' ? n : S.i;
+  return `<div class="s-top"><button class="x" data-a="quit" aria-label="退出">✕</button><div class="bar"><i style="width:${k / n * 100}%"></i></div><div class="cnt">${S.phase === 'look' ? n + ' 个' : Math.min(S.i + 1, n) + '/' + n}</div></div>`;
 }
 
 function showWord() {
@@ -598,7 +721,7 @@ function botHtml() {
 }
 function renderQ() {
   const listen = S.mode === 'listen', scr = S.write === 'screen';
-  let mid = `<div class="tag ${S.from === 'err' ? 'err' : ''}">${S.from === 'err' ? '错词 · ' : ''}${listen ? '听写' : '看拼音写词语'}</div>`;
+  let mid = `<div class="tag ${S.from === 'err' ? 'err' : ''}">${FROM_ZH[S.from]}${listen ? '听写' : '看拼音写词语'}</div>`;
   if (listen) mid += `<button class="spk" data-a="replay" aria-label="再听一遍">${SPK}</button><div class="hint">${scr ? '听清楚，在下面的格子里写' : '听清楚，写在本子上'}<br><button class="btn ghost sm peekb" data-a="peek">${S.peek ? '藏起拼音' : '听不清？看拼音'}</button></div>`;
   if (!scr) mid += `<div class="num">第 ${S.i + 1} 个</div>`;
   mid += `<div class="slots${!scr && listen ? ' ifpeek' : ''}" id="slots">${slotsHtml()}</div>`;
@@ -684,9 +807,12 @@ function finish() {
   const r = YW.applyResults(st.err, results, today());
   const wrong = results.filter(x => !x.ok).map(x => x.w);
   const stars = YW.starsFor(results.length, wrong.length);
+  // 今天的新词、到期的复习：记进安排，排好下一次
+  const f = YW.finishGroup(st, { kind: S.from === 'new' ? 'new' : S.from === 'rev' ? 'review' : '', gid: S.gid }, results, today()), g = f.g;
+  st.queue = f.queue; st.groups = f.groups; st.seq = f.seq;
   st.err = r.err; st.stars += stars;
-  st.log.unshift({ d: today(), n: results.length, bad: wrong.length, m: S.mode, w: S.write });
-  st.log = st.log.slice(0, 200);
+  st.log.unshift({ d: today(), n: results.length, bad: wrong.length, m: S.mode, w: S.write, k: S.from, gd: g ? g.date : '', rd: g ? g.stage : 0 });
+  st.log = st.log.slice(0, 600);
   save(); clearRun();
   S.phase = 'done'; S.wrong = wrong;
   beep(wrong.length ? 'ok' : 'win');
@@ -698,7 +824,20 @@ function finish() {
     <p class="res-p">写了 ${results.length} 个词，对了 ${results.length - wrong.length} 个</p>
     ${wrong.length ? `<div class="wl"><div class="wl-h">记进错词本的词（${wrong.length} 个）</div>${chips(wrong)}</div>` : ''}
     ${r.graduated.length ? `<div class="wl ok"><div class="wl-h">从错词本毕业的词 🎉</div>${chips(r.graduated)}</div>` : ''}
+    ${g ? `<p class="hint">${g.due ? `这组词下次默写：${dayZh(g.due)}（${rel(g.due)}）` : '这组词全部复习完，毕业啦 🎓'}</p>` : ''}
   </div><div class="s-bot">${wrong.length ? '<button class="btn big" data-a="again">错的再写一遍</button>' : ''}<button class="btn big pri s-primary" data-a="close">回去</button></div></div>`;
+}
+
+function addWords(ids) {
+  if (!hasPlan()) openL.delete('free');   // 有了每天的安排，「自己选课听写」先收起来
+  const r = YW.enqueue(DATA, st, ids); st.queue = r.queue; save(); render();
+  toast(r.added ? `加入了 ${r.added} 个词` : '这些词都已经加过了');
+}
+function setIntervals(text) {
+  const a = YW.parseIntervals(text);
+  if (!a.length) { render(); return toast('请写成 1,3,7,14,30 这样'); }
+  st.groups = YW.reschedule(st.groups, st.settings.intervals, a); st.settings.intervals = a;
+  save(); render(); toast('改成：第 ' + a.join('、') + ' 天');
 }
 
 /* ================= 点击 ================= */
@@ -720,6 +859,16 @@ const A = {
   selAll() { st.sel = st.sel.length === DATA.lessons.length ? [] : DATA.lessons.map(l => l.id); save(); render(); },
   go() { startRun(selWords(), 'sel'); },
   goErr() { startRun(errList(), 'err'); },
+  goErrDay() { startRun(YW.tasks(st, DATA, today()).err, 'err'); },
+  goNew() { const T = YW.tasks(st, DATA, today()); startRun(wordsOf(T.fresh.map(x => x.w)), 'new', { phase: 'look' }); },
+  goRev(el) { const g = st.groups.find(x => x.id === el.dataset.id); if (g) startRun(wordsOf(g.ws), 'rev', { gid: g.id, stage0: g.stage }); },
+  lookOk() { stopSpeak(); S.phase = 'q'; mixUp(); showWord(); },
+  addLes(el) { addWords([el.dataset.id]); },
+  addAll() { addWords(DATA.lessons.map(l => l.id)); },
+  rmLes(el) { const id = el.dataset.id; st.queue = st.queue.filter(x => x.l !== id); save(); render(); toast(lesName(id) + ' 移出了'); },
+  async clearQ() { if (await ask(`清空待学的 ${st.queue.length} 个词？学过的词不受影响。`, '清空', '不了', true)) { st.queue = []; save(); render(); } },
+  per(el) { st.settings.perDay = YW.numIn(st.settings.perDay + Number(el.dataset.d), YW.PER[0], YW.PER[1]); save(); render(); },
+  preset(el) { setIntervals(el.dataset.v); },
   say(el) { say(el.dataset.w, 1); },
   markErr(el) {
     st.err = YW.addManual(st.err, el.dataset.w, el.dataset.l, today()); save();
@@ -732,7 +881,7 @@ const A = {
     st.err = YW.removeWord(st.err, el.dataset.w); save(); render();
   },
   async reset() {
-    if (!(await ask('清空语文听写的错词本、星星和记录？背单词不受影响。这个操作不能恢复。', '清空', '不了', true))) return;
+    if (!(await ask('清空语文听写的安排、错词本、星星和记录？背单词不受影响。这个操作不能恢复。', '清空', '不了', true))) return;
     const keep = st.settings; st = DEF(); st.settings = keep; save(); clearRun(); render(true); toast('已清空');
   },
   // 听写界面
@@ -780,7 +929,7 @@ document.addEventListener('keydown', e => {
   const b = $('#ses .s-primary'); if (b) { e.preventDefault(); b.click(); }
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return;
+  if (!document.hidden) { if (!S && view !== 'set') render(); return; }   // 隔天再打开：换成今天的任务
   stopSpeak();
   if (S && S.phase === 'q' && autoOn()) { S.paused = true; S.reading = false; stopAuto(); paintAuto(); }   // 切出去或锁屏：倒数停住，回来点「接着」
 });
@@ -793,6 +942,7 @@ document.addEventListener('input', e => {
   if (v != null) { st.settings[k] = v; save(); updTip(); }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'iv') { if (e.target.value.trim()) setIntervals(e.target.value); return; }
   const k = e.target.dataset && e.target.dataset.n; if (!NUM[k]) return;
   const raw = YW.numIn(e.target.value, 0, 1e6), v = YW.numIn(e.target.value, NUM[k][0], NUM[k][1]);
   if (v == null) { e.target.value = st.settings[k]; return toast('请填一个整数'); }
@@ -811,6 +961,10 @@ if (typeof HanziWriter === 'undefined' || typeof YW === 'undefined') {
     WORDSET = new Set(YW.allWords(d).map(x => x.w));
     if (!['tt', 'yd', 'dev'].includes(st.settings.voice)) st.settings.voice = 'tt';
     st.sel = st.sel.filter(id => LES[id]);
+    st.queue = st.queue.filter(x => x && WORDSET.has(x.w) && LES[x.l]);
+    st.settings.perDay = YW.numIn(st.settings.perDay, YW.PER[0], YW.PER[1]) || 10;
+    if (!(st.settings.intervals = YW.parseIntervals(st.settings.intervals)).length) st.settings.intervals = YW.OFF.slice();
+    if (!hasPlan()) openL.add('free');   // 还没排词：「自己选课听写」照旧摊开
     render();
   }).catch(() => {
     $('#app').innerHTML = '<div class="warn">词语表没打开。检查一下网络再刷新。（直接双击打开文件也不行，要用网址打开。）</div>';

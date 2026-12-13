@@ -336,6 +336,7 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 <input type="file" id="picfile" accept="image/*" hidden>
 
 <script src="js/cheer.js"></script>
+<script src="js/sound.js"></script>
 <script>
 (() => {
 'use strict';
@@ -611,6 +612,8 @@ function streak() {
 /* ================= 发音：有道（国内能访问），失败就用设备自带朗读 ================= */
 const player = new Audio();
 let spTok = 0, spTimer = 0, ydFail = 0, ydRetryAt = 0;
+// 有道连着两次没加载出来，先用设备朗读，歇 30 秒再试有道；有的浏览器（比如微信里打开的）没有设备朗读，就一直试有道
+const CAN_TTS = !!window.speechSynthesis && 'SpeechSynthesisUtterance' in window;
 function tts(text, onEnd) {
   try { const u = new SpeechSynthesisUtterance(text); u.lang = st.settings.accent === 'uk' ? 'en-GB' : 'en-US'; u.rate = .8; if (onEnd) { u.onend = onEnd; u.onerror = onEnd; } speechSynthesis.speak(u); } catch (e) { if (onEnd) onEnd(); }
 }
@@ -646,9 +649,9 @@ function sayOnce(text, tok, done, noLocal) {
   }
   // 设备朗读：有的手机读完不报，到点自己往下走
   const viaTts = () => { clearTimeout(spTimer); tts(text, end); spTimer = setTimeout(end, 2500 + text.length * 150); };
-  if (ydFail >= 2 && Date.now() < ydRetryAt) return viaTts();
+  if (CAN_TTS && ydFail >= 2 && Date.now() < ydRetryAt) return viaTts();
   let fell = false;
-  const fb = () => { if (fell || fin || tok !== spTok) return; fell = true; clearTimeout(spTimer); ydFail++; ydRetryAt = Date.now() + 3e5; try { player.pause(); } catch (e) {} viaTts(); };
+  const fb = () => { if (fell || fin || tok !== spTok) return; fell = true; clearTimeout(spTimer); ydFail++; ydRetryAt = Date.now() + 3e4; try { player.pause(); } catch (e) {} viaTts(); };
   player.onerror = fb;
   player.onplaying = () => { if (tok === spTok && !fell) { clearTimeout(spTimer); ydFail = 0; spTimer = setTimeout(end, 15000); } };
   player.onended = () => { if (tok === spTok && !fell) end(); };
@@ -657,11 +660,11 @@ function sayOnce(text, tok, done, noLocal) {
   if (p && p.catch) p.catch(e => { if (e && e.name === 'AbortError') return; fb(); });
   spTimer = setTimeout(fb, 3500);
 }
-let actx;
+// 声音通道归 js/sound.js 管（手机上什么时候能开、被系统停了怎么恢复都在那里）
+if (self.SND) SND.use(() => st.settings.sfx);
 function beep(kind) {
-  if (!st.settings.sfx) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (!self.SND) return;   // 小模块没加载到，只是不响，别的照常
+  SND.play(actx => {
     const now = actx.currentTime;
     const notes = kind === 'ok' ? [[880, 0], [1175, .09]] : kind === 'bad' ? [[185, 0]] : [[523, 0], [659, .11], [784, .22], [1047, .33]];
     notes.forEach(([f, dl]) => {
@@ -670,7 +673,7 @@ function beep(kind) {
       g.gain.setValueAtTime(.0001, now + dl); g.gain.exponentialRampToValueAtTime(.14, now + dl + .02); g.gain.exponentialRampToValueAtTime(.0001, now + dl + .26);
       o.connect(g); g.connect(actx.destination); o.start(now + dl); o.stop(now + dl + .3);
     });
-  } catch (e) {}
+  });
 }
 
 /* ================= 图标 ================= */
