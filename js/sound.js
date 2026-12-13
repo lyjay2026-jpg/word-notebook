@@ -9,7 +9,7 @@
   const snd = api.makeSound(root.AudioContext || root.webkitAudioContext, () => on());
   ['touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, snd.wake, true));
   document.addEventListener('visibilitychange', () => { if (document.hidden) snd.drop(); });
-  root.SND = { play: snd.play, use: f => { on = f; } };   // use：告诉它「音效」现在开没开
+  root.SND = { play: snd.play, soft: snd.soft, fix: snd.fix, state: snd.state, use: f => { on = f; } };   // use：告诉它「音效」现在开没开
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   function makeSound(AC, isOn, clock) {
@@ -38,7 +38,11 @@
       const c = ctx, t0 = now();
       resume().then(() => { if (c === ctx && c.state === 'running' && now() - t0 < 400) go(c); });
     }
-    return { wake, play, drop };
+    // 给「修复声音」用：soft 叫醒停住的通道（不用点击）；fix 换一个新的（要在点击里）；state 记日志
+    const soft = () => { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') resume(); };
+    const fix = () => { drop(); wake(); };
+    const state = () => (ctx ? ctx.state : '没开');
+    return { wake, play, drop, soft, fix, state };
   }
   return { makeSound };
 });

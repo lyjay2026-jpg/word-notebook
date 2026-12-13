@@ -162,8 +162,8 @@ test('出题方式三选一：听英文、听中文、看中文；听中文读�
   const h = readFileSync(join(root, 'juzi.html'), 'utf8');
   assert.ok(h.includes("[['hear', '🎧 听英文'], ['hearzh', '👂 听中文'], ['zh', '📝 看中文']]"));
   assert.ok(h.includes("const qMode = it => (S.ask === 'zh' || S.ask === 'hearzh') && it.m ? S.ask : 'hear';"));
-  assert.ok(h.includes("const sayQ = (it, times, onDone) => speak(it, times, onDone, qMode(it) === 'hearzh');"));
-  assert.ok(h.includes("player.src = zh ? JZ.zhAudioFile(it.sid) : JZ.audioFile(it.sid);"));
-  assert.ok(h.includes("const text = zh ? it.m : (X(it).say || it.w);"));
+  assert.ok(h.includes("const sayQ = (it, times, onDone, onFail) => speak(it, times, onDone, qMode(it) === 'hearzh', onFail);"));
+  assert.ok(h.includes("(zh ? JZ.zhAudioFile(it.sid) : JZ.audioFile(it.sid))"));
+  assert.ok(h.includes("const text = zh ? it.m : (X(it).say || it.w), url = recUrl(it, zh);"));
   assert.equal(JZ.zhAudioFile('8-1'), 'audio-zh/8-1.m4a');
 });

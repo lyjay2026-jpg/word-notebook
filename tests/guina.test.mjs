@@ -66,7 +66,8 @@ test('单词页：读进来、两张卡、加入按钮、短语先放做好的�
   assert.ok(HTML.includes("vBook(per, have) + vMore('words', per, have) + vMore('phrases', per, have)"));
   assert.ok(HTML.includes('📗 拓展单词') && HTML.includes('📙 短语'));
   assert.ok(HTML.includes('addMore(el) {') && HTML.includes('addMoreAll(el) {'));
-  assert.ok(HTML.includes("const local = !noLocal && PH_AUDIO[norm(text).toLowerCase()];"));
+  assert.ok(HTML.includes("const phUrl = w => PH_AUDIO[norm(w).toLowerCase()] || '';"));
+  assert.ok(HTML.includes("srcs: [local, rest ? null : yd].filter(Boolean)"), '先放做好的音频，再走有道');
   assert.ok(HTML.includes("${num ? `<div class=\"kr\">${row('1234567890')}</div>` : ''}"));
   assert.ok(HTML.includes("loadGuina();"));
 });
