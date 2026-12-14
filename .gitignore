@@ -2,3 +2,6 @@
 .DS_Store
 node_modules/
 __pycache__/
+# 朗读音频：试听的、换下来的旧音频，只留在自己电脑上（旧音频 git 历史里也有）
+audio-try/
+audio-old/

@@ -63,6 +63,8 @@ export async function open(browser, url, store = {}, size) {
   await p.addInitScript(ipad);
   await p.addInitScript(s => { if (sessionStorage.getItem('put')) return; sessionStorage.setItem('put', '1'); for (const k in s) localStorage.setItem(k, typeof s[k] === 'string' ? s[k] : JSON.stringify(s[k])); }, store);
   await p.goto(url); await p.waitForSelector('#tabs button');
+  // 都用手指点（touchend + click），和 iPad 一样。Mac 锁着屏时 WebKit 收不到鼠标点击，触摸照样行
+  Object.getPrototypeOf(p.locator('body')).click = function (o) { return this.tap(o); };
   p.get = k => p.evaluate(k => JSON.parse(localStorage.getItem(k)), k);
   p.logs = async () => (await p.get('sound-log-v1')) || [];
   p.text = async s => (await p.locator(s).innerText()).replace(/\s+/g, ' ').trim();

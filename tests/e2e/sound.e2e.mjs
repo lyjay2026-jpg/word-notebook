@@ -94,6 +94,26 @@ test('语文：以前选了「手机自带」的，打开后换回录音；声�
   assert.equal((await p.get(YK)).stars, 7); await p.context().close();
 });
 
+test('语文：有真人录音的先放真人的；真人的放不出来，换合成的，不会没声音', { timeout: 6e4 }, async () => {
+  for (const broken of [false, true]) {
+    reset(); const p = await openYw(yw()); await p.route('**/audio-override/list.json', r => r.fulfill({ json: ['学校'] })); await p.route('**/audio-override/*.m4a', r => broken ? r.fulfill({ status: 404 }) : r.fulfill({ path: M4A, contentType: 'audio/mp4' }));
+    await p.reload(); await p.waitForTimeout(400); await goYw(p); await until(async () => (await heard(p)).length === 6, 4e4, '6 个词'); assert.deepEqual(await heard(p), L1);
+    assert.deepEqual((await p.logs()).filter(x => x.ok).map(x => x.k), broken ? Array(6).fill('录音') : ['录音', '真人录音', '录音', '录音', '录音', '录音']); await p.context().close();
+  }
+});
+
+test('家长试听：按课点着听，记下读音不对的，关掉再来还在，能复制成清单', { timeout: 6e4 }, async () => {
+  reset(); const p = await openYw(yw(), { width: 390, height: 844 }); await p.act('tab', '[data-v="set"]'); await p.getByText('试听全部词语').click();
+  assert.equal(await p.locator('.grp').count(), 20); await p.locator('[data-l="snd-1"] summary').click(); await p.act('say', '[data-w="热闹"]'); await until(async () => (await heard(p)).includes('热闹'), 5000, '放出来');
+  await p.act('badSnd', '[data-w="热闹"]'); await p.act('badSnd', '[data-w="学校"]'); await p.act('badSnd', '[data-w="学校"]'); await p.locator('[data-l="snd-2"] summary').click(); await p.act('badSnd', '[data-w="觉得"]');
+  assert.match(await p.text('#sndtop'), /记下了 2 个/); assert.match(await p.text('[data-l="snd-1"] summary'), /✗ 1/); assert.equal((await p.get(YK)).stars, 7);
+  await p.reload(); await p.waitForSelector('#tabs button'); await p.act('tab', '[data-v="set"]'); await p.getByText('试听全部词语').click(); assert.match(await p.text('#sndtop'), /记下了 2 个/);
+  await p.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.CP = t; } }, configurable: true }); }); await p.act('copySnd');
+  assert.equal(await p.evaluate(() => window.CP), '读音不对的词 2 个（标准女声，2026-12-13）\n第 1 课：热闹 rè nao\n第 2 课：觉得 jué de');
+  await p.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); }); await p.act('copySnd'); assert.match(await p.locator('#sndtxt').inputValue(), /热闹 rè nao/); assert.ok(await p.locator('#sndtxt').isVisible(), '不让复制的浏览器，把字显示出来');
+  await p.act('clearSnd'); await p.locator('#dlg-yes').click(); assert.match(await p.text('#sndtop'), /听到不对的/); assert.deepEqual(p.errs, []); await p.context().close();
+});
+
 test('语文：屏幕田字格里写，没声音也有提示', { timeout: 6e4 }, async () => {
   reset(); W.net.mode = '404'; const p = await openYw(yw({ write: 'screen' }), { width: 390, height: 844 }); await p.evaluate(() => { T.tts = 'stuck'; }); await goYw(p);
   await until(() => bad(p).isVisible(), 2e4, '提示'); W.net.mode = 'ok'; await p.getByText('🔊 再读一遍').click();

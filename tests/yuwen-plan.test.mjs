@@ -174,7 +174,7 @@ test('写到一半退出再接着：记得是学新词还是第几次复习；�
 test('老用户的进度照样能用：以前存的没有排期，打开后错词本、星星都在', () => {
   assert.match(HTML, /const KEY = 'yuwen-tingxie-v1'/);
   assert.match(HTML, /perDay: 10, intervals: \[1, 2, 4, 7, 15, 30\]/);
-  assert.match(HTML, /seq: 1, queue: \[\], groups: \[\], sel: \[\], err: \{\}, log: \[\], stars: 0/);
+  assert.match(HTML, /seq: 1, queue: \[\], groups: \[\], sel: \[\], err: \{\}, log: \[\], badSnd: \[\], stars: 0/);
 });
 
 test('页面：今天、计划表、词表、错词本、设置都在；自己选课听写也还在', () => {

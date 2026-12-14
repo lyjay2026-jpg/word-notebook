@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="52f8e95b">
+<meta name="ver" content="62002c03">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -137,6 +137,8 @@ details.grp summary .ud{font-family:var(--zh);font-size:13.5px;font-weight:700;c
 .say,.del{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:16px;line-height:1;cursor:pointer;flex-shrink:0;display:grid;place-items:center;padding:0}
 .say{background:var(--star)} .say svg{width:20px;height:20px}
 .mk{font-size:13px;font-weight:700;border:1.5px solid var(--bad);color:var(--bad);background:#fff;border-radius:9px;padding:0 10px;min-height:38px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.mk.bad{background:var(--bad);color:#fff} details.grp summary .no{font-family:var(--zh);font-size:13.5px;font-weight:700;color:var(--bad)}
+#sndtxt{display:block;width:100%;margin-top:10px;border:2px solid var(--soft);border-radius:11px;padding:8px 10px;font:15px/1.5 var(--zh);color:var(--ink);background:#fff} #sndtxt[hidden]{display:none}
 .mk.on{border-color:transparent;background:var(--badbg);cursor:default;display:inline-flex;align-items:center}
 details.grp{padding:12px 16px}
 details.grp summary{cursor:pointer;font-family:var(--round);font-size:17px;min-height:30px;display:flex;align-items:center;gap:8px;list-style:none}
@@ -264,7 +266,7 @@ details.grp[open] summary{margin-bottom:4px}
 
 <script src="js/fresh.js?v=35dfe996"></script>
 <script src="vendor/hanzi-writer.min.js?v=17b11a1e"></script>
-<script src="js/yuwen-core.js?v=0933372d"></script>
+<script src="js/yuwen-core.js?v=5b016549"></script>
 <script src="js/cheer.js?v=0954f254"></script>
 <script src="js/sound.js?v=00484c7d"></script>
 <script src="js/voice.js?v=84fd87b9"></script>
@@ -301,7 +303,7 @@ const today = () => FAKE || fmt(new Date());
 
 /* ================= 进度（只存在这台设备的浏览器里，「单词小本」导出备份时会一起带上） ================= */
 const KEY = 'yuwen-tingxie-v1';
-const DEF = () => ({ v: 1, settings: { mode: 'listen', write: 'paper', order: 'seq', reps: 2, gap: 0, sfx: true, voice: 'tt', perDay: 10, intervals: [1, 2, 4, 7, 15, 30] }, seq: 1, queue: [], groups: [], sel: [], err: {}, log: [], stars: 0 });
+const DEF = () => ({ v: 1, settings: { mode: 'listen', write: 'paper', order: 'seq', reps: 2, gap: 0, sfx: true, voice: 'tt', perDay: 10, intervals: [1, 2, 4, 7, 15, 30] }, seq: 1, queue: [], groups: [], sel: [], err: {}, log: [], badSnd: [], stars: 0 });
 let canSave = true;
 function load() {
   try {
@@ -337,7 +339,7 @@ const lesName = id => (LES[id] ? LES[id].name : '');
    默认：audio/ 里提前生成好的音频（开源语音模型按课本拼音读的女声，开头留了空白；怎么生成的见 tools/voice/README.md），
    每台手机听到的都一样，国内打得开。设置里也可以换成有道的中文发音。设备自带的朗读只在录音放不出来时才用。
    怎么放、怎么算读完、没声音怎么修，都在 js/voice.js；这里只管每个词用哪段录音。 */
-let WORDSET = new Set();
+let WORDSET = new Set(), OVR = new Set();   // OVR：有真人录音的词（audio-override/），比合成的优先
 let ydFail = 0, ydOffUntil = 0, zhVoice = null;
 // 有的浏览器（比如微信里打开的）没有设备朗读
 const CAN_TTS = !!window.speechSynthesis && 'SpeechSynthesisUtterance' in window;
@@ -361,14 +363,14 @@ function pickVoice() {
   } catch (e) {}
 }
 if (CAN_TTS) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
-const recUrl = w => (WORDSET.has(w) ? 'audio/' + YW.audioFile(w) : '');
+const recUrl = w => (WORDSET.has(w) ? (OVR.has(w) ? 'audio-override/' : 'audio/') + YW.audioFile(w) : '');
 // 这个词先放哪个、放不出来换哪个
 function sayItem(w) {
-  const rec = recUrl(w) && { k: '录音', url: recUrl(w), pre: true };
+  const rec = recUrl(w) && { k: OVR.has(w) ? '真人录音' : '录音', url: recUrl(w), pre: true }, syn = OVR.has(w) && rec && { k: '录音', url: 'audio/' + YW.audioFile(w), pre: true };   // 真人录音放不出来，换合成的
   const yd = { k: '有道', url: 'https://dict.youdao.com/dictvoice?le=zh&audio=' + encodeURIComponent(w),
     done: ok => { if (ok) { ydFail = 0; return; } ydBad.add(w); if (++ydFail >= 3) ydOffUntil = Date.now() + 3e4; } };   // 有道连着失败几次，多半是网不好，歇 30 秒再试
   const rest = (rec || CAN_TTS) && (ydBad.has(w) || Date.now() < ydOffUntil);
-  return { w, srcs: (st.settings.voice === 'yd' ? [rest ? null : yd, rec] : [rec || (rest ? null : yd)]).filter(Boolean), tts: { text: w, lang: 'zh-CN', rate: .7, voice: zhVoice } };
+  return { w, srcs: (st.settings.voice === 'yd' ? [rest ? null : yd, rec, syn] : [rec || (rest ? null : yd), syn]).filter(Boolean), tts: { text: w, lang: 'zh-CN', rate: .7, voice: zhVoice } };
 }
 function speaking(on) { document.querySelectorAll('.spk').forEach(b => b.classList.toggle('on', on)); }
 function stopSpeak() { speaking(false); if (self.VOICE) VOICE.stop(); }
@@ -416,9 +418,9 @@ const TABS = [['home', '今天'], ['plan', '计划表'], ['list', '词表'], ['e
 const errList = () => YW.errWords(DATA, st.err);
 function render(toTop) {
   if (!DATA) return;
-  $('#app').innerHTML = ({ home: vHome, plan: vPlan, err: vErr, list: vList, set: vSet })[view]();
+  $('#app').innerHTML = ({ home: vHome, plan: vPlan, err: vErr, list: vList, set: vSet, snd: vSnd })[view]();
   const ne = errList().length;
-  $('#tabs').innerHTML = TABS.map(([v, n]) => `<button data-a="tab" data-v="${v}" class="${v === view ? 'on' : ''}">${I[v]}${n}${v === 'err' && ne ? `<span class="n">${ne}</span>` : ''}</button>`).join('');
+  $('#tabs').innerHTML = TABS.map(([v, n]) => `<button data-a="tab" data-v="${v}" class="${v === view || (v === 'set' && view === 'snd') ? 'on' : ''}">${I[v]}${n}${v === 'err' && ne ? `<span class="n">${ne}</span>` : ''}</button>`).join('');
   if (toTop) window.scrollTo(0, 0);
 }
 function toast(msg) {
@@ -533,6 +535,18 @@ function vErr() {
   return h;
 }
 
+/* 家长试听：按课听一遍，读音不对的记下来，复制成一张清单 */
+const badBtn = w => { const on = st.badSnd.includes(w); return `<button class="mk ${on ? 'bad' : ''}" data-a="badSnd" data-w="${esc(w)}" aria-pressed="${on}">${on ? '✗ 读音不对' : '读音不对'}</button>`; };
+const sndText = () => YW.sndReport(DATA, st.badSnd, st.settings.voice === 'yd' ? '有道' : '标准女声', today());
+const sndTop = () => (st.badSnd.length ? `<div class="lh"><h3>记下了 ${st.badSnd.length} 个</h3><button class="btn ghost sm" data-a="clearSnd">清空</button></div><div class="row" style="margin-top:10px"><button class="btn pri" data-a="copySnd">复制清单</button></div><textarea id="sndtxt" readonly hidden rows="5" aria-label="读音不对的清单"></textarea>` : '<p class="tip">听到不对的，点一下旁边的「读音不对」。听完在这里复制清单。</p>');
+const sndN = l => { const n = l.words.filter(([w]) => st.badSnd.includes(w)).length; return n ? `<span class="no">✗ ${n}</span>` : ''; };
+function vSnd() {
+  return `<button class="back" data-a="tab" data-v="set">‹ 设置</button><h2 class="pg" style="margin-top:8px">试听全部词语</h2><div class="card" id="sndtop">${sndTop()}</div>` + DATA.lessons.map(l =>
+    `<details class="card grp" data-l="snd-${esc(l.id)}"${openL.has('snd-' + l.id) ? ' open' : ''}><summary><b>${esc(l.name)}</b><span class="m">${l.words.length} 个词</span><span class="sp"></span><span data-sn="${esc(l.id)}">${sndN(l)}</span></summary>${l.words.map(([w, py]) =>
+      `<div class="wrow"><button class="say" data-a="say" data-w="${esc(w)}" aria-label="读 ${esc(w)}">${SPK}</button><div class="zw"><b>${esc(w)}</b><span class="m">${esc(py)}</span></div>${badBtn(w)}</div>`).join('')}</details>`).join('');
+}
+const paintSndList = () => { $('#sndtop').innerHTML = sndTop(); DATA.lessons.forEach(l => { const e = document.querySelector(`[data-sn="${l.id}"]`); if (e) e.innerHTML = sndN(l); }); };
+
 function vList() {
   const inQ = new Set(st.queue.map(x => x.w)), old = new Set(st.groups.flatMap(g => g.ws)), total = YW.allWords(DATA).length, days = YW.plan(st).length;
   let h = `<h2 class="pg">词表 <small>${total} 个词</small></h2><p class="lead">把要默的课加进来，每天自动发 ${st.settings.perDay} 个。学校听写错的词，点开那一课，点「记成写错」。</p>`;
@@ -565,7 +579,7 @@ function vSet() {
     <div class="opt ${pre === 'custom' ? 'on' : ''}" style="cursor:default"><b>自己定</b><span>用逗号隔开，例如 1,3,7,14,30</span><input type="text" id="iv" value="${pre === 'custom' ? iv : ''}" placeholder="1,3,7,14,30" inputmode="numeric" aria-label="自己定复习的天数"></div></div>`;
   h += `<div class="card"><h3 data-sndlog>朗读</h3>
     <div class="set"><div class="lb">声音</div><div class="seg">${segBtn('voice', 'tt', '标准女声')}${segBtn('voice', 'yd', '有道')}</div><div class="ds">默认是提前做好的「标准女声」，按课本拼音读（多音字、轻声都对过），每台手机都一样。「有道」要联网，叠词读不了。都放不出来时，才用设备自带的声音。</div></div>
-    <div class="set"><div class="lb">试听</div><div class="row">${['山坡', '湿润', '急急忙忙'].map(w => `<button class="btn sm" data-a="say" data-w="${w}">🔊 ${w}</button>`).join('')}</div></div></div>`;
+    <div class="set"><div class="lb">试听</div><div class="row">${['山坡', '湿润', '急急忙忙'].map(w => `<button class="btn sm" data-a="say" data-w="${w}">🔊 ${w}</button>`).join('')}</div></div><div class="row" style="margin-top:12px"><button class="btn" data-a="tab" data-v="snd">试听全部词语</button></div></div>`;
   h += `<div class="card"><div class="set"><div class="lb">听写时每个词读几遍</div><div class="nrow">${nin('reps')} 遍</div><div class="ds">填 1 到 10。同一个词两遍之间停 1 秒多。</div></div>
     <div class="set"><div class="lb">读完隔几秒报下一个</div><div class="nrow">${nin('gap')} 秒</div><div class="ds">写在本子上时，读完最后一遍开始数，到点自动报下一个。填 0 就不自动，写好了自己点「下一个」。在屏幕田字格里写时不自动，写完自己点。</div></div>
     <div class="set"><div class="lb">答对答错的提示音</div><div class="seg">${segBtn('sfx', true, '开')}${segBtn('sfx', false, '关')}</div></div></div>`;
@@ -887,6 +901,14 @@ const A = {
   per(el) { st.settings.perDay = YW.numIn(st.settings.perDay + Number(el.dataset.d), YW.PER[0], YW.PER[1]); save(); render(); },
   preset(el) { setIntervals(el.dataset.v); },
   say(el) { say(el.dataset.w, 1); },
+  badSnd(el) { const w = el.dataset.w; st.badSnd = st.badSnd.includes(w) ? st.badSnd.filter(x => x !== w) : st.badSnd.concat(w); save(); el.outerHTML = badBtn(w); paintSndList(); },
+  async copySnd() {
+    const t = sndText(), box = $('#sndtxt'); let ok = false;
+    try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
+    if (ok) return toast('复制好了，粘贴到微信里发出去');
+    box.value = t; box.hidden = false; box.focus(); box.select(); toast('长按下面的字，点「拷贝」');   // 有的浏览器不让网页直接复制
+  },
+  async clearSnd() { if (!(await ask(`记下的 ${st.badSnd.length} 个词都清空？`, '清空', '留着', true))) return; st.badSnd = []; save(); render(); },
   markErr(el) {
     st.err = YW.addManual(st.err, el.dataset.w, el.dataset.l, today()); save();
     el.outerHTML = '<span class="mk on">在错词本里</span>';
@@ -975,10 +997,14 @@ document.addEventListener('change', e => {
 if (typeof HanziWriter === 'undefined' || typeof YW === 'undefined' || typeof VOICE === 'undefined') {
   $('#app').innerHTML = '<div class="warn">页面没加载完整，检查一下网络再刷新。</div>';
 } else {
+  // 真人录音的清单拿不到也没关系，就都用合成的
+  const ovr = fetch('audio-override/list.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : [])).catch(() => []);
   fetch('data/yuwen-g3-shang-ciyu.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    ovr.then(ws => { if (Array.isArray(ws)) OVR = new Set(ws); });
     DATA = d; LES = {}; d.lessons.forEach(l => { LES[l.id] = l; });
     WORDSET = new Set(YW.allWords(d).map(x => x.w));
     if (!['tt', 'yd'].includes(st.settings.voice)) st.settings.voice = 'tt';   // 以前选了「手机自带」的，换回录音
+    st.badSnd = Array.isArray(st.badSnd) ? st.badSnd.filter(w => WORDSET.has(w)) : [];
     st.sel = st.sel.filter(id => LES[id]);
     st.queue = st.queue.filter(x => x && WORDSET.has(x.w) && LES[x.l]);
     st.settings.perDay = YW.numIn(st.settings.perDay, YW.PER[0], YW.PER[1]) || 10;

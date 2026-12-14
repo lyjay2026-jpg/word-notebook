@@ -52,6 +52,43 @@ rm *.tar.bz2
 
 `npm run audio:yuwen` 会提示用上面的命令。旧的「婷婷」生成脚本还在（`npm run audio:yuwen:tingting`），跑了会把 `audio/` 全部换回婷婷。
 
+## 腾讯云：按课本拼音重新生成语文词语
+
+上面那套读音不够准，改用腾讯云「基础语音合成」，每个词直接标上课本拼音（[SSML 的 phoneme](https://cloud.tencent.com/document/product/1073/49575)，`热闹` → `re4 nao5`，5 是轻声）。**现在 `audio/` 里还是上面那套，听过试听、定了音色才换。**
+
+```bash
+npm run voice:check                      # 只查拼音和字数对不对得上，不联网、不要密钥
+npm run voice:try                        # 先做 20 个容易读错的词、3 种音色，打开 audio-try/index.html 听
+npm run voice:all -- 501002              # 定了音色（501002 是智菊），全部生成，换掉 audio/ 里的
+npm run voice:all -- 501002 热闹 觉得     # 只重做这几个词
+```
+
+- `data/` 里所有 `yuwen-*-ciyu.json` 都会做。做过、拼音和音色都没变的会跳过，所以**加了三年级下册的词，再跑一遍 `voice:all` 就行**。每个词怎么做的记在 `picks-tencent.json`。
+- 合成后会拿接口返回的「实际读的拼音」和课本拼音逐个对，不一样的、长度不在 0.5～3 秒的都列出来。
+- ü 的写法文档没写，脚本每次先让接口读一遍「旅行」，照它自己的写法来；问不出来就停下。
+- 第一次全部生成之前，旧音频先备份到 `audio-old/`（只在自己电脑上，不进仓库；git 历史里也有）。
+- 个别词照课本拼音读着怪的（比如两个三声连着），在 `say-tencent.json` 里另写念法：`{ "古老": "gu2 lao3" }`。
+
+### 密钥
+
+用一个**只能调用语音合成**的子用户，不要用主账号的密钥。在[访问管理](https://console.cloud.tencent.com/cam)里：先「策略 → 新建自定义策略 → 按策略语法创建 → 空白模板」，内容如下；再「用户列表 → 新建用户 → **自定义创建**」，只勾「编程访问」，关联这一条策略。（不要用「快速创建」，它默认给管理员权限。）
+
+```json
+{ "version": "2.0", "statement": [{ "effect": "allow", "action": ["tts:TextToVoice"], "resource": ["*"] }] }
+```
+
+跑 `voice:try`、`voice:all` 时会当场问密钥，粘贴就行；也可以先设环境变量 `TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`。密钥只在内存里用，不写进任何文件。用完把子用户删掉。
+
+### 真人录音（audio-override/）
+
+个别实在读不对的词，用真人录音代替，网页优先放这里的。录音文件用词起名（`热闹.m4a`，m4a、mp3、wav 都行）：
+
+```bash
+npm run voice:record -- ~/Desktop/录音     # 整个文件夹，或者一个文件
+```
+
+不想用了，就把 `audio-override/` 里那个文件删掉，再跑一遍 `npm run voice:record`。
+
 ## 英语句子的朗读（audio-en/）
 
 `audio-en/` 里每句一个音频，按句子编号起名：`1-3.m4a` 是 Unit 1 主要句型第 3 句，`1-f2.m4a` 是 Unit 1 范文第 2 句（编号规则和 `js/juzi-core.js` 一样）。句子表在 `data/english-3a-juzi.json`。

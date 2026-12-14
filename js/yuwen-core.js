@@ -17,6 +17,11 @@
   const charFile = ch => ch.codePointAt(0).toString(16) + '.json';
   // 朗读音频也按编码起名（audio/5c71-5761.m4a 是「山坡」）
   const audioFile = w => Array.from(w).map(c => c.codePointAt(0).toString(16)).join('-') + '.m4a';
+  // 家长记下的「读音不对」的词，写成一张能直接发出去的清单
+  function sndReport(data, bad, voice, day) {
+    const set = new Set(bad), ls = data.lessons.map(l => ({ n: l.name, ws: l.words.filter(x => set.has(x[0])) })).filter(l => l.ws.length), n = ls.reduce((k, l) => k + l.ws.length, 0);
+    return n ? `读音不对的词 ${n} 个（${voice}，${day}）\n` + ls.map(l => `${l.n}：${l.ws.map(([w, py]) => `${w} ${py}`).join('、')}`).join('\n') : '';
+  }
   // 生成音频时实际念的文字：多音字容易念错的，换成同音字（只影响念法，不影响显示）
   const ttsText = (data, w) => (data.ttsText && data.ttsText[w]) || w;
 
@@ -224,5 +229,5 @@
     return { list: o.list.map(x => ({ w: x.w, py: known.get(x.w).py, l: x.l || known.get(x.w).l })), i: o.phase === 'check' ? n : i, from, gid: o.gid || '', stage0: o.stage0 || 0, mode: o.mode, write: o.write, res, phase: o.phase, day: o.day || '' };
   };
 
-  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP, packRun, unpackRun, PER, OFF, addDays, diffDays, errDue, enqueue, plan, lesOf, learnedOn, setup, steps, nextDue, tasks, finishGroup, forecast, parseIntervals, reschedule, streak };
+  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, sndReport, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP, packRun, unpackRun, PER, OFF, addDays, diffDays, errDue, enqueue, plan, lesOf, learnedOn, setup, steps, nextDue, tasks, finishGroup, forecast, parseIntervals, reschedule, streak };
 });
