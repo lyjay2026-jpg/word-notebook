@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="62002c03">
+<meta name="ver" content="cff35a98">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -336,8 +336,8 @@ let DATA = null, LES = {};
 const lesName = id => (LES[id] ? LES[id].name : '');
 
 /* ================= 朗读 =================
-   默认：audio/ 里提前生成好的音频（开源语音模型按课本拼音读的女声，开头留了空白；怎么生成的见 tools/voice/README.md），
-   每台手机听到的都一样，国内打得开。设置里也可以换成有道的中文发音。设备自带的朗读只在录音放不出来时才用。
+   默认：audio/ 里提前生成好的音频（腾讯云语音合成「智兰」按课本拼音读的女声，前后留了空白；怎么生成的见 tools/voice/README.md），
+   每台手机听到的都一样，国内打得开。audio-override/ 里有真人录音的词，先放真人录音。设置里也可以换成有道的中文发音。设备自带的朗读只在录音放不出来时才用。
    怎么放、怎么算读完、没声音怎么修，都在 js/voice.js；这里只管每个词用哪段录音。 */
 let WORDSET = new Set(), OVR = new Set();   // OVR：有真人录音的词（audio-override/），比合成的优先
 let ydFail = 0, ydOffUntil = 0, zhVoice = null;
@@ -587,7 +587,7 @@ function vSet() {
   const last = st.log[0];
   h += `<div class="card"><h3>听写记录</h3><p class="tip">${last ? `一共听写了 ${st.log.length} 次。最近一次 ${esc(last.d)}：写了 ${last.n} 个，错 ${last.bad} 个。` : '还没有听写过。'}</p></div>`;
   h += `<div class="card"><h3>关于</h3><ul class="lic">
-    <li>词语按课本「词语表」录入。朗读是用开源语音模型按课本拼音提前生成的音频：大部分是 Matcha-TTS 标贝女声（标贝科技开放数据训练，限非商业使用），个别词用 ZipVoice、Kokoro 补读。设置里也能换成有道词典的发音。</li>
+    <li>词语按课本「词语表」录入。朗读是用腾讯云语音合成（智兰）按课本拼音提前生成的音频。设置里也能换成有道词典的发音。</li>
     <li>田字格手写用的是开源组件 Hanzi Writer，按 MIT 许可使用：<a href="vendor/hanzi-writer-LICENSE.txt">许可全文</a>。</li>
     <li>笔顺数据来自 Make Me a Hanzi 项目，原始字形来自文鼎科技（Arphic Technology）1999 年发布的字体，按 Arphic Public License 使用：<a href="hanzi/ARPHICPL.TXT">许可全文</a>。</li></ul></div>`;
   h += `<div class="card"><h3>清空</h3><p class="tip" style="margin-bottom:10px">只清空语文听写的安排、错词本、星星和记录，不影响背单词。</p><button class="btn sm danger" data-a="reset">清空语文听写的进度</button></div>`;

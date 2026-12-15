@@ -1,0 +1,1761 @@
+{
+ "一本正经": {
+  "ph": "yi4 ben3 zheng4 jing1",
+  "got": "yi4 ben3 zheng4 jing1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.49
+ },
+ "万物": {
+  "ph": "wan4 wu4",
+  "got": "wan4 wu4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "东北": {
+  "ph": "dong1 bei3",
+  "got": "dong1 bei3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.01
+ },
+ "严严实实": {
+  "ph": "yan2 yan2 shi2 shi2",
+  "got": "yan2 yan2 shi2 shi2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.55
+ },
+ "丰收": {
+  "ph": "feng1 shou1",
+  "got": "feng1 shou1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.15
+ },
+ "主旨": {
+  "ph": "zhu3 zhi3",
+  "got": "zhu2 zhi3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1,
+  "note": "按说话习惯读成 zhu2 zhi3"
+ },
+ "乏力": {
+  "ph": "fa2 li4",
+  "got": "fa2 li4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.98
+ },
+ "乐器": {
+  "ph": "yue4 qi4",
+  "got": "yve4 qi4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.05
+ },
+ "争分夺秒": {
+  "ph": "zheng1 fen1 duo2 miao3",
+  "got": "zheng1 fen1 duo2 miao3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.57
+ },
+ "事业": {
+  "ph": "shi4 ye4",
+  "got": "shi4 ye4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.1
+ },
+ "井然有序": {
+  "ph": "jing3 ran2 you3 xu4",
+  "got": "jing3 ran2 you3 xv4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.52
+ },
+ "亚热带": {
+  "ph": "ya4 re4 dai4",
+  "got": "ya4 re4 dai4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.41
+ },
+ "交界": {
+  "ph": "jiao1 jie4",
+  "got": "jiao1 jie4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.04
+ },
+ "交错": {
+  "ph": "jiao1 cuo4",
+  "got": "jiao1 cuo4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "亮晶晶": {
+  "ph": "liang4 jing1 jing1",
+  "got": "liang4 jing1 jing1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.34
+ },
+ "介绍": {
+  "ph": "jie4 shao4",
+  "got": "jie4 shao4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "从事": {
+  "ph": "cong2 shi4",
+  "got": "cong2 shi4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.12
+ },
+ "仙子": {
+  "ph": "xian1 zi3",
+  "got": "xian1 zi3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.06
+ },
+ "优美": {
+  "ph": "you1 mei3",
+  "got": "you1 mei3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.08
+ },
+ "伤员": {
+  "ph": "shang1 yuan2",
+  "got": "shang1 yvan2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.28
+ },
+ "低头": {
+  "ph": "di1 tou2",
+  "got": "di1 tou2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.99
+ },
+ "使劲": {
+  "ph": "shi3 jin4",
+  "got": "shi3 jin4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "倒映": {
+  "ph": "dao4 ying4",
+  "got": "dao4 ying4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.96
+ },
+ "值班": {
+  "ph": "zhi2 ban1",
+  "got": "zhi2 ban1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.12
+ },
+ "做梦": {
+  "ph": "zuo4 meng4",
+  "got": "zuo4 meng4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1
+ },
+ "充满": {
+  "ph": "chong1 man3",
+  "got": "chong1 man3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.08
+ },
+ "光亮": {
+  "ph": "guang1 liang4",
+  "got": "guang1 liang4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.97
+ },
+ "兴奋": {
+  "ph": "xing1 fen4",
+  "got": "xing1 fen4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "再三": {
+  "ph": "zai4 san1",
+  "got": "zai4 san1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.16
+ },
+ "再见": {
+  "ph": "zai4 jian4",
+  "got": "zai4 jian4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.04
+ },
+ "准备": {
+  "ph": "zhun3 bei4",
+  "got": "zhun3 bei4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.02
+ },
+ "凉爽": {
+  "ph": "liang2 shuang3",
+  "got": "liang2 shuang3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.21
+ },
+ "凌乱": {
+  "ph": "ling2 luan4",
+  "got": "ling2 luan4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.02
+ },
+ "出海": {
+  "ph": "chu1 hai3",
+  "got": "chu1 hai3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.05
+ },
+ "刚才": {
+  "ph": "gang1 cai2",
+  "got": "gang1 cai2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "刻苦": {
+  "ph": "ke4 ku3",
+  "got": "ke4 ku3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.1
+ },
+ "功课": {
+  "ph": "gong1 ke4",
+  "got": "gong1 ke4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1
+ },
+ "努力": {
+  "ph": "nu3 li4",
+  "got": "nu3 li4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1
+ },
+ "匆匆": {
+  "ph": "cong1 cong1",
+  "got": "cong1 cong1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.04
+ },
+ "医生": {
+  "ph": "yi1 sheng1",
+  "got": "yi1 sheng1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.02
+ },
+ "千姿百态": {
+  "ph": "qian1 zi1 bai3 tai4",
+  "got": "qian1 zi1 bai3 tai4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.45
+ },
+ "占领": {
+  "ph": "zhan4 ling3",
+  "got": "zhan4 ling3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.99
+ },
+ "厘米": {
+  "ph": "li2 mi3",
+  "got": "li2 mi3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.99
+ },
+ "发展": {
+  "ph": "fa1 zhan3",
+  "got": "fa1 zhan3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "古老": {
+  "ph": "gu3 lao3",
+  "got": "gu2 lao3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.93,
+  "note": "按说话习惯读成 gu2 lao3"
+ },
+ "可怜": {
+  "ph": "ke3 lian2",
+  "got": "ke3 lian2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.1
+ },
+ "吃力": {
+  "ph": "chi1 li4",
+  "got": "chi1 li4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.98
+ },
+ "各种各样": {
+  "ph": "ge4 zhong3 ge4 yang4",
+  "got": "ge4 zhong3 ge4 yang4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.51
+ },
+ "合唱": {
+  "ph": "he2 chang4",
+  "got": "he2 chang4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.21
+ },
+ "合奏": {
+  "ph": "he2 zou4",
+  "got": "he2 zou4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.17
+ },
+ "合拢": {
+  "ph": "he2 long3",
+  "got": "he2 long3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.14
+ },
+ "同学": {
+  "ph": "tong2 xue2",
+  "got": "tong2 xve2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.05
+ },
+ "同意": {
+  "ph": "tong2 yi4",
+  "got": "tong2 yi4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.94
+ },
+ "周身": {
+  "ph": "zhou1 shen1",
+  "got": "zhou1 shen1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.13
+ },
+ "喜爱": {
+  "ph": "xi3 ai4",
+  "got": "xi3 ai4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.2
+ },
+ "因此": {
+  "ph": "yin1 ci3",
+  "got": "yin1 ci3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.94
+ },
+ "国家": {
+  "ph": "guo2 jia1",
+  "got": "guo2 jia1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.07
+ },
+ "图案": {
+  "ph": "tu2 an4",
+  "got": "tu2 an4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.02
+ },
+ "地位": {
+  "ph": "di4 wei4",
+  "got": "di4 wei4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.95
+ },
+ "地面": {
+  "ph": "di4 mian4",
+  "got": "di4 mian4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.98
+ },
+ "培植": {
+  "ph": "pei2 zhi2",
+  "got": "pei2 zhi2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "声明": {
+  "ph": "sheng1 ming2",
+  "got": "sheng1 ming2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.15
+ },
+ "声音": {
+  "ph": "sheng1 yin1",
+  "got": "sheng1 yin1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.13
+ },
+ "外祖父": {
+  "ph": "wai4 zu3 fu4",
+  "got": "wai4 zu3 fu4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.32
+ },
+ "大吃一惊": {
+  "ph": "da4 chi1 yi4 jing1",
+  "got": "da4 chi1 yi4 jing1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.58
+ },
+ "大自然": {
+  "ph": "da4 zi4 ran2",
+  "got": "da4 zi4 ran2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.35
+ },
+ "奥秘": {
+  "ph": "ao4 mi4",
+  "got": "ao4 mi4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.98
+ },
+ "妥当": {
+  "ph": "tuo3 dang4",
+  "got": "tuo3 dang4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1
+ },
+ "威力": {
+  "ph": "wei1 li4",
+  "got": "wei1 li4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.94
+ },
+ "学期": {
+  "ph": "xue2 qi1",
+  "got": "xve2 qi1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.17
+ },
+ "学校": {
+  "ph": "xue2 xiao4",
+  "got": "xve2 xiao4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.21
+ },
+ "安心": {
+  "ph": "an1 xin1",
+  "got": "an1 xin1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.1
+ },
+ "宝库": {
+  "ph": "bao3 ku4",
+  "got": "bao3 ku4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.01
+ },
+ "密密层层": {
+  "ph": "mi4 mi5 ceng2 ceng2",
+  "got": "mi4 mi5 ceng2 ceng2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.6
+ },
+ "尽头": {
+  "ph": "jin4 tou2",
+  "got": "jin4 tou2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.08
+ },
+ "尾巴": {
+  "ph": "wei3 ba5",
+  "got": "wei3 ba5",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.07
+ },
+ "屋子": {
+  "ph": "wu1 zi5",
+  "got": "wu1 zi5",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.9
+ },
+ "屋顶": {
+  "ph": "wu1 ding3",
+  "got": "wu1 ding3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.94
+ },
+ "山坡": {
+  "ph": "shan1 po1",
+  "got": "shan1 po1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.28
+ },
+ "山谷": {
+  "ph": "shan1 gu3",
+  "got": "shan1 gu3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.12
+ },
+ "岩石": {
+  "ph": "yan2 shi2",
+  "got": "yan2 shi2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.16
+ },
+ "布满": {
+  "ph": "bu4 man3",
+  "got": "bu4 man3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.88
+ },
+ "干净": {
+  "ph": "gan1 jing4",
+  "got": "gan1 jing4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.99
+ },
+ "庭院": {
+  "ph": "ting2 yuan4",
+  "got": "ting2 yvan4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.02
+ },
+ "张开": {
+  "ph": "zhang1 kai1",
+  "got": "zhang1 kai1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.18
+ },
+ "当然": {
+  "ph": "dang1 ran2",
+  "got": "dang1 ran2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1
+ },
+ "得到": {
+  "ph": "de2 dao4",
+  "got": "de2 dao4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.01
+ },
+ "怒目圆睁": {
+  "ph": "nu4 mu4 yuan2 zheng1",
+  "got": "nu4 mu4 yvan2 zheng1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.42
+ },
+ "急急忙忙": {
+  "ph": "ji2 ji2 mang2 mang2",
+  "got": "ji2 ji2 mang2 mang2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.55
+ },
+ "恒心": {
+  "ph": "heng2 xin1",
+  "got": "heng2 xin1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.15
+ },
+ "意思": {
+  "ph": "yi4 si5",
+  "got": "yi4 si5",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.05
+ },
+ "感受": {
+  "ph": "gan3 shou4",
+  "got": "gan3 shou4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "成就": {
+  "ph": "cheng2 jiu4",
+  "got": "cheng2 jiu4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.14
+ },
+ "成群结队": {
+  "ph": "cheng2 qun2 jie2 dui4",
+  "got": "cheng2 qvn2 jie2 dui4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.58
+ },
+ "战斗": {
+  "ph": "zhan4 dou4",
+  "got": "zhan4 dou4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.04
+ },
+ "所以": {
+  "ph": "suo3 yi3",
+  "got": "suo2 yi3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.08,
+  "note": "按说话习惯读成 suo2 yi3"
+ },
+ "手术台": {
+  "ph": "shou3 shu4 tai2",
+  "got": "shou3 shu4 tai2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.52
+ },
+ "手风琴": {
+  "ph": "shou3 feng1 qin2",
+  "got": "shou3 feng1 qin2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.5
+ },
+ "打响": {
+  "ph": "da3 xiang3",
+  "got": "da2 xiang3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.08,
+  "note": "按说话习惯读成 da2 xiang3"
+ },
+ "打扫": {
+  "ph": "da3 sao3",
+  "got": "da2 sao3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.07,
+  "note": "按说话习惯读成 da2 sao3"
+ },
+ "招引": {
+  "ph": "zhao1 yin3",
+  "got": "zhao1 yin3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.03
+ },
+ "指甲": {
+  "ph": "zhi3 jia5",
+  "got": "zhi3 jia5",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.03
+ },
+ "捕捉": {
+  "ph": "bu3 zhuo1",
+  "got": "bu3 zhuo1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.01
+ },
+ "捕鱼": {
+  "ph": "bu3 yu2",
+  "got": "bu3 yv2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.03
+ },
+ "排列": {
+  "ph": "pai2 lie4",
+  "got": "pai2 lie4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.03
+ },
+ "搬家": {
+  "ph": "ban1 jia1",
+  "got": "ban1 jia1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.05
+ },
+ "放学": {
+  "ph": "fang4 xue2",
+  "got": "fang4 xve2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.22
+ },
+ "放晴": {
+  "ph": "fang4 qing2",
+  "got": "fang4 qing2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.25
+ },
+ "救命": {
+  "ph": "jiu4 ming4",
+  "got": "jiu4 ming4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.06
+ },
+ "散发": {
+  "ph": "san4 fa1",
+  "got": "san4 fa1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.22
+ },
+ "旁边": {
+  "ph": "pang2 bian1",
+  "got": "pang2 bian1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "旅行": {
+  "ph": "lv3 xing2",
+  "got": "lv3 xing2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.2
+ },
+ "无尽": {
+  "ph": "wu2 jin4",
+  "got": "wu2 jin4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.92
+ },
+ "无穷": {
+  "ph": "wu2 qiong2",
+  "got": "wu2 qiong2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "昆虫": {
+  "ph": "kun1 chong2",
+  "got": "kun1 chong2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.16
+ },
+ "明朗": {
+  "ph": "ming2 lang3",
+  "got": "ming2 lang3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.08
+ },
+ "显得": {
+  "ph": "xian3 de5",
+  "got": "xian3 de5",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.17
+ },
+ "普通": {
+  "ph": "pu3 tong1",
+  "got": "pu3 tong1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.99
+ },
+ "景色": {
+  "ph": "jing3 se4",
+  "got": "jing3 se4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.02
+ },
+ "暴风雨": {
+  "ph": "bao4 feng1 yu3",
+  "got": "bao4 feng1 yv3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.25
+ },
+ "最好": {
+  "ph": "zui4 hao3",
+  "got": "zui4 hao3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.06
+ },
+ "朝阳": {
+  "ph": "zhao1 yang2",
+  "got": "zhao1 yang2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.14
+ },
+ "机帆船": {
+  "ph": "ji1 fan1 chuan2",
+  "got": "ji1 fan1 chuan2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.6
+ },
+ "条件": {
+  "ph": "tiao2 jian4",
+  "got": "tiao2 jian4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.06
+ },
+ "条纹": {
+  "ph": "tiao2 wen2",
+  "got": "tiao2 wen2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "来得及": {
+  "ph": "lai2 de5 ji2",
+  "got": "lai2 de5 ji2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.34
+ },
+ "来来往往": {
+  "ph": "lai2 lai2 wang3 wang3",
+  "got": "lai2 lai2 wang2 wang3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.51,
+  "note": "按说话习惯读成 lai2 lai2 wang2 wang3"
+ },
+ "松果": {
+  "ph": "song1 guo3",
+  "got": "song1 guo3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.17
+ },
+ "果树": {
+  "ph": "guo3 shu4",
+  "got": "guo3 shu4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.12
+ },
+ "枝干": {
+  "ph": "zhi1 gan4",
+  "got": "zhi1 gan4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.22
+ },
+ "枫树": {
+  "ph": "feng1 shu4",
+  "got": "feng1 shu4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.1
+ },
+ "植物": {
+  "ph": "zhi2 wu4",
+  "got": "zhi2 wu4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "歌唱": {
+  "ph": "ge1 chang4",
+  "got": "ge1 chang4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.06
+ },
+ "歌手": {
+  "ph": "ge1 shou3",
+  "got": "ge1 shou3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.14
+ },
+ "母亲": {
+  "ph": "mu3 qin1",
+  "got": "mu3 qin1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.08
+ },
+ "母鸡": {
+  "ph": "mu3 ji1",
+  "got": "mu3 ji1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.05
+ },
+ "气味": {
+  "ph": "qi4 wei4",
+  "got": "qi4 wei4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.07
+ },
+ "水塘": {
+  "ph": "shui3 tang2",
+  "got": "shui3 tang2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.24
+ },
+ "水平线": {
+  "ph": "shui3 ping2 xian4",
+  "got": "shui3 ping2 xian4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.37
+ },
+ "池塘": {
+  "ph": "chi2 tang2",
+  "got": "chi2 tang2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.21
+ },
+ "汽笛": {
+  "ph": "qi4 di2",
+  "got": "qi4 di2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.14
+ },
+ "沉思": {
+  "ph": "chen2 si1",
+  "got": "chen2 si1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.13
+ },
+ "河流": {
+  "ph": "he2 liu2",
+  "got": "he2 liu2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.21
+ },
+ "注意": {
+  "ph": "zhu4 yi4",
+  "got": "zhu4 yi4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.98
+ },
+ "洁白": {
+  "ph": "jie2 bai2",
+  "got": "jie2 bai2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.17
+ },
+ "海滨": {
+  "ph": "hai3 bin1",
+  "got": "hai3 bin1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.12
+ },
+ "消化": {
+  "ph": "xiao1 hua4",
+  "got": "xiao1 hua4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.29
+ },
+ "消灭": {
+  "ph": "xiao1 mie4",
+  "got": "xiao1 mie4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "清凉": {
+  "ph": "qing1 liang2",
+  "got": "qing1 liang2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.14
+ },
+ "渔民": {
+  "ph": "yu2 min2",
+  "got": "yv2 min2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.08
+ },
+ "温柔": {
+  "ph": "wen1 rou2",
+  "got": "wen1 rou2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.13
+ },
+ "游玩": {
+  "ph": "you2 wan2",
+  "got": "you2 wan2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "湿润": {
+  "ph": "shi1 run4",
+  "got": "shi1 run4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.15
+ },
+ "漂亮": {
+  "ph": "piao4 liang5",
+  "got": "piao4 liang5",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.05
+ },
+ "炎热": {
+  "ph": "yan2 re4",
+  "got": "yan2 re4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.01
+ },
+ "热闹": {
+  "ph": "re4 nao5",
+  "got": "re4 nao5",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.93
+ },
+ "照射": {
+  "ph": "zhao4 she4",
+  "got": "zhao4 she4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.1
+ },
+ "牙齿": {
+  "ph": "ya2 chi3",
+  "got": "ya2 chi3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.14
+ },
+ "物产": {
+  "ph": "wu4 chan3",
+  "got": "wu4 chan3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.97
+ },
+ "狂欢": {
+  "ph": "kuang2 huan1",
+  "got": "kuang2 huan1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.12
+ },
+ "玩耍": {
+  "ph": "wan2 shua3",
+  "got": "wan2 shua3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.17
+ },
+ "环节": {
+  "ph": "huan2 jie2",
+  "got": "huan2 jie2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.23
+ },
+ "生物": {
+  "ph": "sheng1 wu4",
+  "got": "sheng1 wu4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.18
+ },
+ "田螺": {
+  "ph": "tian2 luo2",
+  "got": "tian2 luo2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.16
+ },
+ "申请": {
+  "ph": "shen1 qing3",
+  "got": "shen1 qing3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "画册": {
+  "ph": "hua4 ce4",
+  "got": "hua4 ce4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.04
+ },
+ "留学": {
+  "ph": "liu2 xue2",
+  "got": "liu2 xve2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "皮球": {
+  "ph": "pi2 qiu2",
+  "got": "pi2 qiu2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "盛开": {
+  "ph": "sheng4 kai1",
+  "got": "sheng4 kai1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.17
+ },
+ "目瞪口呆": {
+  "ph": "mu4 deng4 kou3 dai1",
+  "got": "mu4 deng4 kou3 dai1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.43
+ },
+ "眨眼": {
+  "ph": "zha3 yan3",
+  "got": "zha2 yan3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09,
+  "note": "按说话习惯读成 zha2 yan3"
+ },
+ "眼眶": {
+  "ph": "yan3 kuang4",
+  "got": "yan3 kuang4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "知觉": {
+  "ph": "zhi1 jue2",
+  "got": "zhi1 jve2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "祖国": {
+  "ph": "zu3 guo2",
+  "got": "zu3 guo2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "神仙": {
+  "ph": "shen2 xian1",
+  "got": "shen2 xian1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.19
+ },
+ "神圣": {
+  "ph": "shen2 sheng4",
+  "got": "shen2 sheng4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.16
+ },
+ "秋天": {
+  "ph": "qiu1 tian1",
+  "got": "qiu1 tian1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.15
+ },
+ "秋风": {
+  "ph": "qiu1 feng1",
+  "got": "qiu1 feng1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.13
+ },
+ "秋高气爽": {
+  "ph": "qiu1 gao1 qi4 shuang3",
+  "got": "qiu1 gao1 qi4 shuang3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.58
+ },
+ "科学": {
+  "ph": "ke1 xue2",
+  "got": "ke1 xve2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.1
+ },
+ "答应": {
+  "ph": "da1 ying5",
+  "got": "da1 ying5",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.01
+ },
+ "粗壮": {
+  "ph": "cu1 zhuang4",
+  "got": "cu1 zhuang4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.1
+ },
+ "精神": {
+  "ph": "jing1 shen2",
+  "got": "jing1 shen2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "美妙": {
+  "ph": "mei3 miao4",
+  "got": "mei3 miao4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.13
+ },
+ "羽毛": {
+  "ph": "yu3 mao2",
+  "got": "yv3 mao2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.07
+ },
+ "翠绿": {
+  "ph": "cui4 lv4",
+  "got": "cui4 lv4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.03
+ },
+ "翠鸟": {
+  "ph": "cui4 niao3",
+  "got": "cui4 niao3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.2
+ },
+ "老师": {
+  "ph": "lao3 shi1",
+  "got": "lao3 shi1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.13
+ },
+ "考试": {
+  "ph": "kao3 shi4",
+  "got": "kao3 shi4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.13
+ },
+ "耳闻目睹": {
+  "ph": "er3 wen2 mu4 du3",
+  "got": "er3 wen2 mu4 du3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.33
+ },
+ "肚皮": {
+  "ph": "du4 pi2",
+  "got": "du4 pi2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.98
+ },
+ "肥料": {
+  "ph": "fei2 liao4",
+  "got": "fei2 liao4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.13
+ },
+ "船夫": {
+  "ph": "chuan2 fu1",
+  "got": "chuan2 fu1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.22
+ },
+ "花坛": {
+  "ph": "hua1 tan2",
+  "got": "hua1 tan2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.13
+ },
+ "苍翠": {
+  "ph": "cang1 cui4",
+  "got": "cang1 cui4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "茂密": {
+  "ph": "mao4 mi4",
+  "got": "mao4 mi4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.01
+ },
+ "草地": {
+  "ph": "cao3 di4",
+  "got": "cao3 di4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "药材": {
+  "ph": "yao4 cai2",
+  "got": "yao4 cai2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.2
+ },
+ "菊花": {
+  "ph": "ju2 hua1",
+  "got": "jv2 hua1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "萌发": {
+  "ph": "meng2 fa1",
+  "got": "meng2 fa1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.16
+ },
+ "落叶": {
+  "ph": "luo4 ye4",
+  "got": "luo4 ye4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.05
+ },
+ "落后": {
+  "ph": "luo4 hou4",
+  "got": "luo4 hou4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.03
+ },
+ "蒲公英": {
+  "ph": "pu2 gong1 ying1",
+  "got": "pu2 gong1 ying1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.24
+ },
+ "螃蟹": {
+  "ph": "pang2 xie4",
+  "got": "pang2 xie4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.06
+ },
+ "血丝": {
+  "ph": "xue4 si1",
+  "got": "xve4 si1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.15
+ },
+ "街道": {
+  "ph": "jie1 dao4",
+  "got": "jie1 dao4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.03
+ },
+ "衣服": {
+  "ph": "yi1 fu5",
+  "got": "yi1 fu5",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1
+ },
+ "要好": {
+  "ph": "yao4 hao3",
+  "got": "yao4 hao3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.96
+ },
+ "要是": {
+  "ph": "yao4 shi5",
+  "got": "yao4 shi5",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.19
+ },
+ "观察": {
+  "ph": "guan1 cha2",
+  "got": "guan1 cha2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "规则": {
+  "ph": "gui1 ze2",
+  "got": "gui1 ze2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.02
+ },
+ "视线": {
+  "ph": "shi4 xian4",
+  "got": "shi4 xian4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.13
+ },
+ "觉得": {
+  "ph": "jue2 de5",
+  "got": "jve2 de5",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.08
+ },
+ "让步": {
+  "ph": "rang4 bu4",
+  "got": "rang4 bu4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.02
+ },
+ "课文": {
+  "ph": "ke4 wen2",
+  "got": "ke4 wen2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.07
+ },
+ "贝壳": {
+  "ph": "bei4 ke2",
+  "got": "bei4 ke2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.06
+ },
+ "赶忙": {
+  "ph": "gan3 mang2",
+  "got": "gan3 mang2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.14
+ },
+ "起来": {
+  "ph": "qi3 lai2",
+  "got": "qi3 lai2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.18
+ },
+ "车轴": {
+  "ph": "che1 zhou2",
+  "got": "che1 zhou2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.22
+ },
+ "转告": {
+  "ph": "zhuan3 gao4",
+  "got": "zhuan3 gao4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.1
+ },
+ "轰响": {
+  "ph": "hong1 xiang3",
+  "got": "hong1 xiang3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "轻快": {
+  "ph": "qing1 kuai4",
+  "got": "qing1 kuai4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.16
+ },
+ "迅速": {
+  "ph": "xun4 su4",
+  "got": "xvn4 su4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.17
+ },
+ "连续": {
+  "ph": "lian2 xu4",
+  "got": "lian2 xv4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.05
+ },
+ "迟到": {
+  "ph": "chi2 dao4",
+  "got": "chi2 dao4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.1
+ },
+ "邮票": {
+  "ph": "you2 piao4",
+  "got": "you2 piao4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "野兔": {
+  "ph": "ye3 tu4",
+  "got": "ye3 tu4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.11
+ },
+ "钓鱼": {
+  "ph": "diao4 yu2",
+  "got": "diao4 yv2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1
+ },
+ "银光闪闪": {
+  "ph": "yin2 guang1 shan3 shan3",
+  "got": "yin2 guang1 shan2 shan3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.67,
+  "note": "按说话习惯读成 yin2 guang1 shan2 shan3"
+ },
+ "门板": {
+  "ph": "men2 ban3",
+  "got": "men2 ban3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.06
+ },
+ "闪闪发光": {
+  "ph": "shan3 shan3 fa1 guang1",
+  "got": "shan2 shan3 fa1 guang1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.7,
+  "note": "按说话习惯读成 shan2 shan3 fa1 guang1"
+ },
+ "阁楼": {
+  "ph": "ge2 lou2",
+  "got": "ge2 lou2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.06
+ },
+ "阵地": {
+  "ph": "zhen4 di4",
+  "got": "zhen4 di4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.04
+ },
+ "阵雨": {
+  "ph": "zhen4 yu3",
+  "got": "zhen4 yv3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 0.96
+ },
+ "陆续": {
+  "ph": "lu4 xu4",
+  "got": "lu4 xv4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.07
+ },
+ "难度": {
+  "ph": "nan2 du4",
+  "got": "nan2 du4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.09
+ },
+ "难得": {
+  "ph": "nan2 de2",
+  "got": "nan2 de2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.14
+ },
+ "静悄悄": {
+  "ph": "jing4 qiao1 qiao1",
+  "got": "jing4 qiao1 qiao1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.5
+ },
+ "音乐家": {
+  "ph": "yin1 yue4 jia1",
+  "got": "yin1 yve4 jia1",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.28
+ },
+ "频频": {
+  "ph": "pin2 pin2",
+  "got": "pin2 pin2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.16
+ },
+ "风景": {
+  "ph": "feng1 jing3",
+  "got": "feng1 jing3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.04
+ },
+ "风笛": {
+  "ph": "feng1 di2",
+  "got": "feng1 di2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.16
+ },
+ "飘扬": {
+  "ph": "piao1 yang2",
+  "got": "piao1 yang2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.15
+ },
+ "食物": {
+  "ph": "shi2 wu4",
+  "got": "shi2 wu4",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.17
+ },
+ "香甜": {
+  "ph": "xiang1 tian2",
+  "got": "xiang1 tian2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.18
+ },
+ "鲜美": {
+  "ph": "xian1 mei3",
+  "got": "xian1 mei3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.1
+ },
+ "鲤鱼": {
+  "ph": "li3 yu2",
+  "got": "li3 yv2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.08
+ },
+ "鲨鱼": {
+  "ph": "sha1 yu2",
+  "got": "sha1 yv2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.07
+ },
+ "鲫鱼": {
+  "ph": "ji4 yu2",
+  "got": "ji4 yv2",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.02
+ },
+ "鹿角": {
+  "ph": "lu4 jiao3",
+  "got": "lu4 jiao3",
+  "voice": 501001,
+  "speed": -0.5,
+  "sec": 1.05
+ }
+}

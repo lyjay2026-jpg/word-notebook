@@ -57,6 +57,11 @@ test('合成一个词：标上拼音、核对实际读音和长度', async () =>
   const S = fake({}), r = await makeOne(callOf(S), { w: '热闹', ph: 're4 nao5' }, 501002);
   assert.deepEqual(r.bad, []); assert.equal(S.text[0], '<speak><phoneme alphabet="py" ph="re4 nao5">热闹</phoneme></speak>'); assert.equal(ssml('热闹', 're4 nao5'), S.text[0]);
   assert.match((await makeOne(callOf(fake({ ph: 're4 nao4' })), { w: '热闹', ph: 're4 nao5' }, 501002)).bad[0], /要的是 re4 nao5，它读的是 re4 nao4/);
+  // 真接口会在后面带一个 SIL（停顿）；j q x y 后的 ü 写成 v；两个三声连着会自己把前一个读成二声。这些都不算错
+  assert.deepEqual((await makeOne(callOf(fake({ ph: 're4 nao5 SIL' })), { w: '热闹', ph: 're4 nao5' }, 501002)).bad, []);
+  assert.deepEqual((await makeOne(callOf(fake({ ph: 'xve4 si1 SIL' })), { w: '血丝', ph: 'xue4 si1' }, 501002)).bad, []);
+  const g = await makeOne(callOf(fake({ ph: 'gu2 lao3 SIL' })), { w: '古老', ph: 'gu3 lao3' }, 501002); assert.deepEqual(g.bad, []); assert.match(g.note, /gu2 lao3/);
+  assert.match((await makeOne(callOf(fake({ ph: 'gu2 lao3' })), { w: '古老', ph: 'gu4 lao3' }, 501002)).bad[0], /要的是 gu4 lao3/);
   assert.match((await makeOne(callOf(fake({ ph: '' })), { w: '热闹', ph: 're4 nao5' }, 501002)).bad[0], /没法核对/); assert.match((await makeOne(callOf(fake({ say: 4 })), { w: '热闹', ph: 're4 nao5' }, 501002)).bad[0], /不在 0.5～3 秒/);
 });
 

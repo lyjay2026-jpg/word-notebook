@@ -1,7 +1,7 @@
 /* 用腾讯云「基础语音合成」按课本拼音生成词语朗读。用法见 tools/voice/README.md 的「腾讯云」一节：
      npm run voice:check             只查拼音，不联网、不要密钥
      npm run voice:try               先做 20 个容易读错的词，几种音色放在一起听（audio-try/）
-     npm run voice:all -- 501002     选好音色，全部生成，换掉 audio/ 里的（旧的先备份到 audio-old/）
+     npm run voice:all -- 501001     选好音色，全部生成，换掉 audio/ 里的（旧的先备份到 audio-old/）
      npm run voice:all -- 501002 热闹 觉得      只重做这几个词
    data/ 里所有 yuwen-*-ciyu.json 都会做；做过、拼音和音色都没变的会跳过，所以加了新课再跑一遍就行。
    密钥只从环境变量 TENCENTCLOUD_SECRET_ID / TENCENTCLOUD_SECRET_KEY 读，没有就当场问；不写进任何文件，也不打印。 */
@@ -39,7 +39,7 @@ export function client({ id, key, fetch: f = fetch, wait = ms => new Promise(r =
     for (let n = 0; ; n++) {
       let R, err;
       try { const r = await f('https://' + HOST, { method: 'POST', headers: signed(body, id, key, Math.floor(Date.now() / 1000)), body }); R = (await r.json()).Response; } catch (e) { err = '网络不通：' + e.message; }
-      if (R && !R.Error) return { wav: Buffer.from(R.Audio, 'base64'), ph: (R.Subtitles || []).map(s => s.Phoneme).filter(Boolean) };
+      if (R && !R.Error) return { wav: Buffer.from(R.Audio, 'base64'), ph: (R.Subtitles || []).map(s => s.Phoneme).filter(p => /^[a-z]+[1-5]$/.test(p || '')) };   // 去掉 SIL（停顿）这类不是音节的
       if ((err || BUSY.test(R.Error.Code)) && n < 3) { await wait(800 * 2 ** n); continue; }
       throw Object.assign(new Error(err || `${R.Error.Code}：${R.Error.Message}`), { code: R && R.Error.Code });
     }
@@ -53,12 +53,16 @@ export async function askU(call, voice) {
   if (!m) throw new Error('接口没有返回「旅行」的拼音（返回的是：' + (ph.join(' ') || '空的') + '），不知道 ü 该怎么写，先停下');
   return m[1];
 }
-// 做一个词：合成 → 核对它实际读的拼音 → 修整。有一样不对就写在 bad 里
+// 接口把 j q x y 后面的 ü 写成 v（血 xve4），课本写 u（xuè），是同一个音
+const same = s => s.replace(/\b([jqxy])v/g, '$1u');
+// 做一个词：合成 → 核对它实际读的拼音 → 修整。有一样不对就写在 bad 里。两个三声连着，接口自己会把前一个读成二声（说话本来就这样），不算错，记在 note 里
 export async function makeOne(call, x, voice) {
   const r = await call(ssml(x.w, x.ph), voice), a = tidy(readWav(r.wav)), got = r.ph.join(' '), bad = [];
-  if (got !== x.ph) bad.push(got ? `要的是 ${x.ph}，它读的是 ${got}` : '接口没有返回拼音，没法核对');
+  let note = '';
+  if (same(got) === same(sandhi(x.ph)) && sandhi(x.ph) !== x.ph) note = `按说话习惯读成 ${got}`;
+  else if (same(got) !== same(x.ph)) bad.push(got ? `要的是 ${x.ph}，它读的是 ${got}` : '接口没有返回拼音，没法核对');
   if (a.sec < .5 || a.sec > 3) bad.push(`长度 ${a.sec.toFixed(2)} 秒，不在 0.5～3 秒里`);
-  return { a, bad };
+  return { a, bad, note, got };
 }
 export async function pool(list, n, f) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) { const k = i++; await f(list[k], k); } })); }
 
@@ -89,15 +93,16 @@ function check(u) {
   return r.ok;
 }
 async function trial(call) {
-  const out = join(ROOT, 'audio-try'), u = await askU(call, 501002), all = check(u), rows = [], warn = []; mkdirSync(out, { recursive: true });
+  const out = join(ROOT, 'audio-try'), u = await askU(call, 501002), all = check(u), rows = [], warn = [], got = []; mkdirSync(out, { recursive: true });
   for (const w of TRY) { const x = all.find(y => y.w === w), two = sandhi(x.ph); rows.push({ ...x, f: YW.audioFile(w).slice(0, -4) }); if (two !== x.ph) rows.push({ ...x, ph: two, f: YW.audioFile(w).slice(0, -4) + '-2', alt: true }); }
   const jobs = rows.flatMap(x => Object.keys(VOICES).map(v => ({ x, v }))); let n = 0;
   await pool(jobs, 5, async ({ x, v }) => {
     const r = await makeOne(call, x, v); toM4a(r.a, join(out, `${x.f}_${v}.m4a`)); process.stdout.write(`\r做了 ${++n}/${jobs.length}`);
     if (r.bad.length) warn.push(`${x.w}（${VOICES[v].name}）：${r.bad.join('；')}`);
+    got.push(`${x.w}\t${VOICES[v].name}\t${x.ph}\t${r.got}\t${r.a.sec.toFixed(2)}秒${r.note ? '\t' + r.note : ''}`);
   });
   for (const x of rows) { const old = join(ROOT, 'audio', YW.audioFile(x.w)); if (existsSync(old)) copyFileSync(old, join(out, x.f + '_old.m4a')); }
-  writeFileSync(join(out, 'index.html'), trialPage(rows));
+  writeFileSync(join(out, 'index.html'), trialPage(rows)); writeFileSync(join(out, '读音.tsv'), '词\t音色\t标的拼音\t实际读的\t长度\t备注\n' + got.sort().join('\n') + '\n');
   console.log(`\nü 的写法：接口用的是「${u}」`); report(warn); console.log('打开 audio-try/index.html 听');
 }
 export function trialPage(rows) {
@@ -119,7 +124,8 @@ async function full(call, voice, only) {
   const keep = () => writeFileSync(book, JSON.stringify(Object.fromEntries(Object.keys(done).sort().map(k => [k, done[k]])), null, 1) + '\n');
   try {
     await pool(jobs, 5, async x => {
-      const r = await makeOne(call, x, voice); toM4a(r.a, join(dir, YW.audioFile(x.w))); done[x.w] = { ph: x.ph, voice: +voice, speed: SPEED, sec: +r.a.sec.toFixed(2) };
+      const r = await makeOne(call, x, voice); toM4a(r.a, join(dir, YW.audioFile(x.w))); done[x.w] = { ph: x.ph, got: r.got, voice: +voice, speed: SPEED, sec: +r.a.sec.toFixed(2) };
+      if (r.note) done[x.w].note = r.note;
       if (r.bad.length) { done[x.w].bad = r.bad; warn.push(`${x.w}：${r.bad.join('；')}`); } process.stdout.write(`\r做了 ${++n}/${jobs.length}`);
     });
   } finally { keep(); }
