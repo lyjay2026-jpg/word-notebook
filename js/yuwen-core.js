@@ -17,6 +17,18 @@
   const charFile = ch => ch.codePointAt(0).toString(16) + '.json';
   // 朗读音频也按编码起名（audio/5c71-5761.m4a 是「山坡」）
   const audioFile = w => Array.from(w).map(c => c.codePointAt(0).toString(16)).join('-') + '.m4a';
+  /* 录音的版本清单（audio/manifest.json，格式见 docs/audio.md）：网址带上内容哈希，换了录音网址就变，哪一层缓存都不会再放旧的 */
+  const isMap = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  const readManifest = o => (isMap(o) && o.v === 1 && isMap(o.words) ? { v: 1, words: o.words, override: isMap(o.override) ? o.override : {} } : null);   // 不认识的就当没有
+  const recOf = (dir, map, w) => { const x = map[w]; return x && /^[0-9a-f-]+\.m4a$/.test(x.file) && /^[0-9a-f]{8}$/.test(x.hash) ? dir + x.file + '?v=' + x.hash : ''; };
+  // 这个词有哪些录音，先放哪个：真人录音 → 合成的。清单没拿到，就按老办法用文件名
+  const recSrcs = (m, w) => [{ k: '真人录音', url: m ? recOf('audio-override/', m.override, w) : '' }, { k: '录音', url: (m && recOf('audio/', m.words, w)) || 'audio/' + audioFile(w) }].filter(x => x.url);
+  // 录音版本号：所有哈希合成一个短号，声音日志里用
+  function recVer(m) {
+    if (!m) return '';
+    let h = 0x811c9dc5; for (const c of JSON.stringify([m.words, m.override])) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0;
+    return h.toString(16).padStart(8, '0');
+  }
   // 家长记下的「读音不对」的词，写成一张能直接发出去的清单
   function sndReport(data, bad, voice, day) {
     const set = new Set(bad), ls = data.lessons.map(l => ({ n: l.name, ws: l.words.filter(x => set.has(x[0])) })).filter(l => l.ws.length), n = ls.reduce((k, l) => k + l.ws.length, 0);
@@ -141,6 +153,14 @@
     const groups = st.groups.concat(add);
     return { queue: enqueue(data, { queue: st.queue, groups }, ids.slice(Math.max(0, ids.indexOf(fromId)))).queue, groups, seq };
   }
+  // 还没学过的词：不在学过的组里，也不在错词本里（错过的算练过了）
+  const unlearned = (data, st) => { const had = new Set(st.groups.flatMap(g => g.ws)); return allWords(data).filter(x => !had.has(x.w) && !(st.err && st.err[x.w])); };
+  // 待学的空了，接着从哪一课排：学到的最后一课起，第一个还有新词的课；后面没有了，就回到前面没学过的；全学过了是空的
+  function nextLesson(data, st) {
+    const ids = data.lessons.map(l => l.id), left = new Set(unlearned(data, st).map(x => x.l)), had = new Set(st.groups.filter(g => !g.old).flatMap(g => g.ws));
+    const last = data.lessons.reduce((k, l, i) => (l.words.some(([w]) => had.has(w)) ? i : k), 0);
+    return ids.slice(last).concat(ids).find(id => left.has(id)) || '';
+  }
   // 下次复习是哪天。晚了几天再默，后面的日期跟着顺延，不会一下子堆出好几次
   const nextDue = (g, off) => (g.stage >= off.length ? null : addDays(g.last, off[g.stage] - (g.stage ? off[g.stage - 1] : 0)));
 
@@ -229,5 +249,5 @@
     return { list: o.list.map(x => ({ w: x.w, py: known.get(x.w).py, l: x.l || known.get(x.w).l })), i: o.phase === 'check' ? n : i, from, gid: o.gid || '', stage0: o.stage0 || 0, mode: o.mode, write: o.write, res, phase: o.phase, day: o.day || '' };
   };
 
-  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, sndReport, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP, packRun, unpackRun, PER, OFF, addDays, diffDays, errDue, enqueue, plan, lesOf, learnedOn, setup, steps, nextDue, tasks, finishGroup, forecast, parseIntervals, reschedule, streak };
+  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, readManifest, recSrcs, recVer, sndReport, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP, packRun, unpackRun, PER, OFF, addDays, diffDays, errDue, enqueue, plan, lesOf, learnedOn, setup, unlearned, nextLesson, steps, nextDue, tasks, finishGroup, forecast, parseIntervals, reschedule, streak };
 });

@@ -28,7 +28,7 @@
     const list = V.logs().reverse(), ver = (navigator.userAgent.match(/Version\/[\d.]+|MicroMessenger\/[\d.]+|Chrome\/[\d.]+/g) || []).join(' ');
     d.id = 'sndlog'; d.style.cssText = 'position:fixed;inset:0;z-index:70;background:#fff;color:#23304A;overflow:auto;padding:16px 14px calc(24px + env(safe-area-inset-bottom));font-size:13px;line-height:1.5';
     d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:17px">声音日志（最近 ${list.length} 次）</b><button class="btn sm" type="button">关掉</button></div>
-      <p style="margin:8px 0">${esc(ver)} · ${navigator.standalone ? '主屏幕打开' : '浏览器打开'} · 设备朗读${root.speechSynthesis ? '有' : '没有'}</p>
+      <p style="margin:8px 0;word-break:break-all">${esc(ver)} · ${navigator.standalone ? '主屏幕打开' : '浏览器打开'} · 设备朗读${root.speechSynthesis ? '有' : '没有'}<br>${esc(location.host + location.pathname)}<br>网页版本 ${esc((document.querySelector('meta[name="ver"]') || {}).content)}${V.ver === undefined ? '' : ' · 录音版本 ' + esc(V.ver || '没拿到清单')}</p>
       ${list.map(x => `<div class="lg" style="border-top:1px solid #ddd;padding:5px 0${x.ok ? '' : ';color:#C0392B'}">${at(x.t)} · ${esc(x.p)} · <b>${esc(x.w)}</b> · ${esc(x.k)} · ${x.ok ? '有声' : '没声'} · ${x.ms} 毫秒${x.c ? ' · 通道 ' + esc(x.c) : ''}${x.err ? '<br>' + esc(x.err) : ''}</div>`).join('') || '<p>还没有记录。</p>'}`;
     d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d);
   }
@@ -45,6 +45,7 @@
     const sleep = ms => new Promise(r => setTimeout(r, ms)), quiet = f => { try { const p = f(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
     const synth = env.synth, CAN = !!(synth && env.Utter), snd = () => (env.snd && env.snd()) || null;
     let player = null, open = false, ttsOpen = false, stale = false, tok = 0, cur = null, keep = null, hushAt = 0;   // hushAt：上次取消设备朗读是什么时候
+    let live = false, lost = false, aways = 0;   // live：正在读（几遍之间的停顿也算）；lost：上次切出去时，正读着的没读完；aways：切出去过几次
     const bufs = new Map(), busy = new Map();   // bufs：录音网址 → 下载好、放在内存里的地址；busy：正在下的，怎么叫停
 
     /* ---------- 解锁、修复 ---------- */
@@ -69,9 +70,9 @@
       if (snd() && snd().fix) snd().fix();
       tap();
     }
-    const away = () => { stop(); stale = true; };
+    const away = () => { const was = live; stop(); lost = was; stale = true; aways++; };
     const back = () => { unstick(); soft(); };
-    function stop() { tok++; if (cur) cur('停了'); if (player) quiet(() => player.pause()); stopSynth(); }
+    function stop() { tok++; live = false; if (cur) cur('停了'); if (player) quiet(() => player.pause()); stopSynth(); }
 
     /* ---------- 录音先下载到内存：不管中途断不断网、服务器说它是什么类型，都能放 ---------- */
     function load(url) {
@@ -96,11 +97,12 @@
     }
 
     /* 开始前先把这一轮的录音都下好，中途断网也能读。一般一眨眼就好；慢的话用 show(下好几个, 一共几个) 显示进度。
-       网很慢最多等 12 秒就开始，剩下的在后面接着下 */
-    function prep(urls, show, go) {
+       网很慢最多等 12 秒就开始，剩下的在后面接着下。
+       中间切出去过（锁屏、换 App）：下好了也不开始，交给 hold(go) 让页面放个按钮，点一下再开始——人不在的时候不能自己报，播放器也要点一下才准出声 */
+    function prep(urls, show, go, hold) {
       urls = urls.filter(Boolean); if (!urls.length) return go();
-      let n = 0, gone = false, slow = false;
-      const run = () => { if (gone) return; gone = true; clearTimeout(t1); clearTimeout(t2); go(); };
+      let n = 0, gone = false, slow = false; const a0 = aways;
+      const run = () => { if (gone) return; gone = true; clearTimeout(t1); clearTimeout(t2); if (aways !== a0 && hold) hold(go); else go(); };
       const t1 = setTimeout(() => { slow = true; show(n, urls.length); }, T.show), t2 = setTimeout(run, T.prep);
       preload(urls, k => { n = k; if (slow && !gone) show(n, urls.length); }).then(run);
     }
@@ -172,22 +174,22 @@
     /* 读 times 遍。每一遍都真的出声了才调 ok；没出声先自动修一次再读，还不行就停住，调 fail。
        中途被停掉、换成读别的，两个都不调。wait(true/false)：正在等录音下载 */
     function read(it, times, cb) {
-      stop(); const my = tok; cb = cb || {};
+      stop(); const my = tok; cb = cb || {}; live = true; lost = false;
       (async () => {
         for (let n = 0; n < (times || 1); n++) {
           if (n) { await sleep(it.rep || T.rep); if (my !== tok) return; }
           let r = await once(it, my, cb); if (!r) return;
           if (r.why) { soft(); await sleep(T.again); if (my !== tok) return; r = await once(it, my, cb); if (!r) return; }
-          if (r.why) { if (cb.fail) cb.fail(r.why); return; }
+          if (r.why) { live = false; if (cb.fail) cb.fail(r.why); return; }
         }
-        if (cb.ok) cb.ok();
+        live = false; if (cb.ok) cb.ok();
       })();
     }
 
     /* ---------- 声音日志：最近 30 次，只存在这台设备上，不进备份 ---------- */
     const logs = () => { try { const a = JSON.parse(env.store.getItem(LOG)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
     const note = x => { try { env.store.setItem(LOG, JSON.stringify(logs().concat(x).slice(-KEEP))); } catch (e) {} };
-    return { read, stop, tap, fix, away, back, preload, prep, logs, CAN };
+    return { read, stop, tap, fix, away, back, lost: () => lost, preload, prep, logs, CAN };
   }
   return { makeVoice };
 });

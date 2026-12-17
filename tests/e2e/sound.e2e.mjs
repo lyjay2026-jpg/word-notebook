@@ -2,6 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { ROOT, serve, launch, open, until } from './kit.mjs';
 
@@ -96,7 +97,7 @@ test('语文：以前选了「手机自带」的，打开后换回录音；声�
 
 test('语文：有真人录音的先放真人的；真人的放不出来，换合成的，不会没声音', { timeout: 6e4 }, async () => {
   for (const broken of [false, true]) {
-    reset(); const p = await openYw(yw()); await p.route('**/audio-override/list.json', r => r.fulfill({ json: ['学校'] })); await p.route('**/audio-override/*.m4a', r => broken ? r.fulfill({ status: 404 }) : r.fulfill({ path: M4A, contentType: 'audio/mp4' }));
+    reset(); const p = await openYw(yw()); await p.route('**/audio/manifest.json', async r => { const m = JSON.parse(readFileSync(join(ROOT, 'audio/manifest.json'), 'utf8')); m.override = { 学校: m.words.学校 }; await r.fulfill({ json: m }); }); await p.route('**/audio-override/*.m4a?v=*', r => broken ? r.fulfill({ status: 404 }) : r.fulfill({ path: M4A, contentType: 'audio/mp4' }));
     await p.reload(); await p.waitForTimeout(400); await goYw(p); await until(async () => (await heard(p)).length === 6, 4e4, '6 个词'); assert.deepEqual(await heard(p), L1);
     assert.deepEqual((await p.logs()).filter(x => x.ok).map(x => x.k), broken ? Array(6).fill('录音') : ['录音', '真人录音', '录音', '录音', '录音', '录音']); await p.context().close();
   }
@@ -137,6 +138,60 @@ for (const [name, page, store] of [['英语单词', 'index.html', word('paper')]
     await until(async () => (await heard(p)).length === 4, 4e4, '4 个都读完'); assert.equal(new Set(await heard(p)).size, 4); assert.deepEqual(p.errs, []); await p.context().close();
   });
 }
+
+test('声音日志顶上写着网址、网页版本、录音版本：截图一看就知道是不是新的', { timeout: 6e4 }, async () => {
+  reset(); const YW = createRequire(import.meta.url)(join(ROOT, 'js/yuwen-core.js')), rv = YW.recVer(YW.readManifest(JSON.parse(readFileSync(join(ROOT, 'audio/manifest.json'), 'utf8'))));
+  for (const page of ['yuwen.html', 'index.html', 'juzi.html']) {
+    const p = await open(B, W.url + page + '?today=' + DAY, {}, { width: 390, height: 844 }); await p.act('tab', `[data-v="${page === 'yuwen.html' ? 'set' : 'settings'}"]`); for (let i = 0; i < 5; i++) await p.locator('[data-sndlog]').click();
+    const t = await p.text('#sndlog'), ver = await p.evaluate(() => document.querySelector('meta[name=ver]').content); assert.ok(t.includes(new URL(W.url).host + '/' + page), page); assert.ok(t.includes('网页版本 ' + ver), page); assert.ok(!t.includes('today='), '网址后面的不写');
+    if (page === 'yuwen.html') assert.ok(t.includes('录音版本 ' + rv), t); assert.ok(await p.evaluate(() => document.querySelector('#sndlog').scrollWidth <= innerWidth + 1), '不横向溢出'); assert.deepEqual(p.errs, []); await p.context().close();
+  }
+});
+
+// ---- 读到一半离开、准备声音时离开（2026-12-17） ----
+const cutOff = p => p.getByText('刚才没读完'), playing = (p, n) => until(async () => (await p.evaluate(() => T.played)) >= n, 1e4, '正在读');
+const leave = async (p, ms = 800) => { await p.evaluate(() => T.leave(true)); await sleep(ms); await p.evaluate(() => T.leave(false)); await sleep(200); };
+const PH = JSON.parse(readFileSync(join(ROOT, 'data/english-3a-guina.json'), 'utf8')).units[0].phrases.slice(0, 4).map(x => [x.w, x.m]);   // 归纳纸上的短语有自己的录音，才会有「正在准备声音」
+const phrase = (gap, mode = 'paper') => { const o = structuredClone(word(mode)), k = 'danci-xiaoben-v1'; o[k].settings.gap = gap; PH.forEach(([w, m], i) => Object.assign(o[k].words['w' + i], { w, m })); return o; };
+const juzi = gap => { const o = structuredClone(sent); o['juzi-v1'].settings.gap = gap; return o; };
+const PAGES3 = [['语文', 'yuwen.html', gap => yw({ gap, reps: 2 }), goYw], ['英语单词', 'index.html', phrase, p => p.act('goRev')], ['英语句子', 'juzi.html', juzi, p => p.act('goRev')]];
+
+for (const [name, page, store, go] of PAGES3) {
+  test(`${name}：隔 0 秒，读到一半切出去再回来：显示「再读一遍」，点了就读，还是这个词；读完了才走的不提示`, { timeout: 6e4 }, async () => {
+    reset(); const p = await open(B, W.url + page + '?today=' + DAY, store(0)); await p.waitForTimeout(400); await go(p);
+    await playing(p, 1); await leave(p); assert.ok(await cutOff(p).isVisible(), '提示没读完'); assert.equal(await num(p), 1); const n = await p.evaluate(() => T.played); await sleep(1500); assert.equal(await p.evaluate(() => T.played), n, '没点之前不自己读');
+    await p.getByText('🔊 再读一遍').click(); await until(async () => (await heard(p)).length >= 1, 8000, '读出来'); await sleep(300); assert.equal(await cutOff(p).count(), 0, '读了就不再提示'); assert.equal(await num(p), 1);
+    await leave(p); assert.equal(await cutOff(p).count(), 0, '读完了才走的'); assert.deepEqual(p.errs, []); await p.context().close();
+  });
+
+  test(`${name}：「正在准备声音」时切出去：不在后台自己往下报；回来点一下，从第 1 个开始一个不漏`, { timeout: 9e4 }, async () => {
+    reset(); const p = await open(B, W.url + page + '?today=' + DAY, store(1)); await p.waitForTimeout(400); W.net.mode = 'slow'; await go(p); await until(() => p.getByText('正在准备声音').isVisible(), 5000, '正在准备');
+    await p.evaluate(() => T.leave(true)); W.net.mode = 'ok'; await sleep(name === '语文' ? 18000 : 1500); assert.equal(await p.evaluate(() => T.played), 0, '切出去的时候一声也不读'); assert.equal(await num(p), 0);
+    await p.evaluate(() => T.leave(false)); const b = p.getByText('接着开始'); await until(() => b.isVisible(), 2e4, '「接着开始」'); assert.match(await p.text('#ses'), /声音准备好了/); await sleep(1000); assert.equal(await p.evaluate(() => T.played), 0, '回来了也等点一下');
+    await b.click(); const all = name === '语文' ? 6 : 4, uniq = async () => [...new Set(await heard(p))]; await until(async () => (await uniq()).length === all, 5e4, '全部读完'); if (name === '语文') assert.deepEqual(await uniq(), L1); assert.deepEqual(p.errs, []); await p.context().close();
+  });
+}
+
+for (const [name, page, store, go] of PAGES3) test(`${name}：准备声音时离开、回来退出、马上开始另一轮：旧的那轮准备好了，不会盖住新的`, { timeout: 6e4 }, async () => {
+  reset(); const p = await open(B, W.url + page + '?today=' + DAY, store(0)); await p.waitForTimeout(400); W.net.mode = 'slow'; await go(p); await until(() => p.getByText('正在准备声音').isVisible(), 5000, '正在准备');
+  await p.evaluate(() => { T.leave(true); T.leave(false); }); await p.act('quit'); W.net.mode = 'ok'; await go(p);
+  await p.evaluate(() => { T.over = 0; new MutationObserver(() => { if (/声音准备好了/.test(document.querySelector('#ses').textContent)) T.over++; }).observe(document.querySelector('#ses'), { childList: true, subtree: true }); });   // 一闪而过也算
+  await until(async () => (await heard(p)).length >= 1, 2e4, '新的一轮开始读'); await sleep(1500); assert.equal(await p.evaluate(() => T.over), 0, '旧的一轮盖上来过'); assert.equal(await num(p), 1); assert.deepEqual(p.errs, []); await p.context().close();
+});
+
+test('语文：自动报到最后一个词，读到一半切出去再回来：也有「再读一遍」', { timeout: 6e4 }, async () => {
+  reset(); const p = await openYw(yw({}, L1.slice(0, 2))); await goYw(p); await until(async () => (await num(p)) === 2 && (await p.evaluate(() => T.played)) === 2, 2e4, '正在读最后一个'); await leave(p);
+  assert.ok(await cutOff(p).isVisible()); await p.getByText('🔊 再读一遍').click(); await until(async () => (await heard(p)).length === 2, 8000, '读完'); assert.deepEqual(p.errs, []); await p.context().close();
+});
+
+test('语文：田字格里写，读到一半切出去再回来：有「再读一遍」，写过的字还在', { timeout: 6e4 }, async () => {
+  reset(); const p = await openYw(yw({ write: 'screen', reps: 2 }), { width: 390, height: 844 }); await goYw(p); await playing(p, 1); await leave(p); assert.ok(await cutOff(p).isVisible()); assert.ok(await p.locator('#hw svg').count(), '格子还在'); await p.context().close();
+});
+
+test('英语单词：打字，读到一半切出去再回来有提示，打的字还在；打对了往下走，提示不带到下一个词', { timeout: 6e4 }, async () => {
+  reset(); const p = await open(B, W.url + 'index.html?today=' + DAY, phrase(0, 'type'), { width: 390, height: 844 }); await p.waitForTimeout(400); await p.act('goRev'); await playing(p, 1); await p.keyboard.type('a');
+  await leave(p); assert.ok(await cutOff(p).isVisible()); assert.equal(await p.text('#typed'), 'a', '打的字还在'); await p.act('idk'); await sleep(200); assert.equal(await cutOff(p).count(), 0); assert.deepEqual(p.errs, []); await p.context().close();
+});
 
 test('英语单词：屏幕上打字，没声音也有提示，点一下能再读；打对了照样往下', { timeout: 9e4 }, async () => {
   reset(); const p = await open(B, W.url + 'index.html?today=' + DAY, word('type'), { width: 390, height: 844 }); let yd = 'off';

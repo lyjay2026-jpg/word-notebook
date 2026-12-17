@@ -172,6 +172,19 @@ test('日志：只留最近 30 次，记下哪种声音、有没有出声、用�
   assert.deepEqual([g[0].k, g[0].ok, typeof g[0].ms, g[0].p], ['录音', true, 'number', 'test']);
 });
 
+test('读到一半切出去：告诉页面这个词没读完；读完了再切出去、或者自己停的，不算', async () => {
+  const P = ipad(); P.tap(); P.V.read(P.item('a'), 2, {}); await sleep(3); P.V.away(); assert.equal(P.V.lost(), true, '第 1 遍读到一半');
+  P.V.stop(); assert.equal(P.V.lost(), true, '页面接着调 stop，不会忘掉'); P.V.back(); P.tap(); assert.equal(await P.read('a'), '读完了'); P.V.away(); assert.equal(P.V.lost(), false, '读完了才走的');
+  P.V.back(); P.tap(); P.V.read(P.item('b'), 1, {}); await sleep(1); P.V.stop(); P.V.away(); assert.equal(P.V.lost(), false, '自己停的');
+});
+
+test('准备录音的时候切出去过：准备好了也不开始，等点一下；没切出去就直接开始', async () => {
+  const P = ipad(); P.tap(); let went = 0, held = null; const urls = ['audio/a.m4a', 'audio/b.m4a'];
+  P.V.prep(urls, () => {}, () => went++, go => { held = go; }); P.V.away(); await sleep(20); assert.equal(went, 0); assert.equal(typeof held, 'function');
+  P.V.back(); await sleep(20); assert.equal(went, 0, '回来了也等点一下'); held(); assert.equal(went, 1);
+  held = null; P.V.prep(['audio/c.m4a'], () => {}, () => went++, go => { held = go; }); await sleep(20); assert.equal(went, 2); assert.equal(held, null);
+});
+
 const has = (h, re, msg) => assert.ok(re.test(h), msg + '：少了 ' + re), not = (h, re, msg) => assert.ok(!re.test(h), msg + '：不该有 ' + re);
 test('三个听写页都走 js/voice.js，不再自己建播放器、自己调设备朗读', () => {
   for (const f of ['index.html', 'juzi.html', 'yuwen.html']) {

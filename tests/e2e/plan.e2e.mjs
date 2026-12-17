@@ -70,6 +70,27 @@ test('上个版本排好的安排（组里只记一课）照样接着用', { tim
   await p.act('goDay'); assert.deepEqual(await write(p), ws); assert.equal((await p.get(YK)).groups[0].due, '2026-12-15'); assert.deepEqual(p.errs, []); await p.context().close();
 });
 
+// 学过前几课、待学的空了（以前一课一课加的，或者清空过）
+const ranOut = n => { const o = structuredClone(blank), ws = LES.slice(0, n).flatMap(l => l.words.map(x => x[0])); Object.assign(o[YK], { seq: 2, stars: 9, groups: [{ id: 'g1', date: '2026-12-10', l: '1', ls: LES.slice(0, n).map(l => l.id), ws, stage: 2, last: '2026-12-12', due: '2026-12-14', hist: [{ d: '2026-12-10', r: ws.length, n: ws.length }] }], err: { 山坡: { n: 1, ok: 2, okAt: '2026-12-13', at: '2026-12-09', l: '1' } }, log: [{ d: '2026-12-12', n: ws.length, bad: 0, m: 'listen', w: 'paper', k: 'rev', gd: '2026-12-10', rd: 2 }] }); return [o, ws]; };
+test('学过几课、待学的空了：今天的复习照样在最上面，下面一步把后面的课接着排好', { timeout: 6e4 }, async () => {
+  const [store, ws] = ranOut(2), p = await openYw('2026-12-14', store); assert.match(await p.text('.day0'), new RegExp(`到期复习 ${ws.length} 个`));
+  assert.match(await p.text('.ob'), /新词用完了.*从哪一课开始/); assert.equal(await p.locator('#from').inputValue(), LES[2].id, '默认接着上次学到的地方'); assert.ok(await p.evaluate(() => document.querySelector('.day0').compareDocumentPosition(document.querySelector('.ob')) & 4), '复习在上面');
+  assert.match(await p.text('#fromtip'), new RegExp(`一共 ${250 - ws.length} 个新词`)); await p.act('setup'); const s = await p.get(YK);
+  assert.equal(s.queue.length, 250 - ws.length); assert.ok(s.queue.every(x => !ws.includes(x.w)), '学过的不再当新词'); assert.equal(s.groups.length, 1); assert.deepEqual([s.stars, s.log.length, s.err.山坡.n], [9, 1, 1]);
+  assert.equal(await p.locator('.ob').count(), 0); assert.match(await p.text('.day0'), /今天的新词 10 个/); assert.deepEqual(p.errs, []); await p.context().close();
+});
+test('待学的空了：选到一课后面都学过了，就不让点；全部学完了不再出这张卡', { timeout: 6e4 }, async () => {
+  const [store] = ranOut(2); store[YK].groups[0].ws = LES.slice(1).flatMap(l => l.words.map(x => x[0])); let p = await openYw('2026-12-14', store); assert.equal(await p.locator('#from').inputValue(), LES[0].id);
+  await p.locator('#from').selectOption(LES[4].id); assert.match(await p.text('#fromtip'), /都学过了/); assert.ok(await p.locator('[data-a="setup"]').isDisabled());
+  await p.act('tab', '[data-v="list"]'); await p.act('tab', '[data-v="home"]'); assert.ok(await p.locator('[data-a="setup"]').isDisabled(), '去别的标签再回来，还是灰的'); await p.locator('#from').selectOption(LES[0].id); assert.ok(await p.locator('[data-a="setup"]').isEnabled()); assert.deepEqual(p.errs, []); await p.context().close();
+  p = await openYw('2026-12-14', ranOut(LES.length)[0]); assert.equal(await p.locator('.ob').count(), 0); assert.ok(!/去词表加一些/.test(await p.text('#app')), '没有可加的了，就不叫人去加'); assert.deepEqual(p.errs, []); await p.context().close();
+});
+
+test('从后面的课开始、错词本里又有好几个词：照样提醒前面还有没排的', { timeout: 3e4 }, async () => {
+  const o = structuredClone(blank); for (const x of LES[0].words.slice(1)) o[YK].err[x[0]] = { n: 1, ok: 0, okAt: '', at: '2026-12-13', l: '1' };   // 第 1 课只剩 1 个词没练过
+  const p = await openYw('2026-12-14', o); assert.ok(!/前面的课不排/.test(await p.text('#fromtip'))); await p.locator('#from').selectOption(LES[1].id); assert.match(await p.text('#fromtip'), /前面的课不排/); await p.context().close();
+});
+
 test('自己选课听写在词表里，写完不动每天的安排', { timeout: 6e4 }, async () => {
   const p = await openYw('2026-12-14', blank); await p.act('setup'); assert.equal(await p.locator('[data-a="go"]').count(), 0, '首页上没有了');
   await p.act('tab', '[data-v="list"]'); await p.locator('.free summary').click(); assert.match(await p.text('.free'), /自己选课听写 不影响每天的安排/);

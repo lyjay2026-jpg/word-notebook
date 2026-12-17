@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="0b19798b">
+<meta name="ver" content="2b16f63b">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -340,7 +340,7 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 <script src="js/fresh.js?v=35dfe996"></script>
 <script src="js/cheer.js?v=0954f254"></script>
 <script src="js/sound.js?v=00484c7d"></script>
-<script src="js/voice.js?v=84fd87b9"></script>
+<script src="js/voice.js?v=b73bba94"></script>
 <script>
 (() => {
 'use strict';
@@ -631,7 +631,7 @@ function stopSpeak() { if (self.VOICE) VOICE.stop(); }
 // 读 times 遍（默认 1 遍）；每一遍都真的出声了才调 onDone。没声音就停住（S.mute），显示「再读一遍」
 function speak(w, times, onDone, onFail) {
   if (!self.VOICE) return toast('页面没加载完整，刷新一下');
-  if (S) { S.mute = S.load = false; paintSnd(); }
+  if (S) { S.mute = S.load = S.cut = false; paintSnd(); }
   VOICE.read(sayItem(w), times, {
     ok() { if (onDone) onDone(); },
     fail() {
@@ -644,7 +644,7 @@ function speak(w, times, onDone, onFail) {
 }
 function paintSnd() {
   const el = $('#snd'); if (!el || !S) return;
-  el.innerHTML = S.mute ? '<p>声音好像出了点问题</p><button class="btn pri" data-a="say">🔊 再读一遍</button>' : S.load ? '<span>声音加载中…</span>' : '';
+  el.innerHTML = S.mute ? '<p>声音好像出了点问题</p><button class="btn pri" data-a="say">🔊 再读一遍</button>' : S.load ? '<span>声音加载中…</span>' : S.cut && !autoOn() ? '<p>刚才没读完</p><button class="btn pri" data-a="say">🔊 再读一遍</button>' : '';   // cut：读到一半切出去过
 }
 // 开始前先把这一轮的录音下好（js/voice.js 的 prep）。这时候还没开始做，点 ✕ 直接退出
 function prep(urls, go) {
@@ -654,7 +654,13 @@ function prep(urls, go) {
     if (S !== s) return;
     const el = $('#ses'); el.hidden = false; document.body.classList.add('in-ses');
     el.innerHTML = `<div class="s-wrap">${topBar(0, 1, '')}<div class="s-mid mid"><div class="num">正在准备声音</div><div class="hint">${n}/${all}</div></div></div>`;
-  }, () => { if (S !== s) return; S.prep = false; go(); });
+  }, () => { if (S !== s) return; S.prep = false; go(); }, go => { if (S === s) held(go); });   // 已经退出、换了一轮的，不盖上来
+}
+// 准备的时候切出去过：回来点一下再开始（S.prep 还开着，点 ✕ 照样直接退出）
+function held(go) {
+  S.go = go;
+  const el = $('#ses'); el.hidden = false; document.body.classList.add('in-ses');
+  el.innerHTML = `<div class="s-wrap">${topBar(0, 1, '')}<div class="s-mid mid"><div class="num">声音准备好了</div></div><div class="s-bot"><button class="btn big pri s-primary" data-a="prepGo">▶ 接着开始</button></div></div>`;
 }
 // 声音通道归 js/sound.js 管（手机上什么时候能开、被系统停了怎么恢复都在那里）
 if (self.SND) SND.use(() => st.settings.sfx);
@@ -1226,6 +1232,7 @@ function sDone() {
   return h + `</div><div class="s-bot"><button class="btn pri big s-primary" data-a="close">回到今天</button></div>`;
 }
 function drawSes() {
+  S.cut = false;   // 换了画面，上一个「没读完」不带过来
   const el = $('#ses'); el.hidden = false; document.body.classList.add('in-ses');
   el.innerHTML = `<div class="s-wrap">` + ({ learn: sLearn, ready: sReady, test: sTest, paper: sPaper, check: sCheck, done: sDone })[S.phase]() + `</div>`;
   paintLine(); paintSnd(); paintAuto();
@@ -1239,6 +1246,7 @@ const A = {
   goNew() { startNew(); }, goRev(el) { startReview(el.dataset.id); }, goErr() { startErr(); },
   say() { if (!S || S.phase === 'done') return; if (S.phase === 'paper') { if (S.mute) S.paused = false; paperSay(1); } else speak(curItem().w); },   // 本子上：再听一遍，倒数重新开始
   fixSnd() { if (!S || !self.VOICE) return; VOICE.fix(); S.paused = false; if (S.phase === 'paper') paperSay(1); else speak(curItem().w); },   // 声音全部换新的，再读这个词；做到哪都不动
+  prepGo() { const go = S && S.go; if (go) { S.go = null; go(); } },
   autoStop() { if (!S) return; S.paused = true; stopAuto(); paintAuto(); },
   autoGo() { if (!S) return; S.paused = false; if (S.cut) return paperSay(); armAuto(S.left > 0 ? S.left : 0); },
   hear(el) { speak(el.dataset.w); },
@@ -1425,7 +1433,12 @@ $('#picfile').addEventListener('change', e => {
 });
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') e.target.hidden = true; });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (S && S.phase === 'paper' && autoOn()) { S.cut = S.cut || !!S.reading; S.paused = true; S.reading = false; stopAuto(); paintAuto(); } return; }   // 锁屏或切出去：倒数停住；正读着的词（cut）回来重读一遍
+  if (document.hidden) {
+    if (!S || S.prep) return;
+    if (autoOn()) { S.cut = S.cut || !!S.reading; S.paused = true; S.reading = false; stopAuto(); paintAuto(); }   // 锁屏或切出去：倒数停住；正读着的词（cut）回来重读一遍
+    else if (self.VOICE && VOICE.lost()) { S.cut = true; S.reading = false; }   // 不自动报的：回来显示「再读一遍」
+    S.load = false; paintSnd(); return;
+  }
   if (!S) render();
 });
 

@@ -7,6 +7,8 @@
     "audio:yuwen": "echo '朗读音频现在用开源模型生成，步骤见 tools/voice/README.md'",
     "audio:yuwen:tingting": "node tools/make-yuwen-audio.mjs",
     "stamp": "node tools/stamp.mjs",
+    "audio:manifest": "node tools/audio-manifest.mjs",
+    "check:live": "node tools/check-live.mjs",
     "test": "node --test tests/*.test.mjs",
     "e2e": "node --test --test-concurrency=1 tests/e2e/*.e2e.mjs",
     "voice:check": "node tools/voice/tencent.mjs check",

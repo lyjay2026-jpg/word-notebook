@@ -189,3 +189,13 @@ test('三科对功能：每天几个、复习节奏、计划表，英语单词�
     for (const x of ['data-a="per"', 'data-a="preset"', '计划表', 'intervals: [1, 2, 4, 7, 15, 30]', '未来两周']) assert.ok(h.includes(x), `${f} 少了 ${x}`);
   }
 });
+
+test('待学的空了：接着排从哪一课开始（学过的最后一课后面，第一个还有新词的课）', () => {
+  const L = DATA.lessons, g = ids => ({ queue: [], groups: [{ id: 'g1', ws: L.filter(l => ids.includes(l.id)).flatMap(l => l.words.map(x => x[0])) }] }), all = L.map(l => l.id);
+  assert.equal(YW.nextLesson(DATA, { queue: [], groups: [] }), all[0], '什么都没学过：第 1 课');
+  assert.equal(YW.nextLesson(DATA, g(all.slice(0, 3))), all[3], '学了前 3 课：第 4 个');
+  assert.equal(YW.nextLesson(DATA, g([all[5]])), all[6], '从中间学起的：接着往后');
+  assert.equal(YW.nextLesson(DATA, g([all.at(-1)])), all[0], '后面没有了：回到前面没学过的');
+  const half = g([all[0]]); half.groups[0].ws.pop(); assert.equal(YW.nextLesson(DATA, half), all[0], '这一课还剩几个：从这一课接着');
+  assert.equal(YW.nextLesson(DATA, g(all)), '', '全部学过了');
+});

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="cff35a98">
+<meta name="ver" content="4e8180d9">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -266,10 +266,10 @@ details.grp[open] summary{margin-bottom:4px}
 
 <script src="js/fresh.js?v=35dfe996"></script>
 <script src="vendor/hanzi-writer.min.js?v=17b11a1e"></script>
-<script src="js/yuwen-core.js?v=5b016549"></script>
+<script src="js/yuwen-core.js?v=b72038c2"></script>
 <script src="js/cheer.js?v=0954f254"></script>
 <script src="js/sound.js?v=00484c7d"></script>
-<script src="js/voice.js?v=84fd87b9"></script>
+<script src="js/voice.js?v=b73bba94"></script>
 <script>
 (() => {
 'use strict';
@@ -337,9 +337,12 @@ const lesName = id => (LES[id] ? LES[id].name : '');
 
 /* ================= 朗读 =================
    默认：audio/ 里提前生成好的音频（腾讯云语音合成「智兰」按课本拼音读的女声，前后留了空白；怎么生成的见 tools/voice/README.md），
-   每台手机听到的都一样，国内打得开。audio-override/ 里有真人录音的词，先放真人录音。设置里也可以换成有道的中文发音。设备自带的朗读只在录音放不出来时才用。
+   每台手机听到的都一样，国内打得开。audio-override/ 里有真人录音的词，先放真人录音。设置里也可以换成有道的中文发音。
+   用哪个文件、什么版本，都照 audio/manifest.json（格式见 docs/audio.md）：网址带内容哈希，换了录音就是新网址，不会放到存着的旧的。设备自带的朗读只在录音放不出来时才用。
    怎么放、怎么算读完、没声音怎么修，都在 js/voice.js；这里只管每个词用哪段录音。 */
-let WORDSET = new Set(), OVR = new Set();   // OVR：有真人录音的词（audio-override/），比合成的优先
+let WORDSET = new Set(), MAN = null;   // MAN：录音的版本清单，没拿到是 null
+// 清单本身不能用浏览器存着的（no-cache：每次都问服务器有没有新的），不然还是会照旧清单放旧录音
+const loadMan = () => fetch('audio/manifest.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(o => { MAN = YW.readManifest(o) || MAN; if (self.VOICE) VOICE.ver = YW.recVer(MAN); }).catch(() => {});
 let ydFail = 0, ydOffUntil = 0, zhVoice = null;
 // 有的浏览器（比如微信里打开的）没有设备朗读
 const CAN_TTS = !!window.speechSynthesis && 'SpeechSynthesisUtterance' in window;
@@ -363,14 +366,15 @@ function pickVoice() {
   } catch (e) {}
 }
 if (CAN_TTS) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
-const recUrl = w => (WORDSET.has(w) ? (OVR.has(w) ? 'audio-override/' : 'audio/') + YW.audioFile(w) : '');
+const recs = w => (WORDSET.has(w) ? YW.recSrcs(MAN, w).map(x => ({ ...x, pre: true })) : []);   // 先放哪个、放不出来换哪个
+const recUrl = w => (recs(w)[0] || { url: '' }).url;
 // 这个词先放哪个、放不出来换哪个
 function sayItem(w) {
-  const rec = recUrl(w) && { k: OVR.has(w) ? '真人录音' : '录音', url: recUrl(w), pre: true }, syn = OVR.has(w) && rec && { k: '录音', url: 'audio/' + YW.audioFile(w), pre: true };   // 真人录音放不出来，换合成的
+  const rec = recs(w);
   const yd = { k: '有道', url: 'https://dict.youdao.com/dictvoice?le=zh&audio=' + encodeURIComponent(w),
     done: ok => { if (ok) { ydFail = 0; return; } ydBad.add(w); if (++ydFail >= 3) ydOffUntil = Date.now() + 3e4; } };   // 有道连着失败几次，多半是网不好，歇 30 秒再试
-  const rest = (rec || CAN_TTS) && (ydBad.has(w) || Date.now() < ydOffUntil);
-  return { w, srcs: (st.settings.voice === 'yd' ? [rest ? null : yd, rec, syn] : [rec || (rest ? null : yd), syn]).filter(Boolean), tts: { text: w, lang: 'zh-CN', rate: .7, voice: zhVoice } };
+  const rest = (rec.length || CAN_TTS) && (ydBad.has(w) || Date.now() < ydOffUntil);
+  return { w, srcs: (st.settings.voice === 'yd' ? [rest ? null : yd, ...rec] : rec.length ? rec : [rest ? null : yd]).filter(Boolean), tts: { text: w, lang: 'zh-CN', rate: .7, voice: zhVoice } };
 }
 function speaking(on) { document.querySelectorAll('.spk').forEach(b => b.classList.toggle('on', on)); }
 function stopSpeak() { speaking(false); if (self.VOICE) VOICE.stop(); }
@@ -387,6 +391,7 @@ function say(w, times, onDone, onFail) {
 
 // 声音通道归 js/sound.js 管（手机上什么时候能开、被系统停了怎么恢复都在那里）
 if (self.SND) SND.use(() => st.settings.sfx);
+if (self.VOICE) VOICE.ver = '';   // 录音版本，拿到清单再填，声音日志里用
 function beep(kind) {
   if (!self.SND) return;   // 小模块没加载到，只是不响，别的照常
   SND.play(actx => {
@@ -435,7 +440,8 @@ function vHome() {
   let h = `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">语文听写</div><div class="dt">三年级上册 · 词语表</div></div><div class="chips"><span class="chip" title="连续打卡">🔥 ${YW.streak(st.log, today())} 天</span><span class="chip" title="星星">⭐ ${st.stars}</span></div></header>`;
   if (!canSave) h += `<div class="warn">这个浏览器现在存不了进度（可能开了无痕模式）。换成普通模式再用，不然关掉就没了。</div>`;
   if (run) h += `<div class="card resume"><div class="task"><div class="ic">📌</div><div class="tx"><div class="t-title">上次没写完</div><div class="t-sub">${esc(runLabel(run))}${run.day && run.day !== today() ? '（' + dayZh(run.day) + '）' : ''}</div></div></div><div class="row" style="margin-top:12px"><button class="btn pri" style="flex:1" data-a="resume">接着写</button><button class="btn sm" data-a="dropRun">不要了</button></div></div>`;
-  h += has ? todayHtml(YW.tasks(st, DATA, today()), !!run) : setupHtml();
+  if (has) h += todayHtml(YW.tasks(st, DATA, today()), !!run);
+  if (!st.queue.length && (!has || YW.unlearned(DATA, st).length)) h += setupHtml(has);   // 第一次打开，或者待学的空了
   h += `<div class="card"><h3>怎么写</h3>
     <div class="ol">方式</div><div class="seg">${segBtn('mode', 'listen', '🔊 听写')}${segBtn('mode', 'pinyin', '🔤 看拼音写词语')}</div>
     <div class="ol">写在哪</div><div class="seg">${segBtn('write', 'paper', '✏️ 本子上')}${segBtn('write', 'screen', '👆 屏幕田字格')}</div>
@@ -445,14 +451,17 @@ function vHome() {
   return h;
 }
 
-/* 第一次打开：家长选一下从第几课开始，后面的课就全部按课本顺序排好 */
+/* 第一次打开、待学的空了：家长选一下从第几课开始，后面的课就全部按课本顺序排好 */
 let from0 = '';
+const fromId = () => from0 || YW.nextLesson(DATA, st) || DATA.lessons[0].id;
+const noNew = () => YW.unlearned(DATA, st).length > 0 && !YW.setup(DATA, st, fromId(), today()).queue.length;   // 从这一课往后没有新词了：不让点
 function fromTip() {
-  const id = from0 || DATA.lessons[0].id, r = YW.setup(DATA, st, id, today()), old = r.groups.reduce((n, g) => n + g.ws.length, 0), days = Math.ceil(r.queue.length / st.settings.perDay);
-  return `一共 ${r.queue.length} 个新词，每天 ${st.settings.perDay} 个，${days} 天学完（${dayZh(YW.addDays(today(), Math.max(0, days - 1)))}）。${id === DATA.lessons[0].id ? '' : '前面的课不排，想补可以到「词表」里加。'}${old ? `错词本里的 ${old} 个词练过了，不算新词，明天起直接进复习。` : ''}`;
+  const r = YW.setup(DATA, st, fromId(), today()), n = r.queue.length, old = r.groups.slice(st.groups.length).reduce((k, g) => k + g.ws.length, 0), days = Math.ceil(n / st.settings.perDay) - (YW.learnedOn(st, today()) ? 0 : 1);   // days：最后一组在几天后；今天学过新词的，从明天起
+  if (noNew()) return '从这一课往后都学过了，选前面一点的课。';
+  return `一共 ${n} 个新词，每天 ${st.settings.perDay} 个，${Math.ceil(n / st.settings.perDay)} 天学完（${dayZh(YW.addDays(today(), days))}）。${n >= YW.unlearned(DATA, st).length ? '' : '前面的课不排，想补可以到「词表」里加。'}${old ? `错词本里的 ${old} 个词练过了，不算新词，明天起直接进复习。` : ''}`;
 }
-function setupHtml() {
-  return `<div class="card ob"><h3>每天自动安排</h3><p class="tip">每天自动发 ${st.settings.perDay} 个新词，学过的词到日子自动回来复习。</p><label class="ol" for="from">按课本顺序，从哪一课开始</label><select id="from">${DATA.lessons.map(l => `<option value="${esc(l.id)}"${l.id === from0 ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select><p class="tip" id="fromtip" style="margin:8px 0 14px">${fromTip()}</p><div class="row"><button class="btn big pri" data-a="setup">确认，全部排好</button></div></div>`;
+function setupHtml(more) {
+  return `<div class="card ob"><h3>${more ? '新词用完了，接着排' : '每天自动安排'}</h3><p class="tip">每天自动发 ${st.settings.perDay} 个新词，学过的词到日子自动回来复习。</p><label class="ol" for="from">按课本顺序，从哪一课开始</label><select id="from">${DATA.lessons.map(l => `<option value="${esc(l.id)}"${l.id === fromId() ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select><p class="tip" id="fromtip" style="margin:8px 0 14px">${fromTip()}</p><div class="row"><button class="btn big pri" data-a="setup"${noNew() ? ' disabled' : ''}>确认，全部排好</button></div></div>`;
 }
 
 /* 每天的安排：该复习的组、该加练的错词、今天的新词（规则在 js/yuwen-core.js，和背单词一样）。
@@ -482,7 +491,7 @@ function todayHtml(T, busy) {
     return `<div class="card task done"><div class="ic">✓</div><div class="tx"><div class="t-title">${name}</div><div class="t-sub">写对 ${x.n - x.bad}/${x.n} ${'⭐'.repeat(YW.starsFor(x.n, x.bad))}</div></div></div>`;
   }).join('');
   if (T.learnedToday && st.queue.length && !todo.length) h += `<div class="next"><button class="btn sm" data-a="goNew">还想再学一组新词</button></div>`;
-  if (!st.queue.length) h += `<div class="next">待学的新词用完了，<button class="btn ghost sm" data-a="tab" data-v="list">去词表加一些</button></div>`;
+  if (!st.queue.length && !YW.unlearned(DATA, st).length) h += '<div class="next">词表里的新词全部学完了</div>';
   const tm = YW.forecast(st, DATA, t, 2)[1], p = [];
   if (tm.review) p.push('复习 ' + tm.review + ' 个词'); if (tm.fresh) p.push('新词 ' + tm.fresh + ' 个');
   return h + (p.length ? `<div class="next">明天：${p.join(' + ')}</div>` : '');
@@ -679,7 +688,7 @@ function sayThen(w, times) {
 }
 function paintSnd() {
   const el = $('#snd'); if (!el || !S) return;
-  el.innerHTML = S.mute ? '<p>声音好像出了点问题</p><button class="btn big pri" data-a="replay">🔊 再读一遍</button>' : S.load ? '<span>声音加载中…</span>' : '';
+  el.innerHTML = S.mute ? '<p>声音好像出了点问题</p><button class="btn big pri" data-a="replay">🔊 再读一遍</button>' : S.load ? '<span>声音加载中…</span>' : S.cut && !autoOn() ? '<p>刚才没读完</p><button class="btn big pri" data-a="replay">🔊 再读一遍</button>' : '';   // cut：读到一半切出去过
 }
 // 听写开始前，先把这一轮的录音都下载好（js/voice.js 的 prep）。这时候还没开始写，点 ✕ 直接退出
 function prep(go) {
@@ -687,7 +696,12 @@ function prep(go) {
   S.prep = true;
   VOICE.prep(S.list.slice(S.i).map(x => recUrl(x.w)), (n, all) => {
     if (S === s) $('#ses').innerHTML = `<div class="s-wrap">${topBar()}<div class="s-mid"><div class="num">正在准备声音</div><div class="hint">${n}/${all}</div></div><div class="s-bot"></div></div>`;
-  }, () => { if (S !== s) return; S.prep = false; go(); });
+  }, () => { if (S !== s) return; S.prep = false; go(); }, go => { if (S === s) held(go); });   // 已经退出、换了一轮的，不盖上来
+}
+// 准备的时候切出去过：回来点一下再开始（S.prep 还开着，点 ✕ 照样直接退出）
+function held(go) {
+  S.go = go;
+  $('#ses').innerHTML = `<div class="s-wrap">${topBar()}<div class="s-mid"><div class="num">声音准备好了</div></div><div class="s-bot"><button class="btn big pri s-primary" data-a="prepGo">▶ 接着开始</button></div></div>`;
 }
 function armAuto(left) {
   stopAuto();
@@ -890,7 +904,7 @@ const A = {
   },
   nextStep() { closeSes(true); A.goDay(); },   // 接着用同一条返回记录
   setup() {
-    const r = YW.setup(DATA, st, from0 || DATA.lessons[0].id, today());
+    const r = YW.setup(DATA, st, fromId(), today());
     st.queue = r.queue; st.groups = r.groups; st.seq = r.seq; from0 = ''; save(); render(true);
   },
   lookOk() { stopSpeak(); S.phase = 'q'; mixUp(); prep(showWord); },
@@ -926,6 +940,7 @@ const A = {
   // 听写界面
   replay() { stopAuto(); if (S.mute) S.paused = false; sayThen(S.list[S.i].w, 1); },   // 再听一遍：倒数重新开始
   fixSnd() { if (!S || S.phase !== 'q') return; stopAuto(); S.paused = false; VOICE.fix(); sayThen(S.list[S.i].w, 1); },   // 声音全部换新的，再读这个词；写到哪都不动
+  prepGo() { const go = S.go; S.go = null; if (go) go(); },
   autoStop() { S.paused = true; stopAuto(); paintAuto(); },
   autoGo() { S.paused = false; if (S.cut) return sayThen(S.list[S.i].w, st.settings.reps); armAuto(S.left > 0 ? S.left : 0); },
   peek() { S.peek = !S.peek; $('#sw').classList.toggle('showpy', S.peek); $('#ses .peekb').textContent = S.peek ? '藏起拼音' : '听不清？看拼音'; },
@@ -969,9 +984,12 @@ document.addEventListener('keydown', e => {
   const b = $('#ses .s-primary'); if (b) { e.preventDefault(); b.click(); }
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { if (!S && view !== 'set') render(); return; }   // 隔天再打开：换成今天的任务
+  if (!document.hidden) { if (!S) { loadMan(); if (view !== 'set') render(); } return; }   // 隔天再打开：换成今天的任务；录音换了新的，也跟着换
   stopSpeak();
-  if (S && S.phase === 'q' && !S.prep && autoOn()) { S.cut = S.cut || !!S.reading; S.paused = true; S.reading = false; stopAuto(); paintAuto(); }   // 切出去或锁屏：倒数停住，回来点「接着」；正读着的词（cut）会重读一遍
+  if (!S || S.phase !== 'q' || S.prep) return;
+  if (autoOn()) { S.cut = S.cut || !!S.reading; S.paused = true; S.reading = false; stopAuto(); paintAuto(); }   // 切出去或锁屏：倒数停住，回来点「接着」；正读着的词（cut）会重读一遍
+  else if (self.VOICE && VOICE.lost()) { S.cut = true; S.reading = false; }   // 不自动报的：回来显示「再读一遍」
+  S.load = false; paintSnd();
 });
 // 家长填的数字：边打边存；离开输入框时把超出范围的改回范围里
 const NUM = typeof YW === 'undefined' ? {} : { reps: YW.REPS, gap: YW.GAP };
@@ -982,7 +1000,7 @@ document.addEventListener('input', e => {
   if (v != null) { st.settings[k] = v; save(); updTip(); }
 });
 document.addEventListener('change', e => {
-  if (e.target.id === 'from') { from0 = e.target.value; $('#fromtip').textContent = fromTip(); return; }
+  if (e.target.id === 'from') { from0 = e.target.value; $('#fromtip').textContent = fromTip(); $('[data-a="setup"]').disabled = noNew(); return; }
   if (e.target.id === 'iv') { if (e.target.value.trim()) setIntervals(e.target.value); return; }
   const k = e.target.dataset && e.target.dataset.n; if (!NUM[k]) return;
   const raw = YW.numIn(e.target.value, 0, 1e6), v = YW.numIn(e.target.value, NUM[k][0], NUM[k][1]);
@@ -997,10 +1015,9 @@ document.addEventListener('change', e => {
 if (typeof HanziWriter === 'undefined' || typeof YW === 'undefined' || typeof VOICE === 'undefined') {
   $('#app').innerHTML = '<div class="warn">页面没加载完整，检查一下网络再刷新。</div>';
 } else {
-  // 真人录音的清单拿不到也没关系，就都用合成的
-  const ovr = fetch('audio-override/list.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : [])).catch(() => []);
-  fetch('data/yuwen-g3-shang-ciyu.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
-    ovr.then(ws => { if (Array.isArray(ws)) OVR = new Set(ws); });
+  // 等一下录音清单，最多 3 秒；拿不到也照样用，按老办法用文件名
+  const man = Promise.race([loadMan(), new Promise(r => setTimeout(r, 3000))]);
+  fetch('data/yuwen-g3-shang-ciyu.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => man.then(() => d)).then(d => {
     DATA = d; LES = {}; d.lessons.forEach(l => { LES[l.id] = l; });
     WORDSET = new Set(YW.allWords(d).map(x => x.w));
     if (!['tt', 'yd'].includes(st.settings.voice)) st.settings.voice = 'tt';   // 以前选了「手机自带」的，换回录音

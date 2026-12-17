@@ -14,8 +14,9 @@ const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 // net.mode：ok 正常，off 断线，404 找不到，slow 一直不回。只影响录音
 // net.patch(路径, 内容)：假装线上换了新文件；net.age：让浏览器把文件存多少秒（GitHub Pages 是 600）
 export async function serve() {
-  const net = { mode: 'ok', hits: 0, patch: null, age: 0 };
+  const net = { mode: 'ok', hits: 0, patch: null, age: 0, log: [] };   // log：服务器收到的每个网址（浏览器用存着的，就不会来问）
   const srv = http.createServer((q, r) => {
+    net.log.push(q.url.slice(1));
     const f = join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')), ext = extname(f);
     if (ext === '.m4a') { net.hits++; if (net.mode === 'off') return q.socket.destroy(); if (net.mode === 'slow') return; if (net.mode === '404') { r.writeHead(404); return r.end(); } }
     if (!f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
@@ -56,8 +57,11 @@ function ipad() {
 }
 
 export const launch = () => webkit.launch();
+// 带硬盘缓存的浏览器，和真的 Safari 一样：关掉再开，存着的文件还在。平时测试用的是临时的，录音不进缓存
+export const launchDisk = dir => webkit.launchPersistentContext(dir, VIEW());
+const VIEW = size => ({ viewport: size || { width: 820, height: 1180 }, hasTouch: true, locale: 'zh-CN' });
 export async function open(browser, url, store = {}, size) {
-  const cx = await browser.newContext({ viewport: size || { width: 820, height: 1180 }, hasTouch: true, locale: 'zh-CN' });
+  const cx = browser.newContext ? await browser.newContext(VIEW(size)) : browser;   // 也可以直接给一个 launchDisk 开的
   const p = await cx.newPage(), errs = []; p.errs = errs;
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await p.addInitScript(ipad);
