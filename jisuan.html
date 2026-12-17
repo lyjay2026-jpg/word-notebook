@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="ver" content="848d1073">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="计算练习">
+<meta name="theme-color" content="#FFF7E8">
+<title>数学 · 计算练习</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --paper:#FFF7E8; --ink:#23304A; --muted:#596983; --soft:#EFE6D3; --pri:#FF9A4D; --warm:#FFE9C7;
+  --ok:#147747; --okbg:#DFF5E8; --sky:#E1F1FF; --blue:#215E99;
+  --zh:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --round:"Yuanti SC","YouYuan",var(--zh);
+  --num:"SF Pro Rounded",ui-rounded,"Arial Rounded MT Bold",var(--round);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body,h1,h2,h3,p{margin:0}
+body{font:18px/1.5 var(--zh);color:var(--ink);background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;-webkit-text-size-adjust:100%}
+h1,h2,h3,button,.btn,.pill{font-family:var(--round);font-weight:700}
+h1{font-size:clamp(36px,5.6vw,52px);line-height:1.25;letter-spacing:.05em;margin:12px 0 6px}
+h2{font-size:25px;line-height:1.3}
+button,a{font-size:inherit;color:inherit;touch-action:manipulation;cursor:pointer;text-decoration:none}
+button,.card,.btn,.pill,.bar{border:2px solid var(--ink);background:white}
+button,.btn,.pill,.between,header,.time,.ans,.work{display:flex;align-items:center;justify-content:center;gap:10px}
+button,.btn{padding:0 12px;min-height:48px}
+button:active,.btn:active{transform:translateY(2px);box-shadow:none}
+button:disabled{background:#F3EAD9;color:#746F69;box-shadow:0 2px var(--ink);cursor:default}
+.btn,.card{border-radius:20px;box-shadow:0 4px var(--ink)}
+.btn{border-radius:15px}
+.primary{background:var(--pri);font-size:23px;min-height:64px;width:100%}
+.round{border-radius:50%;width:50px;height:50px;padding:0}
+.pill{border-radius:40px;padding:6px 16px;min-height:48px;gap:6px;font-size:18px}
+header{width:100%;gap:16px;padding:4px 0}
+.grow,.bar{flex:1}
+.bar{border-radius:99px;overflow:hidden;height:20px}
+.bar div{background:#65D396;height:100%;border-radius:99px}
+.count{font:700 21px var(--num);white-space:nowrap}
+.between{justify-content:space-between}
+#app{max-width:1120px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 4vw calc(20px + env(safe-area-inset-bottom))}
+[data-view]{min-height:calc(100vh - 36px);min-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column}
+[data-view=home],[data-view=done]{max-width:760px;margin:auto}
+#warn{text-align:center;background:#FFE4E2;font-weight:700}
+#warn:not([hidden])+#app [data-view]{min-height:calc(100dvh - 80px)}
+.welcome{width:100%;margin:auto;padding:12px 0}
+.hero{display:flex;align-items:center;justify-content:space-between;padding:0 4% 20px}
+.book{width:32%;max-height:190px;flex-shrink:0}
+.tag{display:inline-flex;align-items:center;border-radius:40px;background:var(--sky);color:#255689;font-size:17px;font-weight:700;padding:5px 15px}
+.hero .tag{border:2px solid var(--ink);color:var(--ink);transform:rotate(-2deg)}
+.hero p{font-size:21px;font-weight:600}
+.daily,.results{padding:clamp(20px,3.5vw,34px)}
+.time,.status,.foot{font-weight:600;color:var(--muted)}
+.time{gap:6px}
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 28px}
+.group{background:var(--warm);border-radius:15px;padding:15px 0 11px;display:grid;justify-items:center;gap:4px}
+.group b{font:800 32px/1 var(--num);height:42px;display:grid;align-items:center}
+.c1{background:#DFF0FF}.c2{background:#DFF5E8}.c3{background:#FFE4E2}
+.group strong{font-size:20px}
+.group span{font-size:17px}
+.foot{font-size:17px;text-align:center;margin-top:15px}
+.results{text-align:center;max-width:620px;margin:auto}
+.stars{display:flex;gap:16px;align-items:center;justify-content:center}
+.stars svg{width:70px;height:70px}
+.stars span:nth-child(2){transform:translateY(-9px) scale(1.12)}
+.stars .off{filter:grayscale(1);opacity:.25}
+.cheer,.ok{color:var(--ok);font:700 22px/1.5 var(--round)}
+.score{font-size:21px;margin:20px 0}
+.score b{font:700 28px var(--num)}
+.again{background:var(--sky);border-radius:15px;padding:14px 10px;margin-bottom:24px}
+.again p{margin-top:4px}
+.practice{display:grid;grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);align-items:center;gap:4vw;margin:auto 0;padding:12px 0;width:100%}
+.sheet{display:flex;flex-direction:column;gap:16px;padding:20px;height:min(580px,76vh);height:min(580px,76dvh)}
+.status{font-size:17px}
+.paper{min-height:0;flex:1;display:grid;place-items:center;border-radius:14px;border:1px solid #D4E6F3;background-color:#F8FCFF;background-image:linear-gradient(#E3EFF880 1px,transparent 1px),linear-gradient(90deg,#E3EFF880 1px,transparent 1px);background-size:24px 24px}
+.paper,.choices,.digits,.operators{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.sum{font-size:clamp(48px,6.6vw,68px);text-align:center}
+.ans{font-size:.85em;margin-top:14px}
+.ans small{font:600 25px var(--zh)}
+.filled{color:var(--blue)}
+.blank{display:inline-flex;min-width:2.2em;min-height:1.35em;align-items:center;justify-content:center;background:white;border:2px dashed #93AEC8;border-radius:12px;vertical-align:middle;line-height:1.1;padding:0 .12em}
+.blank.current{background:#FFF0D2;border:3px solid #E87921;color:var(--ink);box-shadow:0 0 0 4px #FFDEAB70}
+.grid{--u:min(5.4vh,48px);--u:min(5.4dvh,48px);display:grid;grid-template-columns:repeat(5,var(--u));grid-auto-rows:var(--u);font-size:calc(var(--u)*.78);line-height:1;transform:translateX(calc(var(--u)*-.32))}
+.grid.mul{--u:min(7.6vh,64px);--u:min(7.6dvh,64px)}
+.cell{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap}
+.cell .blank{width:calc(100% - 5px);min-width:0;min-height:0;height:calc(100% - 5px);border-radius:8px;padding:0;font-size:.9em;line-height:1;border-width:2px}
+.cell .blank.current{box-shadow:none}
+.cell .blank.long{font-size:.5em}
+.cell .blank.current{font-variant-numeric:tabular-nums}
+.grid.div{grid-template-rows:repeat(var(--rows),var(--u))}
+.carry{font-size:.7em;color:var(--blue)}
+.rule{border-bottom:3px solid var(--ink)}
+.bracket{border-top:3px solid var(--ink);position:relative}
+.bracket:before{content:'';position:absolute;top:-3px;bottom:0;right:100%;width:calc(var(--u)*.3);border-right:3px solid var(--ink);border-radius:0 0 100% 0}
+.lines{font-size:clamp(32px,4.15vw,46px);display:grid;gap:24px;white-space:nowrap}
+.lines em{font-style:normal;background:var(--warm);border-radius:9px;color:#9F4600}
+.lines .blank{font-size:.9em}
+.story{padding:22px;width:100%;max-width:560px}
+.story>p:first-child{font:700 25px/1.75 var(--zh);text-align:left;text-wrap:balance}
+.story .question{display:inline-block;max-width:100%}
+.work{margin-top:26px;font-size:clamp(25px,3vw,32px);flex-wrap:wrap;gap:7px}
+.work small{font-size:21px}
+.reply{margin-top:18px;font:700 21px/1.55 var(--zh);text-align:center}
+.reply .blank{margin:0 3px;min-width:1.75em}
+.reply .filled{padding:0 .1em}
+.work .blank{min-height:1.6em}
+.work .wide{min-width:6em}
+.desk{display:flex;flex-direction:column;gap:20px}
+.cue h3{font-size:23px;line-height:1.35}
+.hint{font-size:18px;color:#893F0D;font-weight:600;margin-top:8px;background:#FFE8C8;border-radius:12px;padding:9px 13px}
+.pad{display:grid;gap:15px}
+.digits,.operators,.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.digits button,.operators button,.choices button{font-family:var(--num);font-size:31px;height:clamp(52px,8.1vh,72px);height:clamp(52px,8.1dvh,72px);box-shadow:0 3px var(--ink)}
+.digits button:nth-child(10){grid-column:span 2}
+.digits .del{background:#F5EDDE}
+.operators{grid-template-columns:repeat(4,1fr)}
+.operators button{height:52px}
+.operators button:enabled{background:var(--sky)}
+.choices{grid-template-columns:1fr;gap:18px}
+.units{grid-template-columns:repeat(3,1fr)}
+.ok{font-size:26px;text-align:center;padding:24px 8px;border:2px solid var(--ok);background:var(--okbg);border-radius:18px}
+.ok p{font-family:var(--num);margin-top:6px}
+@media (orientation:portrait), (max-width:760px){
+  #app{max-width:760px}
+  .practice{grid-template-columns:100%;gap:24px}
+  .sheet{height:clamp(310px,41vh,510px);height:clamp(310px,41dvh,510px);padding:16px 20px;gap:12px}
+  .practice[data-mode=formula] .sheet{height:32vh;height:32dvh}
+  .practice[data-mode=formula] .story{padding:8px 16px}
+  .grid{--u:min(3.85vh,50px);--u:min(3.85dvh,50px)}
+  .grid.mul{--u:min(6vh,65px);--u:min(6dvh,65px)}
+  .desk{width:100%;max-width:590px;justify-self:center;gap:14px;text-align:center}
+  .digits button,.operators button{height:clamp(48px,5.65vh,68px);height:clamp(48px,5.65dvh,68px)}
+  .operators button{height:48px}
+  .choices{grid-template-columns:repeat(2,1fr)}
+  .units{grid-template-columns:repeat(3,1fr)}
+  .lines{font-size:42px}
+  .sum{font-size:64px}
+  .story{max-width:600px}
+  .work{font-size:32px}
+  .cue h3{font-size:22px}
+  .hint{margin:6px 0 0;padding:7px 10px}
+  .daily{padding:30px}
+  .hero{padding-bottom:32px}
+}
+@media(max-height:700px),(orientation:portrait) and (max-height:949px){
+  #app{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  [data-view]{min-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  .practice,.welcome{padding:6px 0}
+  .book{max-height:145px}
+  .daily,.results{padding:20px}
+  .hero{padding-bottom:12px}
+  .groups{margin:14px 0 18px}
+  .desk,.pad,.digits{gap:10px}
+  .primary{min-height:54px}
+  .cue h3{font-size:21px}
+  .hint{font-size:17px;padding:6px 9px}
+  .digits button,.operators button{min-height:46px;height:48px}
+}
+@media(orientation:portrait) and (max-height:949px){
+  .practice{gap:12px}
+  .sheet{height:40dvh}
+  .grid{--u:min(3.6dvh,40px)}
+  .practice[data-mode=formula] .story>p:first-child{font-size:22px;line-height:1.45}
+  .practice[data-mode=formula] .work{margin-top:10px}
+}
+</style>
+</head>
+<body>
+<div id="warn" hidden>这次进度存不下来，请告诉家长。</div>
+<div id="app"><main class="welcome">正在准备今天的练习…</main></div>
+<script src="js/fresh.js?v=35dfe996"></script>
+<script src="js/shuxue-core.js?v=ff079a9b"></script>
+<script src="js/cheer.js?v=0954f254"></script>
+<script src="js/sound.js?v=00484c7d"></script>
+<script>
+'use strict';
+const KEY = 'jisuan-v1';
+const $ = s => document.querySelector(s);
+const esc = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+const int = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+const pick = (r, a) => a[int(r, 0, a.length - 1)];
+const calc = (a, op, b) => op === '×' ? a*b : op === '÷' ? Math.floor(a/b) : op === '+' ? a+b : a-b;
+const opText = (a, op, b) => `${a} ${op} ${b}`;
+const places = ['个', '十', '百'];
+let config;
+
+// 每道题保留原始数字。出题和竖式分步各自计算，复习时换数字，保留考点。
+function oral(r, type, week) {
+  const op = /[DR]$/.test(type) ? '÷' : '×';
+  let a, b = int(r, 2, 9);
+  if (type === 'two') {
+    a = int(r, 1, week === 1 ? 3 : 9) * 10 + int(r, 1, 9);
+  } else if (type === 'twoR' || type === 'twoD') {
+    const rem = type === 'twoR' ? int(r, 1, b - 1) : 0;
+    do { a = int(r, Math.ceil((11-rem)/b), Math.floor((99-rem)/b)) * b + rem; } while (a % 10 === 0);
+  } else {
+    const scale = type.startsWith('tens') ? 10 : 100;
+    if (op === '×') a = scale * int(r, 2, 9);
+    else {
+      // 先定商的首位，避免大多数题的商都是 10 或 100。
+      const first = int(r, 1, 4);
+      b = int(r, 2, Math.floor(9/first));
+      a = scale * first * b;
+    }
+  }
+  return { kind:'oral', type, a, b, op, answer:calc(a, op, b), ...(op === '÷' ? {rem:a%b} : {}) };
+}
+
+function multiply(r, type) {
+  const b = int(r, 2, type === 'basic' ? 4 : 9);
+  const digit = () => int(r, 1, 9);
+  let a;
+  if (type === 'basic') a = digit()*100 + int(r, 1, Math.floor(9/b))*10 + digit();
+  if (type === 'carry') {
+    const high = () => int(r, Math.ceil(10/b), 9);
+    a = digit()*100 + high()*10 + high();
+  }
+  if (type === 'inside') a = digit()*100 + digit();
+  if (type === 'end') a = digit()*100 + digit()*10;
+  return { kind:'mul', type, a, b, op:'×', answer:a*b };
+}
+
+function divide(r, type) {
+  const b = int(r, 2, 9), rem = type === 'remain' ? int(r, 1, b-1) : 0;
+  const max = Math.floor((999-rem)/b);
+  let answer;
+  if (type === 'insideQ') answer = int(r, 1, Math.floor((max-9)/100))*100 + int(r, 1, 9);
+  else if (type === 'endQ') answer = int(r, Math.ceil(10/b), Math.floor(max/10))*10;
+  else {
+    do { answer = int(r, Math.ceil(100/b), max); } while (String(answer).includes('0'));
+  }
+  return { kind:'div', type, a:answer*b + rem, b, op:'÷', answer, rem };
+}
+
+function order(r, type) {
+  const group = type === 'bracket' ? pick(r, ['left','right']) : '';
+  const first = group || (type === 'prior' ? 'right' : 'left');
+  const add = () => pick(r, ['+','−']), mul = () => pick(r, ['×','÷']);
+  let a, b, c, op, op2;
+  const x = int(r, 3, 9), y = int(r, 2, 9), z = int(r, 2, 8);
+  if (group) {
+    // 先凑出括号里的和或差，除法反着出，保证能整除。
+    const sign = add(), outer = mul();
+    const target = group === 'left' && outer === '÷' ? x*y : x;
+    const part = int(r, 1, target-1);
+    const term = sign === '+' ? target-part : target+part;
+    if (group === 'left') [a,op,b,op2,c] = [term,sign,part,outer,y];
+    else [a,op,b,op2,c] = [outer === '÷' ? x*y : y,outer,term,sign,part];
+  } else if (type === 'prior') {
+    op = add(); op2 = mul(); b = op2 === '÷' ? x*y : x; c = y;
+    a = int(r, 10, 70) + (op === '−' ? calc(b,op2,c) : 0);
+  } else if (r() < .5) {
+    [a,op,b,op2,c] = [int(r, 30, 80), add(), int(r, 3, 15), add(), int(r, 2, 14)];
+  } else {
+    [a,op,b,op2,c] = pick(r, [[x*y,'÷',y,'×',z], [x*z,'×',y,'÷',z], [x*y*z,'÷',y,'÷',z]]);
+  }
+  const left = first === 'left';
+  const mid = left ? calc(a,op,b) : calc(b,op2,c);
+  const answer = left ? calc(mid,op2,c) : calc(a,op,mid);
+  return { kind:'order', type, a, op, b, op2, c, group, first, mid, answer };
+}
+
+function story(r, type, plan, focus) {
+  const times = type === 'times', scene = pick(r, config[type]);
+  focus = focus || (r() < plan.reverse ? pick(r, ['less', times ? 'ratio' : 'count']) : 'more');
+  const n = int(r, 4, ['count','ratio'].includes(focus) ? 9 : times ? 28 : 18), k = int(r, 2, 9), total = n*k;
+  const vars = { ...scene, n, k, total };
+  const text = (times ? scene : config.shopping)[focus].replace(/\{(\w+)\}/g, (_, key) => vars[key]);
+  const unit = focus === 'ratio' ? '倍' : times || focus === 'count' ? scene.unit : '元';
+  const [a,op,b] = focus === 'more' ? [n,'×',k] : [total,'÷',focus === 'less' ? k : n];
+  return { kind:'story', type, a, op, b, answer:calc(a,op,b), focus, text, unit, itemUnit:scene.unit };
+}
+
+function makeSet(seed, week, reviews = {}, date = '') {
+  const r = SX.rng(seed), plan = config.weeks[week-1];
+  const due = Object.keys(reviews).filter(k => reviews[k].due <= date)
+    .sort((a,b) => reviews[a].due.localeCompare(reviews[b].due));
+  // 周内轮换竖式考点，数值随日期变化。
+  const turn = date ? dayNumber(date) - dayNumber(config.start) : seed;
+  const rotate = options => options[(turn % options.length + options.length) % options.length];
+  const groups = [
+    {make:oral, normal:[...config.oral,seed%2 ? 'twoR' : 'twoD'], types:[...config.oral,'twoR','twoD']},
+    {make:multiply, normal:[rotate(plan.mul)], types:['basic','carry','inside','end']},
+    {make:divide, normal:[rotate(plan.div)], types:['exact','remain','insideQ','endQ']},
+    {make:order, normal:[seed%2 ? 'prior' : 'same','bracket'], types:['prior','same','bracket']},
+    {make:(rng,type) => story(rng,type,plan,due.includes(type) && reviews[type].focus),
+      normal:['times','price'], types:['times','price']}
+  ];
+  // 各类各留一题。几种错题同日到期时先放复习，再补新题，总数仍是 12。
+  const keep = groups.map(g => due.find(k => g.types.includes(k)) || g.normal[0]);
+  // 复习挤占新题时，先让出部分口算名额。
+  const extra = groups.slice().reverse().flatMap(g => {
+    const pending = due.filter(k => g.types.includes(k));
+    return [...new Set([...pending,...g.normal])].slice(0,g.normal.length);
+  });
+  const selected = [...new Set([...keep, ...due, ...extra])].slice(0,12);
+  const set = [];
+  for (const {make, normal, types} of groups) {
+    const list = [...new Set([...due,...normal])].filter(k => types.includes(k) && selected.includes(k));
+    for (const type of list) {
+      const prior = reviews[type];
+      let q;
+      do { q = make(r,type,week); }
+      while (keyOf(q) === prior?.last || keyOf(q) === prior?.original || set.some(t => keyOf(t) === keyOf(q)));
+      q.review = due.includes(type);
+      set.push(q);
+    }
+  }
+  return set;
+}
+function keyOf(q) { return [q.a, q.op, q.b, q.op2, q.c, q.group].join('|'); }
+
+
+// 每一步的 row、col 为竖式纸上的结束位置。乘法从右往左，除法从左往右。
+function stepsFor(q) {
+  const {a, b, op, kind, answer} = q, list = [];
+  function add(role, value, prompt, hint, pos = {}) {
+    list.push({ role, value:String(value), prompt, hint, ...pos });
+  }
+  if (kind === 'mul') {
+    let carry = 0;
+    for (let i = 0; i < 3; i++) {
+      const digit = Math.floor(a / 10**i) % 10, product = digit*b + carry;
+      const expr = opText(digit,'×',b) + (carry ? ' + ' + carry : '');
+      const high = i === 2, place = places[i] + '位';
+      add('digit', high ? product : product%10, high ? '算百位，写下剩下的积' : `算${place}，这一位写几？`,
+        `${place}算 ${expr}。${high ? '这次把结果写完整。' : '只写个位上的数。'}`, {row:4,col:5-i});
+      carry = Math.floor(product/10);
+      if (carry && !high) add('carry', carry, `向${places[i+1]}位进几？`, `再算算 ${expr}，有几个十就进几。`, {row:1,col:4-i});
+    }
+  } else if (kind === 'div') {
+    const digits = String(a);
+    let part = 0, row = 3;
+    for (let i = 0; i < 3; i++) {
+      const col = i+3, place = places[2-i]+'位', digit = Number(digits[i]);
+      part = part*10 + digit;
+      if (!i && part < b) continue;
+      if (row > 3) add('bring', digit, `把${place}上的数落下来`, `看看被除数 ${a}，对齐${place}往下写。`, {row:row-1,col});
+      const quotient = Math.floor(part/b), product = quotient*b;
+      add('quotient', quotient, `${place}上商几？`, !quotient ? `${part} 不够除以 ${b}，别忘了用 0 占位。` :
+        `${part} 里面最多有几个 ${b}？${!i || row !== 3 ? '' : '百位不够除，看前两位。'}`, {row:1,col});
+      add('product', product, '用这次的商乘除数', `这一步算 ${opText(quotient,'×',b)}，积要对齐${place}。`, {row,col});
+      add('difference', part-product, i === 2 ? '最后还余几？' : '减一减，还剩几？',
+        `算 ${opText(part,'−',product)}，剩下的数要比 ${b} 小。`, {row:row+1,col});
+      part -= product;
+      row += 2;
+    }
+  } else if (kind === 'order') {
+    const left = q.first === 'left';
+    add('first', q.first, '想一想，先算哪一步？', q.group ? '有小括号，先算括号里面的。' :
+      q.type === 'prior' ? '既有加减又有乘除，先算乘除。' : '这两个运算同级，从左往右算。');
+    add('mid', q.mid, '算出第一步的结果', '先算 ' + (left ? opText(a,op,b) : opText(b,q.op2,q.c)) + '。');
+    add('answer', answer, '再算第二步', '接着算 ' + (left ? opText(q.mid,q.op2,q.c) : opText(a,op,q.mid)) + '。');
+  } else if (kind === 'story') {
+    const times = q.type === 'times';
+    const how = times ? {more:'求一个数的几倍，用乘法。', less:'知道几倍后的数量，用它除以倍数。', ratio:'求一个数是另一个数的几倍，用大数除以小数。'}
+      : {more:'求总价，用单价乘数量。', less:'求单价，用总价除以数量。', count:'求数量，用总价除以单价。'};
+    add('formula', `${a}${op}${b}`, '先列式，下一步再计算', how[q.focus]);
+    add('answer', answer, '算一算，得数是多少？', '算式列对了，再算一遍。');
+    add('unit', q.unit, '选一个字，把答句补完整', '读一读最后一句，题目问的是什么？');
+  } else {
+    const div = op === '÷', askRem = div && (q.rem > 0 || q.type === 'twoD');
+    add('answer', answer, div ? '商是多少？' : '算一算，积是多少？',
+      div ? `想一想，${a} 里面最多有几个 ${b}？` : (a % 10 ? '可以分成几十和几，分别乘，再相加。' : '先算前面的数相乘，再看看要添几个 0。'));
+    if (askRem) add('rem', q.rem, '还余几？没有就填 0', `用 ${a} 减去 ${answer} × ${b}，余数要小于 ${b}。`);
+  }
+  return list;
+}
+function checkStep(q, index, value) {
+  const step = stepsFor(q)[index];
+  if (!step || value === '' || value == null) return false;
+  return String(value) === step.value ||
+    (step.role === 'formula' && q.op === '×' && value === `${q.b}×${q.a}`);
+}
+
+
+/* 日期按设备的本地日历算。按时练是错后第 1、2、4、7 天，漏做则从实际完成日顺延。 */
+const fixed = new URLSearchParams(location.search).get('today');
+function today() {
+  if (/^\d{4}-\d\d-\d\d$/.test(fixed)) return fixed;
+  const d = new Date(), pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+const dayNumber = date => Date.parse(date+'T00:00:00Z') / 86400000;
+const after = (date, n) => new Date((dayNumber(date)+n)*86400000).toISOString().slice(0,10);
+const weekOf = date => Math.max(1, Math.min(config.weeks.length, 1+Math.floor((dayNumber(date)-dayNumber(config.start))/7)));
+let canSave = true, playing = false;
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data?.v === 1 && data.reviews && (!data.day ||
+        (data.day.qs?.length === 12 && data.day.qs[data.day.i] && Array.isArray(data.day.values)))) return data;
+      canSave = false;
+    }
+  } catch { canSave = false; }
+  return {v:1, stars:0, sfx:true, reviews:{}, day:null};
+}
+let st = load();
+function save() {
+  if (canSave) {
+    try { localStorage.setItem(KEY,JSON.stringify(st)); } catch { canSave = false; }
+  }
+  $('#warn').hidden = canSave;
+}
+function newDay(date) {
+  const week = weekOf(date), day = dayNumber(date);
+  // 打散相邻日期，低位仍用于交替安排整除和有余数的口算。
+  const seed = (Math.imul(day,2654435761) ^ (day * day << 1)) >>> 0;
+  const qs = makeSet(seed,week,st.reviews,date);
+  return {date, week, qs, i:0, step:0, values:[], input:'', tries:0, first:0, missed:[], done:false};
+}
+function schedule(q, wrong) {
+  const {date} = st.day, days = config.reviewDays, item = st.reviews[q.type];
+  if (wrong) {
+    st.reviews[q.type] = {due:after(date,days[0]), stage:0, original:keyOf(q), last:keyOf(q), focus:q.focus};
+  } else if (q.review && item) {
+    const next = ++item.stage;
+    if (next === days.length) delete st.reviews[q.type];
+    else {
+      item.due = after(date,days[next]-days[next-1]);
+      item.last = keyOf(q);
+    }
+  }
+}
+
+if (self.SND) SND.use(() => st.sfx);
+function beep(ok) {
+  if (!self.SND) return;
+  SND.play(ctx => {
+    const t = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = ok ? 'sine' : 'triangle';
+    osc.frequency.value = ok ? 880 : 185;
+    gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(.08,t+.015);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.17);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t); osc.stop(t+.18);
+  });
+}
+function submit(value) {
+  const d = st.day, q = d.qs[d.i], steps = stepsFor(q);
+  if (!value || !steps[d.step]) return;
+  const ok = checkStep(q,d.step,value);
+  beep(ok);
+  if (!ok) {
+    if (!d.missed.includes(q.type)) {
+      d.missed.push(q.type);
+      schedule(q,true);
+    }
+    d.tries++;
+  } else {
+    d.values.push(value);
+    d.step++;
+    d.tries = 0;
+    if (d.step === steps.length && !d.missed.includes(q.type)) {
+      d.first++;
+      schedule(q,false);
+    }
+  }
+  d.input = '';
+  save();
+  render();
+}
+function next() {
+  const d = st.day;
+  if (d.done || d.step !== stepsFor(d.qs[d.i]).length) return;
+  if (d.i + 1 === d.qs.length) {
+    d.done = true;
+    playing = false;
+    d.stars = SX.starsFor(d.qs.length,d.first);
+    st.stars += d.stars;
+    d.cheer = self.CHEER ? CHEER.pick(d.first === d.qs.length ? 'perfect' : 'some') : '坚持做完，真棒！';
+  } else {
+    d.i++; d.step = 0; d.values = [];
+  }
+  save();
+  render();
+}
+function key(k) {
+  const d = st.day, step = stepsFor(d.qs[d.i])[d.step];
+  if (!step || ['unit','first'].includes(step.role)) return;
+  const expr = step.role === 'formula';
+  if (k === '⌫') d.input = d.input.slice(0,-1);
+  else if (/^\d$/.test(k)) {
+    const limit = step.col ? 2 : 4;
+    if (d.input.split(/[+−×÷]/).pop().length >= limit) return;
+    d.input = d.input.replace(/(^|[+−×÷])0$/, '$1') + k;
+  } else if (expr && d.input && /^[+−×÷]$/.test(k) && /^\d+$/.test(d.input)) d.input += k;
+  else return;
+  save();
+  const active = $('#entry');
+  active.textContent = spaced(d.input);
+  syncKeys();
+}
+function syncKeys() {
+  const d = st.day;
+  const entry = $('#entry');
+  entry.classList.toggle('long', !!entry.closest('.cell') && d.input.length > 1 && entry.clientWidth < entry.clientHeight*1.5);
+  const formula = !!$('.operators');
+  $('[data-a=submit]').disabled = formula ? !/^\d+[+−×÷]\d+$/.test(d.input) : !d.input;
+  for (const op of document.querySelectorAll('.operators button')) op.disabled = !/^\d+$/.test(d.input);
+}
+function act(action, value) {
+  if (action === 'sound') {
+    st.sfx = !st.sfx;
+    save(); render(); if (st.sfx) beep(true);
+  } else if (action === 'start') {
+    if (!st.day || st.day.date !== today()) st.day = newDay(today());
+    playing = !st.day.done;
+    save(); render();
+  } else if (action === 'quit') {
+    playing = false; render();
+  } else if (playing) {
+    if (action === 'key') key(value);
+    if (action === 'pick') submit(value);
+    if (action === 'submit') submit(st.day.input);
+    if (action === 'next') next();
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]');
+  if (b && !b.disabled) act(b.dataset.a,b.dataset.v);
+});
+
+
+/* 页面：相同内容横屏左右排、竖屏上下排。只用屏幕按键，不唤起系统键盘。 */
+const spaced = v => esc(v).replace(/([+−×÷])/g, ' $1 ');
+const names = {oral:'口算', mul:'竖式乘法', div:'竖式除法', order:'两步计算', story:'应用题'};
+const icon = (path, size = 24) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+const arrow = icon('M4 12h16m-7-7 7 7-7 7');
+const back = icon('M15 5l-7 7 7 7',20);
+const sound = () => `<button class="round" data-a="sound" aria-label="${st.sfx ? '关掉' : '打开'}提示音" aria-pressed="${st.sfx}">${icon('M3 9h4l5-4v14l-5-4H3z ' + (st.sfx ? 'M16 9q3 3 0 6m3-9q6 6 0 12' : 'M16 10l5 5m0-5-5 5'))}</button>`;
+const star = `<svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32"><path d="M14 4Q16 0 18 4L22 11 29 12Q32 13 30 16L24 22 25 29Q25 32 22 30L16 27 9 30Q6 31 7 27L8 21 2 15Q0 12 4 12L11 11Z" fill="#FFC83D" stroke="#23304A" stroke-width="2.1" stroke-linejoin="round"/><path d="M12 14L15 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+
+// 练习本和铅笔
+const book = `<svg class="book" viewBox="0 0 230 180" fill="none" stroke="#23304A" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <ellipse cx="120" cy="158" rx="88" ry="9" fill="#BEDCF3" stroke="none"/>
+  <g transform="rotate(-9 110 90)">
+    <rect x="49" y="29" width="115" height="129" rx="12" fill="#659FD9"/>
+    <rect x="43" y="22" width="115" height="129" rx="12" fill="#fff"/>
+    <path d="M60 32v108M77 48h64M77 65h64M77 82h64" stroke="#C6DEF5" stroke-width="2.8"/>
+    <path d="M38 44h14M38 64h14M38 84h14M38 104h14M38 124h14" stroke-width="6"/>
+    <path d="M78 58h17m-8-8v16m27 0 14-14m0 14-14-14" stroke="#F08035" stroke-width="5"/>
+    <path d="M79 99v6m49-6v6m-33 9q8 12 18 0" stroke-width="5"/>
+    <path d="M71 112h9m48 0h9" stroke="#FFBAAD" stroke-width="7"/>
+  </g>
+  <g transform="rotate(29 175 95)">
+    <rect x="163" y="28" width="26" height="106" rx="7" fill="#FFC849"/>
+    <path d="M176 63v63" stroke="#F49832" stroke-width="6"/>
+    <path d="M163 46v-9q0-10 10-10h6q10 0 10 10v9" fill="#FF9994"/>
+    <path d="M163 46h26v12h-26z" fill="#C1E9E1"/>
+    <path d="M163 130l13 25 13-25-7-4-6 4-7-4z" fill="#FFE0BA"/>
+    <path d="M172 147h8l-4 8z" fill="#23304A"/>
+  </g>
+  <path d="M21 24q1 13 13 14-12 1-13 14-2-13-13-14 11-1 13-14zM197 114q2 16 15 17-13 2-15 15-2-13-15-15 13-1 15-17z" fill="#FFC83D" stroke-width="3"/>
+  <path d="M173 18l7-11m2 21 12-5M16 94l-8-4" stroke="#F08035" stroke-width="5"/>
+</svg>`;
+function header() {
+  return `<header><a class="pill" href="./">${back}回首页</a><span class="grow"></span><span class="pill" aria-label="累计星星">${star} ${st.stars}</span>${sound()}</header>`;
+}
+function home(d) {
+  const date = today(), week = weekOf(date);
+  const qs = (d || newDay(date)).qs;
+  const count = (...kinds) => qs.filter(q => kinds.includes(q.kind)).length;
+  const groups = [['×','口算',count('oral')],['÷','竖式',count('mul','div')],['( )','两步计算',count('order')],['?','应用题',count('story')]];
+  const due = Object.values(st.reviews).some(x => x.due <= date);
+  return `<div data-view="home">${header()}
+    <main class="welcome">
+      <section class="hero"><div><span class="tag">${+date.slice(5,7)} 月 ${+date.slice(-2)} 日　·　第 ${week} 周</span>
+        <h1>计算练习</h1><p>${esc(config.weeks[week-1].title)}</p></div>${book}</section>
+      <section class="card daily">
+        <div class="between"><h2>今天的 12 题</h2><span class="time">${icon('M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',21)}10–15 分钟</span></div>
+        <div class="groups">${groups.map(([symbol,title,count],i) => `<div class="group c${i}"><b>${symbol}</b><strong>${title}</strong><span>${count} 题</span></div>`).join('')}</div>
+        <button class="btn primary" data-a="start">${d ? '接着做第 ' + (d.i+1) + ' 题' : '开始今天的练习'} ${arrow}</button>
+        <p class="foot">${due ? '上次没做对的，今天换个数字再试试。' : '不用计时，想好了再答。'}</p>
+      </section>
+    </main></div>`;
+}
+function result(d) {
+  return `<div data-view="done">${header()}<main class="welcome">
+    <section class="card results"><div class="stars" aria-label="${d.stars} 颗星星">${[1,2,3].map(n => `<span class="${n>d.stars ? 'off' : ''}">${star}</span>`).join('')}</div>
+      <h1>${d.first === d.qs.length ? '全部一次做对！' : '今天练完啦！'}</h1>
+      <p class="cheer">${esc(d.cheer)}</p>
+      <div class="score">今天做完 <b>${d.qs.length}</b> 题，一次做对 <b>${d.first}</b> 题</div>
+      ${d.missed.length ? `<div class="again"><strong>明天再练一练</strong><p>${d.missed.slice(0,3).map(k => esc(config.labels[k])).join('、')}${d.missed.length>3 ? '等' : ''}</p></div>` : ''}
+      <a class="btn primary" href="./">回首页 ${arrow}</a>
+    </section></main></div>`;
+}
+
+
+const slot = (d, i, wide = false) => {
+  if (i < d.step) return `<span class="filled">${spaced(d.values[i])}</span>`;
+  const now = i === d.step;
+  return `<span class="blank${wide ? ' wide' : ''}${now ? ' current' : ''}" ${now ? 'id="entry"' : ''}>${now ? spaced(d.input) : ''}</span>`;
+};
+function vertical(d, q, steps) {
+  const mul = q.kind === 'mul';
+  const at = (row,col,html,cls='',span=1) => `<div class="cell ${cls}" style="grid-row:${row};grid-column:${col-span+1}/span ${span}">${html}</div>`;
+  let grid = [...String(q.a)].map((n,i) => at(2,i+3,n)).join('');
+  if (mul) {
+    grid += at(3,2,'×') + at(3,5,q.b) + at(3,5,'','rule',4);
+  } else {
+    grid += at(2,2,q.b) + at(2,5,'','bracket',3);
+  }
+  for (let i=0; i<steps.length; i++) {
+    const s = steps[i];
+    if (i>d.step && (!mul || s.role === 'carry')) continue;
+    const span = s.value.length;
+    // 已落下下一位时，省略这一行开头的 0。
+    if (s.role === 'difference' && s.value === '0' && steps[i+1]?.role === 'bring' && i+1 < d.step) continue;
+    if (span > 1 && i < d.step) {
+      // 多位积按位落格，保证每个数字都和上面一列对齐。
+      [...s.value].forEach((n,j) => { grid += at(s.row,s.col-span+1+j,n,'filled'); });
+    } else grid += at(s.row,s.col,slot(d,i),s.role,span);
+    if (s.role === 'product') grid += at(s.row,s.col,'','rule',s.col === 3 ? 1 : 2);
+  }
+  return `<div class="grid ${mul ? 'mul' : 'div'}" style="--rows:${steps[steps.length-1].row}">${grid}</div>`;
+}
+function task(d,q,steps) {
+  const {a,b,c,op,op2,kind,group} = q;
+  if (kind === 'mul' || kind === 'div') return vertical(d,q,steps);
+  if (kind === 'oral') {
+    return `<div class="sum"><div>${opText(a,op,b)}</div><div class="ans">= ${slot(d,0)}${steps.length>1 ? `<small>余</small>${slot(d,1)}` : ''}</div></div>`;
+  }
+  if (kind === 'order') {
+    const left = q.first === 'left';
+    const mark = value => d.step ? `<em>${value}</em>` : value;
+    const pair = value => group ? '(' + value + ')' : value;
+    const text = left ? mark(pair(opText(a,op,b))) + ' ' + op2 + ' ' + c : a + ' ' + op + ' ' + mark(pair(opText(b,op2,c)));
+    return `<div class="lines"><div>${text}</div>${d.step ? `<div>= ${left ? slot(d,1)+' '+op2+' '+c : a+' '+op+' '+slot(d,1)}</div>` : ''}${d.step>=2 ? `<div>= ${slot(d,2)}</div>` : ''}</div>`;
+  }
+  // “几倍”不在算式后写单位，倍字只在答句里出现。
+  const unit = q.unit === '倍' ? '' : `（${esc(q.unit)}）`;
+  const question = q.text.split(/[。，]/).pop();
+  const [before,tail] = question.replace('？','。').split(/(?:多少|几)./);
+  const reply = d.step < 2 ? '' : `<p class="reply">答：${esc(before)}${esc(d.values[1])}${slot(d,2)}${esc(tail)}</p>`;
+  return `<div class="story"><p>${esc(q.text.slice(0,-question.length))}<span class="question">${esc(question)}</span></p>
+    <div class="work">${slot(d,0,true)} ${d.step ? '= '+slot(d,1) : ''}${d.step>2 ? `<small>${unit}</small>` : ''}</div>
+    ${reply}</div>`;
+}
+const button = (action, v, label, cls = '') => `<button class="btn ${cls}" data-a="${action}" data-v="${esc(v)}"${v === '⌫' ? ' aria-label="删掉一位"' : ''}>${label}</button>`;
+function controls(q,s) {
+  if (s.role === 'first') return `<div class="choices">${button('pick','left',opText(q.a,q.op,q.b))}${button('pick','right',opText(q.b,q.op2,q.c))}</div>`;
+  if (s.role === 'unit') {
+    const units = [q.itemUnit,'元','倍'];
+    return `<div class="choices units">${units.map(u => button('pick',u,u)).join('')}</div>`;
+  }
+  const keys = values => values.map(k => button('key', k, k === '⌫' ? icon('M9 5h12v14H9l-7-7zM12 9l6 6m0-6-6 6',30) : k, k==='⌫' ? 'del' : '')).join('');
+  return `<div class="pad">
+    ${s.role === 'formula' ? `<div class="operators">${keys(['+','−','×','÷'])}</div>` : ''}
+    <div class="digits">${keys(['7','8','9','4','5','6','1','2','3','0','⌫'])}</div>
+    <button class="btn primary" data-a="submit">${s.role === 'formula' ? '列好了' : '答好了'} ${icon('M4 12l5 5L20 6')}</button>
+  </div>`;
+}
+function feedback(q,d,s) {
+  if (!s) {
+    const vertical = ['mul','div'].includes(q.kind);
+    const answer = vertical ? `<p>${opText(q.a,q.op,q.b)} = ${q.answer}${q.rem ? ' 余 '+q.rem : ''}</p>` : '';
+    return `<div class="ok"><strong>✓ ${d.missed.includes(q.type) ? '改对啦！' : '答对啦！'}</strong>${answer}</div>
+      <button class="btn primary" data-a="next">${d.i+1 === d.qs.length ? '看结果' : '下一题'} ${arrow}</button>`;
+  }
+  const sample = d.tries>1 ? ' 试试填「' + (s.role === 'first' ? (q.first==='left' ? opText(q.a,q.op,q.b) : opText(q.b,q.op2,q.c)) : spaced(s.value)) + '」。' : '';
+  return `<div class="cue"><h3>${s.prompt}</h3>${d.tries ? `<p class="hint">${s.hint}${sample}</p>` : ''}</div>${controls(q,s)}`;
+}
+function play(d) {
+  const q = d.qs[d.i], steps = stepsFor(q), s = steps[d.step];
+  const progress = (d.i + d.step / steps.length) * 100 / d.qs.length;
+  return `<div data-view="play">
+    <header><button class="pill" data-a="quit">${back}休息一下</button><div class="bar"><div style="width:${progress}%"></div></div>
+      <b class="count">${d.i+1} / ${d.qs.length}</b>${sound()}</header>
+    <main class="practice" data-kind="${q.kind}" data-mode="${s?.role || 'finish'}">
+      <section class="card sheet"><div class="between"><h2>${names[q.kind]}</h2>
+        ${q.review ? '<span class="tag">复习题</span>' : ''}
+        <span class="status">${s ? (steps.length>1 ? '第 '+(d.step+1)+' / '+steps.length+' 步' : '') : '已完成'}</span></div>
+        <div class="paper">${task(d,q,steps)}</div>
+      </section>
+      <section class="desk" aria-live="polite">${feedback(q,d,s)}</section>
+    </main></div>`;
+}
+function render() {
+  const d = st.day, current = d?.date === today() ? d : null;
+  document.body.classList.toggle('in-ses',playing);
+  $('#app').innerHTML = playing ? play(d) : current?.done ? result(current) : home(current);
+  $('#warn').hidden = canSave;
+  if ($('.pad')) syncKeys();
+}
+async function start() {
+  try {
+    const response = await fetch('data/jisuan-3a.json', { cache: 'no-cache' });
+    if (!response.ok) throw Error();
+    config = await response.json();
+  } catch {
+    $('#app').innerHTML = '<main class="welcome"><section class="card daily"><h2>题目还没准备好</h2><p>检查一下网络，再试一次吧。</p><a class="btn primary" href="">重新打开</a></section></main>';
+    return;
+  }
+  render();
+}
+function restore() {
+  if (!config || !canSave) return;
+  const prev = st.day?.date;
+  st = load();
+  if (!st.day || st.day.done || st.day.date !== prev || prev !== today()) playing = false;
+  render();
+}
+window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
+window.addEventListener('storage', e => { if (e.key === KEY) restore(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) restore(); });
+start();
+</script>
+</body>
+</html>

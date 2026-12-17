@@ -1,0 +1,41 @@
+{
+  "start": "2026-12-17",
+  "weeks": [
+    { "title": "打好口算基础", "mul": ["basic", "basic", "carry"], "div": ["exact", "exact", "remain"], "reverse": 0 },
+    { "title": "练进位和余数", "mul": ["carry"], "div": ["remain", "remain", "exact"], "reverse": 0.25 },
+    { "title": "别漏掉中间和末尾的 0", "mul": ["inside", "end"], "div": ["insideQ", "endQ"], "reverse": 0.35 },
+    { "title": "看清顺序，列对算式", "mul": ["carry", "inside", "end"], "div": ["remain", "insideQ", "endQ"], "reverse": 0.7 },
+    { "title": "各种题型一起练", "mul": ["basic", "carry", "inside", "end"], "div": ["exact", "remain", "insideQ", "endQ"], "reverse": 0.5 }
+  ],
+  "reviewDays": [1, 2, 4, 7],
+  "oral": ["tens", "hundreds", "two", "tensD", "hundredsD"],
+  "labels": {
+    "tens": "整十数乘法", "hundreds": "整百数乘法", "two": "两位数乘法",
+    "tensD": "整十数除法", "hundredsD": "整百数除法", "twoD": "两位数除法", "twoR": "有余数的口算",
+    "basic": "三位数乘法", "carry": "连续进位", "inside": "乘数中间有 0", "end": "乘数末尾有 0",
+    "exact": "三位数除法", "remain": "有余数的竖式", "insideQ": "商中间有 0", "endQ": "商末尾有 0",
+    "same": "从左往右算", "prior": "先乘除后加减", "bracket": "带小括号的计算",
+    "times": "几倍的问题", "price": "买东西的问题"
+  },
+  "times": [
+    { "unit": "张", "more": "小雨有{n}张贴纸，乐乐的贴纸张数是小雨的{k}倍。乐乐有多少张贴纸？", "less": "乐乐有{total}张贴纸，是小雨贴纸张数的{k}倍。小雨有多少张贴纸？", "ratio": "乐乐有{total}张贴纸，小雨有{n}张。乐乐的贴纸张数是小雨的几倍？" },
+    { "unit": "朵", "more": "美术组做了{n}朵黄花，做的红花是黄花的{k}倍。做了多少朵红花？", "less": "美术组做了{total}朵红花，红花的朵数是黄花的{k}倍。做了多少朵黄花？", "ratio": "美术组做了{n}朵黄花和{total}朵红花。红花的朵数是黄花的几倍？" },
+    { "unit": "本", "more": "书架上有{n}本故事书，绘本的本数是故事书的{k}倍。绘本有多少本？", "less": "书架上有{total}本绘本，绘本的本数是故事书的{k}倍。故事书有多少本？", "ratio": "书架上有{total}本绘本和{n}本故事书。绘本的本数是故事书的几倍？" },
+    { "unit": "棵", "more": "果园里有{n}棵桃树，梨树的棵数是桃树的{k}倍。果园里有多少棵梨树？", "less": "果园里有{total}棵梨树，是桃树棵数的{k}倍。果园里有多少棵桃树？", "ratio": "果园里有{n}棵桃树和{total}棵梨树。梨树的棵数是桃树的几倍？" }
+  ],
+  "price": [
+    { "item": "彩笔", "unit": "盒" },
+    { "item": "画本", "unit": "本" },
+    { "item": "铅笔", "unit": "袋" },
+    { "item": "贴纸", "unit": "包" },
+    { "item": "跳绳", "unit": "根" },
+    { "item": "故事书", "unit": "本" },
+    { "item": "积木", "unit": "盒" },
+    { "item": "小花盆", "unit": "个" }
+  ],
+  "shopping": {
+    "more": "每{unit}{item}{n}元，买{k}{unit}这样的{item}，一共要付多少元？",
+    "less": "买{k}{unit}同样的{item}一共用了{total}元。每{unit}{item}多少元？",
+    "count": "每{unit}{item}{n}元，小安正好用{total}元买了这种{item}。小安买了多少{unit}？"
+  }
+}
