@@ -46,12 +46,14 @@ function columns(q) {
       if (carry && place !== 100) add('carry', carry);
     }
   } else {
-    for (const place of [100, 10, 1]) {
+    const high = a >= b * 100 ? 100 : 10;
+    add('place', high === 100 ? '百位' : '十位');
+    for (let place = high; place >= 1; place /= 10) {
       const prefix = Math.floor(a / place);
-      if (prefix < b) continue;
-      if (rows.length) add('bring', prefix % 10);
+      if (place !== high) add('bring', prefix % 10);
       const digit = Math.floor(prefix / b) % 10;
       add('quotient', digit);
+      if (!digit) continue; // 商 0 只占位，剩下的数直接参与下一步。
       add('product', digit * b);
       add('difference', prefix % b);
     }
@@ -112,6 +114,7 @@ test('五周共 1000 组、12000 题，独立验算答案、中间结果、进�
           let wrong = String(Number(value) + 1);
           if (role === 'formula') wrong = q.answer + '×1'; // 得数相同，列式与题意无关
           if (role === 'first') wrong = value === 'left' ? 'right' : 'left';
+          if (role === 'place') wrong = value === '百位' ? '十位' : '百位';
           if (role === 'unit') wrong = value === '元' ? '倍' : '元';
           if (!checkStep(q, j, value) || checkStep(q, j, wrong) || checkStep(q, j, '')) {
             throw Error('判错格子 ' + JSON.stringify({ seed, q, role, value, wrong }));
@@ -206,7 +209,7 @@ async function fits(p, label) {
 
 const tap = (p, action, value) => p.locator('[data-a="' + action + '"]' + (value == null ? '' : '[data-v="' + value + '"]')).tap();
 async function enter(p, q, i, value) {
-  if ((q.kind === 'order' && i === 0) || (q.kind === 'story' && i === 2)) return tap(p, 'pick', value);
+  if ((['order', 'div'].includes(q.kind) && i === 0) || (q.kind === 'story' && i === 2)) return tap(p, 'pick', value);
   for (const char of value) await tap(p, 'key', char);
   await tap(p, 'submit');
 }
@@ -220,6 +223,7 @@ async function play(p, q, mistakes, resume) {
     if (mistakes && (i === 0 || q.kind === 'mul' || q.kind === 'div')) {
       let wrong = steps[i] === '1' ? '2' : '1';
       if (q.kind === 'order') wrong = q.first === 'left' ? 'right' : 'left';
+      if (q.kind === 'div' && i === 0) wrong = steps[i] === '百位' ? '十位' : '百位';
       if (q.kind === 'story') wrong = q.a + (q.op === '×' ? '÷' : '×') + q.b;
       await enter(p, q, i, wrong);
       assert.ok((await p.locator('.hint').innerText()).trim(), label);
@@ -248,6 +252,117 @@ async function play(p, q, mistakes, resume) {
     if (q.unit === '倍') assert.doesNotMatch(await p.locator('.work').innerText(), /倍/);
   }
 }
+
+// 用固定数字验证孩子看到的竖式与提示，按键、判分和存档仍走页面本身。
+const division = (a, b, type) => ({ kind:'div', type, a, b, op:'÷', answer:Math.floor(a/b), rem:a%b });
+const compact = async (p, sel) => (await p.locator(sel).innerText()).replace(/\s/g, '');
+async function examples(t, qs) {
+  const p = await open(t);
+  await tap(p, 'start');
+  await p.evaluate(items => { st.day.qs.splice(0, items.length, ...items); render(); }, qs);
+  return p;
+}
+
+test('827÷4、843÷4、180÷9、182÷9：商 0 后直接落位或结束，不写 0×除数和多余的减法', async t => {
+  const cases = [
+    [division(827, 4, 'insideQ'), ['8', '27', '24', '3']],
+    [division(843, 4, 'endQ'), ['8', '4', '4', '3']],
+    [division(180, 9, 'endQ'), ['18', '0']],
+    [division(182, 9, 'endQ'), ['18', '2']],
+    [division(801, 8, 'endQ'), ['8', '1']] // 连续两位商 0
+  ];
+  const p = await examples(t, cases.map(([q]) => q));
+  for (const [q, expected] of cases) {
+    const label = q.a + '÷' + q.b;
+    const steps = await p.evaluate(q => stepsFor(q).map(s => [s.role, s.value]), q);
+    assert.deepEqual(steps, columns(q), label);
+    await play(p, q, false);
+    assert.equal((await p.locator('.grid.div .quotient').allInnerTexts()).join(''), String(q.answer), label + ' 商保留 0');
+    // 用实际屏幕坐标归行，跳过商和被除数两行。相邻两位要贴在一起，例如 2 和落下来的 7。
+    const rows = await p.locator('.grid.div .cell').evaluateAll(cells => {
+      const lines = new Map();
+      for (const cell of cells) {
+        if (!cell.innerText.trim()) continue;
+        const { x, y, right } = cell.getBoundingClientRect();
+        if (!lines.has(y)) lines.set(y, []);
+        lines.get(y).push({ x, right, text:cell.innerText.trim() });
+      }
+      return [...lines.keys()].sort((a,b) => a-b).slice(2).map(y => lines.get(y).sort((a,b) => a.x-b.x));
+    });
+    assert.deepEqual(rows.map(row => row.map(c => c.text).join('')), expected, label);
+    for (const row of rows) if (row.length === 2) assert.ok(Math.abs(row[0].right - row[1].x) < 1, label + ' 同行相邻');
+    assert.equal(await p.locator('.grid.div .rule').count(), String(q.answer).replace(/0/g, '').length, label + ' 横线数');
+    assert.ok((await compact(p, '.ok')).includes(label + '=' + q.answer + (q.rem ? '余' + q.rem : '')), label);
+    await tap(p, 'next');
+  }
+});
+
+test('651÷7 先选商的最高位，选百位给出原因，选十位才出现商格', async t => {
+  const p = await examples(t, [division(651, 7, 'exact')]);
+  assert.equal(await compact(p, '.cue h3'), '商的最高位在哪一位？');
+  assert.deepEqual((await p.locator('[data-a="pick"]').allInnerTexts()).sort(), ['十位', '百位']);
+  assert.equal(await p.locator('.quotient').count(), 0);
+  await tap(p, 'pick', '百位');
+  assert.match(await compact(p, '.hint'), /百位上的6比7小.*不够除.*看前两位/);
+  assert.equal(await p.locator('.quotient').count(), 0);
+  await tap(p, 'pick', '十位');
+  await p.locator('.quotient #entry').waitFor();
+  assert.match(await compact(p, '.cue'), /十位.*商/);
+});
+
+test('72÷4 仍要填余数 0，答完只显示 72÷4=18，73÷4 则保留余数 1', async t => {
+  const qs = [72, 73].map(a => ({ ...division(a, 4, a === 72 ? 'twoD' : 'twoR'), kind:'oral' }));
+  const p = await examples(t, qs);
+  for (const q of qs) {
+    await enter(p, q, 0, '18');
+    assert.match(await compact(p, '.cue'), /还余几？没有就填0/);
+    await enter(p, q, 1, String(q.rem));
+    await p.locator('[data-a="next"]').waitFor();
+    assert.equal(await compact(p, '.sum'), q.a === 72 ? '72÷4=18' : '73÷4=18余1');
+    assert.doesNotMatch(await compact(p, 'body'), /余0/);
+    await tap(p, 'next');
+  }
+});
+
+test('十位加上个位进的 1，116×2 提示写 3，166×2 提示写 3 并向百位进 1', async t => {
+  const qs = [116, 166].map(a => ({ kind:'mul', type:a === 116 ? 'basic' : 'carry', a, b:2, op:'×', answer:a*2 }));
+  const p = await examples(t, qs);
+  for (const q of qs) {
+    await enter(p, q, 0, '2');
+    await enter(p, q, 1, '1');
+    await enter(p, q, 2, '0');
+    const hint = await compact(p, '.hint');
+    assert.match(hint, q.a === 116 ? /十位算1×2\+1[=＝]3.*3写在十位上/ : /13.*十位写3.*向百位进1/);
+    await fits(p, hint);
+    for (const [i, [, value]] of columns(q).entries()) if (i >= 2) await enter(p, q, i, value);
+    await tap(p, 'next');
+  }
+});
+
+test('旧版 827÷4 末题已落完 7，刷新续做个位商，保留原进度且只结算一次', async t => {
+  const p = await open(t);
+  await tap(p, 'start');
+  const saved = await state(p), d = saved.day;
+  saved.stars = 9;
+  d.i = d.qs.length - 1;
+  d.qs[d.i] = division(827, 4, 'insideQ');
+  d.first = 8;
+  d.values = ['2','8','0','2','0','0','2','7'];
+  d.step = d.values.length;
+  await p.evaluate(s => localStorage.setItem('jisuan-v1', JSON.stringify(s)), saved);
+  await p.reload(); await tap(p, 'start');
+  const resumed = await state(p);
+  assert.deepEqual([resumed.stars, resumed.day.first, resumed.day.i], [9, 8, d.i]);
+  assert.match(await compact(p, '.cue'), /个位.*商/);
+  assert.equal(resumed.day.step, 7);
+  for (const [i, value] of ['6', '24', '3'].entries()) await enter(p, d.qs[d.i], resumed.day.step + i, value);
+  await tap(p, 'next');
+  await p.locator('[data-view="done"]').waitFor();
+  await p.reload();
+  await p.locator('[data-view="done"]').waitFor();
+  const end = await state(p);
+  assert.deepEqual([end.stars, end.day.first], [11, 9]);
+});
 
 for (const viewport of [portrait, landscape]) {
   test('iPad ' + viewport.width + '×' + viewport.height + '：一整组触屏作答、逐格纠错、续做与结算都在一屏内', { timeout: 120000 }, async t => {

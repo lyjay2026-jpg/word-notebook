@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="848d1073">
+<meta name="ver" content="092bec73">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="计算练习">
@@ -80,6 +80,7 @@ header{width:100%;gap:16px;padding:4px 0}
 .paper{min-height:0;flex:1;display:grid;place-items:center;border-radius:14px;border:1px solid #D4E6F3;background-color:#F8FCFF;background-image:linear-gradient(#E3EFF880 1px,transparent 1px),linear-gradient(90deg,#E3EFF880 1px,transparent 1px);background-size:24px 24px}
 .paper,.choices,.digits,.operators{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
 .sum{font-size:clamp(48px,6.6vw,68px);text-align:center}
+.sum.exact{font-size:clamp(40px,5vw,56px);white-space:nowrap}
 .ans{font-size:.85em;margin-top:14px}
 .ans small{font:600 25px var(--zh)}
 .filled{color:var(--blue)}
@@ -326,24 +327,34 @@ function stepsFor(q) {
     let carry = 0;
     for (let i = 0; i < 3; i++) {
       const digit = Math.floor(a / 10**i) % 10, product = digit*b + carry;
-      const expr = opText(digit,'×',b) + (carry ? ' + ' + carry : '');
+      const expr = `${digit}×${b}` + (carry ? '+' + carry : '');
       const high = i === 2, place = places[i] + '位';
-      add('digit', high ? product : product%10, high ? '算百位，写下剩下的积' : `算${place}，这一位写几？`,
-        `${place}算 ${expr}。${high ? '这次把结果写完整。' : '只写个位上的数。'}`, {row:4,col:5-i});
       carry = Math.floor(product/10);
-      if (carry && !high) add('carry', carry, `向${places[i+1]}位进几？`, `再算算 ${expr}，有几个十就进几。`, {row:1,col:4-i});
+      const nextPlace = high ? '千位' : places[i+1] + '位';
+      const hint = !carry ? `${place}算 ${expr}=${product}，${product} 写在${place}上。`
+        : high ? `百位算 ${expr}=${product}，千位写 ${carry}，百位写 ${product%10}。`
+        : `${place}算 ${expr}，得数是 ${product}，${place}写 ${product%10}，向${nextPlace}进 ${carry}。`;
+      add('digit', high ? product : product%10, high ? '算百位，写下剩下的积' : `算${place}，这一位写几？`,
+        hint, {row:4,col:5-i});
+      if (carry && !high) add('carry', carry, `向${nextPlace}进几？`, hint, {row:1,col:4-i});
     }
   } else if (kind === 'div') {
-    const digits = String(a);
-    let part = 0, row = 3;
-    for (let i = 0; i < 3; i++) {
+    const digits = String(a), hundreds = Number(digits[0]);
+    const start = hundreds < b ? 1 : 0;
+    add('place', start ? '十位' : '百位', '商的最高位在哪一位？', start
+      ? `百位上的 ${hundreds} 比 ${b} 小，不够除，要看前两位。`
+      : `百位上的 ${hundreds} ${hundreds === b ? '和' : '比'} ${b} ${hundreds === b ? '一样大' : '大'}，够除，商从百位写起。`);
+    let part = start ? hundreds : 0, row = 3;
+    for (let i = start; i < 3; i++) {
       const col = i+3, place = places[2-i]+'位', digit = Number(digits[i]);
       part = part*10 + digit;
-      if (!i && part < b) continue;
-      if (row > 3) add('bring', digit, `把${place}上的数落下来`, `看看被除数 ${a}，对齐${place}往下写。`, {row:row-1,col});
-      const quotient = Math.floor(part/b), product = quotient*b;
+      if (i > start) add('bring', digit, `把${place}上的数落下来`, `看看被除数 ${a}，对齐${place}往下写。`, {row:row-1,col});
+      const quotient = Math.floor(part/b);
       add('quotient', quotient, `${place}上商几？`, !quotient ? `${part} 不够除以 ${b}，别忘了用 0 占位。` :
-        `${part} 里面最多有几个 ${b}？${!i || row !== 3 ? '' : '百位不够除，看前两位。'}`, {row:1,col});
+        `${part} 里面最多有几个 ${b}？`, {row:1,col});
+      // 商 0 时不做乘减，也不换行。下一位接在当前数右边，若已到个位，当前数就是余数。
+      if (quotient === 0) continue;
+      const product = quotient*b;
       add('product', product, '用这次的商乘除数', `这一步算 ${opText(quotient,'×',b)}，积要对齐${place}。`, {row,col});
       add('difference', part-product, i === 2 ? '最后还余几？' : '减一减，还剩几？',
         `算 ${opText(part,'−',product)}，剩下的数要比 ${b} 小。`, {row:row+1,col});
@@ -444,6 +455,33 @@ function beep(ok) {
     osc.start(t); osc.stop(t+.18);
   });
 }
+function credit(q) {
+  if (st.day.missed.includes(q.type)) return;
+  st.day.first++;
+  schedule(q,false);
+}
+
+// 旧版竖式从填商开始，商 0 后也记了积与差。只转换正在做的这道题，保留其他题和星星。
+function resumeDivision(d) {
+  const q = d.qs[d.i], old = d.values;
+  if (q.kind !== 'div' || (!old.length && !d.input) || ['百位','十位'].includes(old[0])) return;
+  const steps = stepsFor(q);
+  const values = [steps[0].value];
+  let cursor = 0;
+  for (const s of steps.slice(1)) {
+    if (cursor >= old.length) break;
+    values.push(old[cursor++]);
+    if (s.role === 'quotient' && s.value === '0') cursor += 2;
+  }
+  d.values = values;
+  d.step = values.length;
+  if (cursor > old.length) {
+    // 当时正停在已取消的乘减步骤。只给因此刚好做完的末位商 0 计分。
+    d.input = '';
+    d.tries = 0;
+    if (d.step === steps.length) credit(q);
+  }
+}
 function submit(value) {
   const d = st.day, q = d.qs[d.i], steps = stepsFor(q);
   if (!value || !steps[d.step]) return;
@@ -459,10 +497,7 @@ function submit(value) {
     d.values.push(value);
     d.step++;
     d.tries = 0;
-    if (d.step === steps.length && !d.missed.includes(q.type)) {
-      d.first++;
-      schedule(q,false);
-    }
+    if (d.step === steps.length) credit(q);
   }
   d.input = '';
   save();
@@ -485,7 +520,7 @@ function next() {
 }
 function key(k) {
   const d = st.day, step = stepsFor(d.qs[d.i])[d.step];
-  if (!step || ['unit','first'].includes(step.role)) return;
+  if (!step || ['unit','first','place'].includes(step.role)) return;
   const expr = step.role === 'formula';
   if (k === '⌫') d.input = d.input.slice(0,-1);
   else if (/^\d$/.test(k)) {
@@ -514,6 +549,7 @@ function act(action, value) {
   } else if (action === 'start') {
     if (!st.day || st.day.date !== today()) st.day = newDay(today());
     playing = !st.day.done;
+    if (playing) resumeDivision(st.day);
     save(); render();
   } else if (action === 'quit') {
     playing = false; render();
@@ -611,22 +647,27 @@ function vertical(d, q, steps) {
   }
   for (let i=0; i<steps.length; i++) {
     const s = steps[i];
-    if (i>d.step && (!mul || s.role === 'carry')) continue;
+    if (s.role === 'place' || (i>d.step && (!mul || s.role === 'carry'))) continue;
     const span = s.value.length;
-    // 已落下下一位时，省略这一行开头的 0。
-    if (s.role === 'difference' && s.value === '0' && steps[i+1]?.role === 'bring' && i+1 < d.step) continue;
+    // 同一行右边已落下新数字时，省略前导 0，保留商里的 0 和末位的余数。
+    if (s.row > 2 && s.value === '0' && steps.some((t,j) =>
+        j < d.step && t.role === 'bring' && t.row === s.row && t.col > s.col)) continue;
     if (span > 1 && i < d.step) {
       // 多位积按位落格，保证每个数字都和上面一列对齐。
       [...s.value].forEach((n,j) => { grid += at(s.row,s.col-span+1+j,n,'filled'); });
     } else grid += at(s.row,s.col,slot(d,i),s.role,span);
     if (s.role === 'product') grid += at(s.row,s.col,'','rule',s.col === 3 ? 1 : 2);
   }
-  return `<div class="grid ${mul ? 'mul' : 'div'}" style="--rows:${steps[steps.length-1].row}">${grid}</div>`;
+  const rows = d.step === 0 && !mul ? 2 : Math.max(...steps.map(s => s.row || 0));
+  return `<div class="grid ${mul ? 'mul' : 'div'}" style="--rows:${rows}">${grid}</div>`;
 }
 function task(d,q,steps) {
   const {a,b,c,op,op2,kind,group} = q;
   if (kind === 'mul' || kind === 'div') return vertical(d,q,steps);
   if (kind === 'oral') {
+    if (op === '÷' && !q.rem && d.step === steps.length) {
+      return `<div class="sum exact">${opText(a,op,b)} = ${slot(d,0)}</div>`;
+    }
     return `<div class="sum"><div>${opText(a,op,b)}</div><div class="ans">= ${slot(d,0)}${steps.length>1 ? `<small>余</small>${slot(d,1)}` : ''}</div></div>`;
   }
   if (kind === 'order') {
@@ -647,6 +688,7 @@ function task(d,q,steps) {
 }
 const button = (action, v, label, cls = '') => `<button class="btn ${cls}" data-a="${action}" data-v="${esc(v)}"${v === '⌫' ? ' aria-label="删掉一位"' : ''}>${label}</button>`;
 function controls(q,s) {
+  if (s.role === 'place') return `<div class="choices">${button('pick','百位','百位')}${button('pick','十位','十位')}</div>`;
   if (s.role === 'first') return `<div class="choices">${button('pick','left',opText(q.a,q.op,q.b))}${button('pick','right',opText(q.b,q.op2,q.c))}</div>`;
   if (s.role === 'unit') {
     const units = [q.itemUnit,'元','倍'];
@@ -707,6 +749,7 @@ function restore() {
   const prev = st.day?.date;
   st = load();
   if (!st.day || st.day.done || st.day.date !== prev || prev !== today()) playing = false;
+  if (playing) resumeDivision(st.day);
   render();
 }
 window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
