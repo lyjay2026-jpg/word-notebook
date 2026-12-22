@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="4107abc5">
+<meta name="ver" content="24ceaa02">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -435,7 +435,7 @@ function render(toTop) {
   if (view === 'move') mountMove();
   if (toTop) window.scrollTo(0, 0);
 }
-const header = () => `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">数学 · 周长</div><div class="dt">三年级 · 周长</div></div><div class="chips"><span class="chip" title="星星">⭐ ${st.stars}</span></div></header>`;
+const header = () => `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">数学 · 周长</div><div class="dt">三年级 · 周长</div></div><div class="chips"><span class="chip" title="星星">⭐ ${esc(st.stars)}</span></div></header>`;
 
 /* ---------- 周长实验室 ---------- */
 let lab = null;
@@ -457,7 +457,7 @@ function vLab() {
 }
 function mountLab() {
   const draw = t => labDraw(t);
-  lab = { l: st.lab.l, w: st.lab.w, tl: null, sig: '' };
+  lab = { l: clamp(Math.round(st.lab.l) || 6, 1, BL), w: clamp(Math.round(st.lab.w) || 4, 1, BW), tl: null, sig: '' };
   lab.clock = makeClock(draw, labCtl);
   labSetup();
   setupDrag();
@@ -785,7 +785,7 @@ function vPrac() {
   h += `<div class="card pcard" style="text-align:center"><div class="big-ic">✏️</div><h3>周长练习</h3><p class="tip" style="margin:4px 0 14px">一组 ${PRAC_N} 道题：长方形、正方形的周长，还有知道周长求边长。不计时，慢慢想。答错一次给提示，再错就看酷洛米演示。</p><button class="btn big pri" data-a="pracGo" data-v="basic" style="width:100%">开始一组</button></div>`;
   h += `<div class="card pcard" style="text-align:center"><div class="big-ic">🧩</div><h3>拉成长方形再算</h3><p class="tip" style="margin:4px 0 14px">一组 ${PRAC.move.n} 道：楼梯、缺一角、凸出来、凹进去，还有拼卡片。答错一次给提示，再错就看边怎么拉。</p><button class="btn big pri" data-a="pracGo" data-v="move" style="width:100%">开始一组</button></div>`;
   if (st.log.length) {
-    h += `<div class="card"><h3>最近的练习</h3><div class="log">${st.log.slice(0, 6).map(x => `<div>${x.k === 'move' ? '拉成长方形' : '周长练习'} · ${esc(x.d)} · 一次做对 ${x.first}/${x.n} ${'⭐'.repeat(x.stars)}${x.miss && x.miss.length ? `<br><span style="font-size:13px">常错：${x.miss.map(esc).join('、')}</span>` : ''}</div>`).join('')}</div></div>`;
+    h += `<div class="card"><h3>最近的练习</h3><div class="log">${st.log.slice(0, 6).map(x => `<div>${x.k === 'move' ? '拉成长方形' : '周长练习'} · ${esc(x.d)} · 一次做对 ${esc(x.first)}/${esc(x.n)} ${'⭐'.repeat(x.stars)}${x.miss && x.miss.length ? `<br><span style="font-size:13px">常错：${x.miss.map(esc).join('、')}</span>` : ''}</div>`).join('')}</div></div>`;
   }
   return h;
 }
