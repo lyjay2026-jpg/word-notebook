@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="092bec73">
+<meta name="ver" content="384f13fc">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="计算练习">
@@ -572,7 +572,7 @@ const names = {oral:'口算', mul:'竖式乘法', div:'竖式除法', order:'两
 const icon = (path, size = 24) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 const arrow = icon('M4 12h16m-7-7 7 7-7 7');
 const back = icon('M15 5l-7 7 7 7',20);
-const sound = () => `<button class="round" data-a="sound" aria-label="${st.sfx ? '关掉' : '打开'}提示音" aria-pressed="${st.sfx}">${icon('M3 9h4l5-4v14l-5-4H3z ' + (st.sfx ? 'M16 9q3 3 0 6m3-9q6 6 0 12' : 'M16 10l5 5m0-5-5 5'))}</button>`;
+const sound = () => `<button class="round" data-a="sound" aria-label="${st.sfx ? '关掉' : '打开'}提示音" aria-pressed="${!!st.sfx}">${icon('M3 9h4l5-4v14l-5-4H3z ' + (st.sfx ? 'M16 9q3 3 0 6m3-9q6 6 0 12' : 'M16 10l5 5m0-5-5 5'))}</button>`;
 const star = `<svg aria-hidden="true" width="25" height="25" viewBox="0 0 32 32"><path d="M14 4Q16 0 18 4L22 11 29 12Q32 13 30 16L24 22 25 29Q25 32 22 30L16 27 9 30Q6 31 7 27L8 21 2 15Q0 12 4 12L11 11Z" fill="#FFC83D" stroke="#23304A" stroke-width="2.1" stroke-linejoin="round"/><path d="M12 14L15 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 
 // 练习本和铅笔
@@ -599,7 +599,7 @@ const book = `<svg class="book" viewBox="0 0 230 180" fill="none" stroke="#23304
   <path d="M173 18l7-11m2 21 12-5M16 94l-8-4" stroke="#F08035" stroke-width="5"/>
 </svg>`;
 function header() {
-  return `<header><a class="pill" href="./">${back}回首页</a><span class="grow"></span><span class="pill" aria-label="累计星星">${star} ${st.stars}</span>${sound()}</header>`;
+  return `<header><a class="pill" href="./">${back}回首页</a><span class="grow"></span><span class="pill" aria-label="累计星星">${star} ${esc(st.stars)}</span>${sound()}</header>`;
 }
 function home(d) {
   const date = today(), week = weekOf(date);
@@ -614,17 +614,17 @@ function home(d) {
       <section class="card daily">
         <div class="between"><h2>今天的 12 题</h2><span class="time">${icon('M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',21)}10–15 分钟</span></div>
         <div class="groups">${groups.map(([symbol,title,count],i) => `<div class="group c${i}"><b>${symbol}</b><strong>${title}</strong><span>${count} 题</span></div>`).join('')}</div>
-        <button class="btn primary" data-a="start">${d ? '接着做第 ' + (d.i+1) + ' 题' : '开始今天的练习'} ${arrow}</button>
+        <button class="btn primary" data-a="start">${d ? '接着做第 ' + esc(d.i+1) + ' 题' : '开始今天的练习'} ${arrow}</button>
         <p class="foot">${due ? '上次没做对的，今天换个数字再试试。' : '不用计时，想好了再答。'}</p>
       </section>
     </main></div>`;
 }
 function result(d) {
   return `<div data-view="done">${header()}<main class="welcome">
-    <section class="card results"><div class="stars" aria-label="${d.stars} 颗星星">${[1,2,3].map(n => `<span class="${n>d.stars ? 'off' : ''}">${star}</span>`).join('')}</div>
+    <section class="card results"><div class="stars" aria-label="${esc(d.stars)} 颗星星">${[1,2,3].map(n => `<span class="${n>d.stars ? 'off' : ''}">${star}</span>`).join('')}</div>
       <h1>${d.first === d.qs.length ? '全部一次做对！' : '今天练完啦！'}</h1>
       <p class="cheer">${esc(d.cheer)}</p>
-      <div class="score">今天做完 <b>${d.qs.length}</b> 题，一次做对 <b>${d.first}</b> 题</div>
+      <div class="score">今天做完 <b>${d.qs.length}</b> 题，一次做对 <b>${esc(d.first)}</b> 题</div>
       ${d.missed.length ? `<div class="again"><strong>明天再练一练</strong><p>${d.missed.slice(0,3).map(k => esc(config.labels[k])).join('、')}${d.missed.length>3 ? '等' : ''}</p></div>` : ''}
       <a class="btn primary" href="./">回首页 ${arrow}</a>
     </section></main></div>`;
@@ -639,11 +639,11 @@ const slot = (d, i, wide = false) => {
 function vertical(d, q, steps) {
   const mul = q.kind === 'mul';
   const at = (row,col,html,cls='',span=1) => `<div class="cell ${cls}" style="grid-row:${row};grid-column:${col-span+1}/span ${span}">${html}</div>`;
-  let grid = [...String(q.a)].map((n,i) => at(2,i+3,n)).join('');
+  let grid = [...String(q.a)].map((n,i) => at(2,i+3,esc(n))).join('');
   if (mul) {
-    grid += at(3,2,'×') + at(3,5,q.b) + at(3,5,'','rule',4);
+    grid += at(3,2,'×') + at(3,5,esc(q.b)) + at(3,5,'','rule',4);
   } else {
-    grid += at(2,2,q.b) + at(2,5,'','bracket',3);
+    grid += at(2,2,esc(q.b)) + at(2,5,'','bracket',3);
   }
   for (let i=0; i<steps.length; i++) {
     const s = steps[i];
@@ -662,7 +662,7 @@ function vertical(d, q, steps) {
   return `<div class="grid ${mul ? 'mul' : 'div'}" style="--rows:${rows}">${grid}</div>`;
 }
 function task(d,q,steps) {
-  const {a,b,c,op,op2,kind,group} = q;
+  const {kind,group} = q, [a,b,c,op,op2] = [q.a,q.b,q.c,q.op,q.op2].map(esc);
   if (kind === 'mul' || kind === 'div') return vertical(d,q,steps);
   if (kind === 'oral') {
     if (op === '÷' && !q.rem && d.step === steps.length) {
@@ -689,10 +689,10 @@ function task(d,q,steps) {
 const button = (action, v, label, cls = '') => `<button class="btn ${cls}" data-a="${action}" data-v="${esc(v)}"${v === '⌫' ? ' aria-label="删掉一位"' : ''}>${label}</button>`;
 function controls(q,s) {
   if (s.role === 'place') return `<div class="choices">${button('pick','百位','百位')}${button('pick','十位','十位')}</div>`;
-  if (s.role === 'first') return `<div class="choices">${button('pick','left',opText(q.a,q.op,q.b))}${button('pick','right',opText(q.b,q.op2,q.c))}</div>`;
+  if (s.role === 'first') return `<div class="choices">${button('pick','left',esc(opText(q.a,q.op,q.b)))}${button('pick','right',esc(opText(q.b,q.op2,q.c)))}</div>`;
   if (s.role === 'unit') {
     const units = [q.itemUnit,'元','倍'];
-    return `<div class="choices units">${units.map(u => button('pick',u,u)).join('')}</div>`;
+    return `<div class="choices units">${units.map(u => button('pick',u,esc(u))).join('')}</div>`;
   }
   const keys = values => values.map(k => button('key', k, k === '⌫' ? icon('M9 5h12v14H9l-7-7zM12 9l6 6m0-6-6 6',30) : k, k==='⌫' ? 'del' : '')).join('');
   return `<div class="pad">
@@ -704,23 +704,23 @@ function controls(q,s) {
 function feedback(q,d,s) {
   if (!s) {
     const vertical = ['mul','div'].includes(q.kind);
-    const answer = vertical ? `<p>${opText(q.a,q.op,q.b)} = ${q.answer}${q.rem ? ' 余 '+q.rem : ''}</p>` : '';
+    const answer = vertical ? `<p>${esc(opText(q.a,q.op,q.b))} = ${esc(q.answer)}${q.rem ? ' 余 '+esc(q.rem) : ''}</p>` : '';
     return `<div class="ok"><strong>✓ ${d.missed.includes(q.type) ? '改对啦！' : '答对啦！'}</strong>${answer}</div>
       <button class="btn primary" data-a="next">${d.i+1 === d.qs.length ? '看结果' : '下一题'} ${arrow}</button>`;
   }
-  const sample = d.tries>1 ? ' 试试填「' + (s.role === 'first' ? (q.first==='left' ? opText(q.a,q.op,q.b) : opText(q.b,q.op2,q.c)) : spaced(s.value)) + '」。' : '';
-  return `<div class="cue"><h3>${s.prompt}</h3>${d.tries ? `<p class="hint">${s.hint}${sample}</p>` : ''}</div>${controls(q,s)}`;
+  const sample = d.tries>1 ? ' 试试填「' + (s.role === 'first' ? esc(q.first==='left' ? opText(q.a,q.op,q.b) : opText(q.b,q.op2,q.c)) : spaced(s.value)) + '」。' : '';
+  return `<div class="cue"><h3>${esc(s.prompt)}</h3>${d.tries ? `<p class="hint">${esc(s.hint)}${sample}</p>` : ''}</div>${controls(q,s)}`;
 }
 function play(d) {
   const q = d.qs[d.i], steps = stepsFor(q), s = steps[d.step];
   const progress = (d.i + d.step / steps.length) * 100 / d.qs.length;
   return `<div data-view="play">
     <header><button class="pill" data-a="quit">${back}休息一下</button><div class="bar"><div style="width:${progress}%"></div></div>
-      <b class="count">${d.i+1} / ${d.qs.length}</b>${sound()}</header>
-    <main class="practice" data-kind="${q.kind}" data-mode="${s?.role || 'finish'}">
+      <b class="count">${esc(d.i+1)} / ${d.qs.length}</b>${sound()}</header>
+    <main class="practice" data-kind="${esc(q.kind)}" data-mode="${s?.role || 'finish'}">
       <section class="card sheet"><div class="between"><h2>${names[q.kind]}</h2>
         ${q.review ? '<span class="tag">复习题</span>' : ''}
-        <span class="status">${s ? (steps.length>1 ? '第 '+(d.step+1)+' / '+steps.length+' 步' : '') : '已完成'}</span></div>
+        <span class="status">${s ? (steps.length>1 ? '第 '+esc(d.step+1)+' / '+steps.length+' 步' : '') : '已完成'}</span></div>
         <div class="paper">${task(d,q,steps)}</div>
       </section>
       <section class="desk" aria-live="polite">${feedback(q,d,s)}</section>

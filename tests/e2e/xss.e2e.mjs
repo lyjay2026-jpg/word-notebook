@@ -132,3 +132,36 @@ test('备份中的计数、复习间隔、长宽和本机声音日志也不能�
   assert.ok((await p.text('#sndlog .lg')).includes(text + ' 毫秒'));
   await check();
 });
+
+test('备份里的计算进度：首页、做题、结果都原样显示标签，不能执行', { timeout: 60000 }, async t => {
+  const { p, check } = await setup(t);
+  const day = '2026-12-17', calcUrl = site.url + 'jisuan.html?today=' + day;
+  await p.goto(calcUrl); await p.act('start');
+  const base = await p.get('jisuan-v1');
+  assert.equal(base.day.qs.length, 12);
+  const seen = [];
+  const visit = async (jisuan, play) => {
+    await p.goto(site.url + 'index.html#settings');
+    await restore(p, { ...backup({ id: 'w1', w: 'apple', m: '苹果', u: '' }), jisuan });
+    assert.deepEqual(await p.get('jisuan-v1'), jisuan, '进度确实写进去了');
+    await p.goto(calcUrl); await p.locator('header').waitFor();
+    if (play) { await p.act('start'); await p.locator('[data-view="play"]').waitFor(); }
+    const shown = await p.text('#app');
+    assert.ok(shown.includes(text), (play || '首页或结果') + ' 应该看到标签的原文');
+    await check(); seen.push(play || 'page');
+  };
+  await visit({ ...base, stars: text });
+  await visit({ ...base, day: { ...base.day, done: true, stars: text, first: text, cheer: text } });
+  // 当前这道题的数字、运算符、单位也可能来自备份文件。每种题型都试
+  for (const kind of ['oral', 'mul', 'div', 'order', 'story']) {
+    const i = base.day.qs.findIndex(q => q.kind === kind);
+    assert.ok(i >= 0, kind);
+    const q = { ...base.day.qs[i], op: text, op2: text, itemUnit: text, unit: text, mid: text };
+    if (kind === 'mul' || kind === 'div') q.b = text;
+    if (kind === 'story') q.text = text + '。一共有多少个？';
+    const qs = [...base.day.qs]; qs[i] = q;
+    const at = kind === 'story' ? { step: 2, values: ['1×1', '1'] } : { step: 0, values: [] };   // 应用题到第 3 步才选单位
+    await visit({ ...base, stars: text, day: { ...base.day, qs, i, ...at, input: '' } }, kind);
+  }
+  assert.equal(seen.length, 7);
+});
