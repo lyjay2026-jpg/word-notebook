@@ -29,7 +29,7 @@
     d.id = 'sndlog'; d.style.cssText = 'position:fixed;inset:0;z-index:70;background:#fff;color:#23304A;overflow:auto;padding:16px 14px calc(24px + env(safe-area-inset-bottom));font-size:13px;line-height:1.5';
     d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:17px">声音日志（最近 ${list.length} 次）</b><button class="btn sm" type="button">关掉</button></div>
       <p style="margin:8px 0;word-break:break-all">${esc(ver)} · ${navigator.standalone ? '主屏幕打开' : '浏览器打开'} · 设备朗读${root.speechSynthesis ? '有' : '没有'}<br>${esc(location.host + location.pathname)}<br>网页版本 ${esc((document.querySelector('meta[name="ver"]') || {}).content)}${V.ver === undefined ? '' : ' · 录音版本 ' + esc(V.ver || '没拿到清单')}</p>
-      ${list.map(x => `<div class="lg" style="border-top:1px solid #ddd;padding:5px 0${x.ok ? '' : ';color:#C0392B'}">${at(x.t)} · ${esc(x.p)} · <b>${esc(x.w)}</b> · ${esc(x.k)} · ${x.ok ? '有声' : '没声'} · ${x.ms} 毫秒${x.c ? ' · 通道 ' + esc(x.c) : ''}${x.err ? '<br>' + esc(x.err) : ''}</div>`).join('') || '<p>还没有记录。</p>'}`;
+      ${list.map(x => `<div class="lg" style="border-top:1px solid #ddd;padding:5px 0${x.ok ? '' : ';color:#C0392B'}">${at(x.t)} · ${esc(x.p)} · <b>${esc(x.w)}</b> · ${esc(x.k)} · ${x.ok ? '有声' : '没声'} · ${esc(x.ms)} 毫秒${x.c ? ' · 通道 ' + esc(x.c) : ''}${x.err ? '<br>' + esc(x.err) : ''}</div>`).join('') || '<p>还没有记录。</p>'}`;
     d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d);
   }
   root.VOICE = V;

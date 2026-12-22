@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { webkit } from 'playwright';
 
 export const ROOT = process.env.SITE_ROOT || join(dirname(fileURLToPath(import.meta.url)), '../..');
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.m4a': 'audio/mp4' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.m4a': 'audio/mp4', '.png': 'image/png' };
 
 // net.mode：ok 正常，off 断线，404 找不到，slow 一直不回。只影响录音
 // net.patch(路径, 内容)：假装线上换了新文件；net.age：让浏览器把文件存多少秒（GitHub Pages 是 600）
@@ -25,11 +25,17 @@ export async function serve() {
     const s = +m[1], e = m[2] ? Math.min(+m[2], b.length - 1) : b.length - 1;
     r.writeHead(206, { ...h, 'Content-Range': `bytes ${s}-${e}/${b.length}`, 'Content-Length': e - s + 1 }); r.end(b.subarray(s, e + 1));
   });
+  // 与站点共用 /* 规则。先设置响应头，保证分段音频和 404 也带上它们。
+  const config = JSON.parse(readFileSync(join(ROOT, 'edgeone.json'), 'utf8'));
+  const rule = config.headers.find(h => h.source === '/*');
+  srv.prependListener('request', (_, res) => {
+    for (const { key, value } of rule.headers) res.setHeader(key, value);
+  });
   await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
   return { net, url: `http://127.0.0.1:${srv.address().port}/`, close: () => { srv.closeAllConnections(); srv.close(); } };
 }
 
-function ipad() {
+export function ipad() {
   const T = window.T = { tts: 'ok', rec: 'ok', played: 0, spoke: [], players: 0, hidden: false };
   let tap = false; const openP = new WeakSet(), seen = new WeakSet(); let openS = false;
   ['click', 'touchend', 'keydown'].forEach(k => window.addEventListener(k, e => { if (!e.isTrusted) return; tap = true; setTimeout(() => { tap = false; }, 0); }, true));
