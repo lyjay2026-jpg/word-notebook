@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="fd0dd536">
+<meta name="ver" content="e011f696">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -518,6 +518,14 @@ function yuwenData() { try { return JSON.parse(localStorage.getItem(YKEY)) || nu
 /* 数学（shuxue.html）的进度：一样只管备份 */
 const SKEY = 'shuxue-v1';
 function shuxueData() { try { return JSON.parse(localStorage.getItem(SKEY)) || null; } catch (e) { return null; } }
+/* 计算练习（jisuan.html）的进度：一样只管备份。
+   计算页读到格式不对的进度会停掉保存，所以导入前按它的 load() 同样查一遍，不对就不写，留着原来的 */
+const CKEY = 'jisuan-v1';
+function jisuanData() { try { return JSON.parse(localStorage.getItem(CKEY)) || null; } catch (e) { return null; } }
+function jisuanOk(d) {
+  if (!d || d.v !== 1 || !d.reviews || typeof d.reviews !== 'object') return false;
+  const y = d.day; return !y || !!(Array.isArray(y.qs) && y.qs.length === 12 && y.qs[y.i] && Array.isArray(y.values));
+}
 /* 英语句子（juzi.html）的进度：一样只管备份 */
 const JKEY = 'juzi-v1';
 function juziData() { try { return JSON.parse(localStorage.getItem(JKEY)) || null; } catch (e) { return null; } }
@@ -1328,7 +1336,7 @@ const A = {
   exportData() {
     const a = document.createElement('a');
     st.lastBackup = today(); save();
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'danci-xiaoben', st, pics, yuwen: yuwenData(), shuxue: shuxueData(), juzi: juziData() })], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'danci-xiaoben', st, pics, yuwen: yuwenData(), shuxue: shuxueData(), jisuan: jisuanData(), juzi: juziData() })], { type: 'application/json' }));
     a.download = '单词小本备份-' + (st.settings.name ? st.settings.name + '-' : '') + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
     render();
   },
@@ -1422,6 +1430,7 @@ $('#file').addEventListener('change', e => {
       // 新备份里带着语文听写的进度；以前的备份没有这一项，就不动现在的语文进度
       if (raw.yuwen && typeof raw.yuwen === 'object') { try { localStorage.setItem(YKEY, JSON.stringify(raw.yuwen)); } catch (e2) {} }
       if (raw.shuxue && typeof raw.shuxue === 'object') { try { localStorage.setItem(SKEY, JSON.stringify(raw.shuxue)); } catch (e2) {} }
+      if (jisuanOk(raw.jisuan)) { try { localStorage.setItem(CKEY, JSON.stringify(raw.jisuan)); } catch (e2) {} }
       if (raw.juzi && typeof raw.juzi === 'object') { try { localStorage.setItem(JKEY, JSON.stringify(raw.juzi)); } catch (e2) {} }
       render(true); toast('已恢复备份');
     } catch (err) { toast('这个文件不是单词小本的备份'); }

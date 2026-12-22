@@ -33,7 +33,7 @@ test('离开 5 分钟以上再回来才问；离开一会儿（去拍张照片�
   f.away(); E.t += 6e4; await f.back(); assert.equal(E.asked, 0); f.away(); E.t += F.AWAY; await f.back(); assert.equal(E.n, 1);
 });
 
-test('四个页面：js 都带版本号、号是对的；课本数据每次都问一下有没有新的', () => {
+test('五个页面：js 都带版本号、号是对的；课本数据每次都问一下有没有新的', () => {
   for (const p of PAGES) {
     const h = readFileSync(join(root, p), 'utf8');
     assert.ok(h === stamp(h, f => readFileSync(join(root, f))), `${p} 的版本号旧了，跑一下 npm run stamp`);
