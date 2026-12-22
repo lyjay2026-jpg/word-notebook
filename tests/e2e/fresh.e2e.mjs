@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, serve, launch, open, until } from './kit.mjs';
+import { ROOT, serve, launch, open, until, READY } from './kit.mjs';
 import { stamp, PAGES } from '../../tools/stamp.mjs';
 
 let B, W; before(async () => { W = await serve(); B = await launch(); }); after(async () => { await B.close(); W.close(); });
@@ -21,7 +21,7 @@ const loads = p => { const c = { n: 0 }; p.on('load', () => c.n++); return c; };
 for (const pg of PAGES) test(`${pg}：刚更新就打开，自己换成新的，所有文件都是新的，只刷新一次`, { timeout: 3e4 }, async () => {
   release(1); const p = await open(B, url(pg)); await until(async () => (await rel(p)) === '1', 5000, '旧版');
   release(2); const c = loads(p); await p.goto(url(pg)); await until(async () => (await rel(p)) === '2', 8000, '新版'); await p.waitForTimeout(1200);
-  assert.ok(c.n <= 2, '加载了 ' + c.n + ' 次'); assert.equal(await rel(p), '2'); assert.ok(await p.locator('#tabs button').count() > 0); assert.deepEqual(p.errs, []); await p.context().close();
+  assert.ok(c.n <= 2, '加载了 ' + c.n + ' 次'); assert.equal(await rel(p), '2'); assert.ok(await p.locator(READY).count() > 0); assert.deepEqual(p.errs, []); await p.context().close();
 });
 
 test('网页一直开着：离开一会儿回来不动，离开久了回来自己换新', { timeout: 3e4 }, async () => {

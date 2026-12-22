@@ -60,13 +60,14 @@ export const launch = () => webkit.launch();
 // 带硬盘缓存的浏览器，和真的 Safari 一样：关掉再开，存着的文件还在。平时测试用的是临时的，录音不进缓存
 export const launchDisk = dir => webkit.launchPersistentContext(dir, VIEW());
 const VIEW = size => ({ viewport: size || { width: 820, height: 1180 }, hasTouch: true, locale: 'zh-CN' });
+export const READY = '#tabs button, [data-a="start"]';   // 页面画好了：有底部标签，计算页没有标签，看「开始」按钮
 export async function open(browser, url, store = {}, size) {
   const cx = browser.newContext ? await browser.newContext(VIEW(size)) : browser;   // 也可以直接给一个 launchDisk 开的
   const p = await cx.newPage(), errs = []; p.errs = errs;
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await p.addInitScript(ipad);
   await p.addInitScript(s => { if (sessionStorage.getItem('put')) return; sessionStorage.setItem('put', '1'); for (const k in s) localStorage.setItem(k, typeof s[k] === 'string' ? s[k] : JSON.stringify(s[k])); }, store);
-  await p.goto(url); await p.waitForSelector('#tabs button');
+  await p.goto(url); await p.waitForSelector(READY);
   // 都用手指点（touchend + click），和 iPad 一样。Mac 锁着屏时 WebKit 收不到鼠标点击，触摸照样行
   Object.getPrototypeOf(p.locator('body')).click = function (o) { return this.tap(o); };
   p.get = k => p.evaluate(k => JSON.parse(localStorage.getItem(k)), k);
