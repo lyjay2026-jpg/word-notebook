@@ -114,3 +114,28 @@ test('不是备份的文件：不改任何东西', async t => {
     assert.deepEqual(await p.get(C), mine);
   }
 });
+
+/* ---------- 打字练习（dazi-v1）---------- */
+const D = 'dazi-v1';
+const typed = { v: 1, settings: { sfx: false, shift: true }, seq: 3, arts: [{ id: 'my-1', title: '春天', lang: 'zh', text: '山坡，好。', source: 'paste', at: '2026-12-17', pinyin: 'shān pō|hǎo' }, { id: 'my-2', title: 'Hi', lang: 'en', text: 'Hi, Tom.', source: 'paste', at: '2026-12-17' }], best: { 'zh-1': { 0: { a: 96, s: 3 } } } };
+
+test('打字练习的成绩和自己加的文章：导出，到另一台设备导入，照样能打', async t => {
+  const a = await home(t, { [D]: typed }), file = await exportFile(a);
+  assert.deepEqual(file.dazi, typed);
+  const b = await home(t);
+  await restore(b, file);
+  assert.deepEqual(await b.get(D), typed);
+  await b.goto(site.url + 'dazi.html'); await b.act('tab', '[data-v="my"]');
+  assert.match(await b.text('#app'), /Hi.*春天/); assert.equal(await b.locator('#warn').isVisible(), false);
+});
+
+test('以前的备份没有打字这一项，或者这一项坏了：别的照样恢复，打字的进度留着', async t => {
+  const p = await home(t, { [D]: typed }), file = await exportFile(p), { dazi, ...old } = file;
+  let n = 40;
+  await restore(p, { ...old, st: { ...file.st, stars: ++n } }, n); assert.deepEqual(await p.get(D), typed);
+  const art = typed.arts[0], broken = ['坏的', 5, [], {}, null, { ...typed, v: 2 }, { ...typed, best: [] }, { ...typed, best: { 'zh-1': 5 } }, { ...typed, arts: {} }, { ...typed, settings: 5 }, { ...typed, arts: [5] }, { ...typed, arts: [{ ...art, id: '"><b>' }] }, { ...typed, arts: [{ ...art, title: 5 }] }, { ...typed, arts: [{ ...art, lang: 'fr' }] }, { ...typed, arts: [{ ...art, pinyin: undefined }] }];
+  for (const x of broken) { await restore(p, { ...file, st: { ...file.st, stars: ++n }, dazi: x }, n); assert.deepEqual(await p.get(D), typed, JSON.stringify(x).slice(0, 60)); }
+  // 首页不肯写的，确实是打字页也不认的
+  await p.goto(site.url + 'dazi.html');
+  assert.deepEqual(await p.evaluate(([list, ok]) => [...list.map(DZ.valid), DZ.valid(ok)], [broken, typed]), [...broken.map(() => false), true]);
+});

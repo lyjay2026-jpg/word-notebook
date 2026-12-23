@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="fce7aa06">
+<meta name="ver" content="becccb7e">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -109,7 +109,7 @@ const store = (() => { try { return localStorage; } catch (e) { return null; } }
 /* 选项要和后端 cloud-functions/_lib/inbox.js 的 KINDS 一样（测试会查） */
 const KINDS = {
   photo: [['归纳纸', '📄'], ['语文课文', '📖'], ['单词、词语', '🔤'], ['其他', '📦']],
-  modules: ['背单词', '英语句子', '语文听写', '计算练习', '周长', '其他'],
+  modules: ['背单词', '英语句子', '语文听写', '计算练习', '周长', '打字练习', '其他'],
   problems: ['没声音', '读得不对', '内容有错', '打不开', '想加东西', '其他']
 };
 const TOP = { photo: 9, idea: 3 };

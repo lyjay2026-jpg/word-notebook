@@ -12,7 +12,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 export const MAX = { bytes: 1258291, body: 65536, text: 500, perItem: { photo: 9, idea: 3 }, photosDay: 40, itemsDay: 20, photos: 500, page: 50, log: 20 };   // bytes 是 1.2MB
 export const KINDS = {
   photo: ['归纳纸', '语文课文', '单词、词语', '其他'],
-  modules: ['背单词', '英语句子', '语文听写', '计算练习', '周长', '其他'],
+  modules: ['背单词', '英语句子', '语文听写', '计算练习', '周长', '打字练习', '其他'],
   problems: ['没声音', '读得不对', '内容有错', '打不开', '想加东西', '其他']
 };
 export const STATUS = ['new', 'doing', 'done'];
