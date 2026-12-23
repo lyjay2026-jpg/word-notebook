@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fakeBlob } from '../tools/fake-blob.mjs';
 import { makeInbox, MAX } from '../cloud-functions/_lib/inbox.js';
-import { main, NAMES, newKey, SITE } from '../tools/inbox-keys.mjs';
+import { main, NAMES, newKey, previewSite, SITE } from '../tools/inbox-keys.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), S = createRequire(import.meta.url)('../js/shouji-core.js');
 const mem = (o = {}) => ({ o, getItem: k => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = String(v); } });
@@ -55,12 +55,19 @@ test('口令：不在首页导出的备份里，代码仓库里也没有', () =>
 test('口令生成：够长、每次不一样；只存钥匙串、只复制，屏幕上一个字都不显示；用完清掉剪贴板', async () => {
   assert.ok(newKey().length >= 32); assert.notEqual(newKey(), newKey()); assert.ok(S.okKey(newKey()));
   const box = {}, vault = { get: n => box[n] || '', set(n, k) { box[n] = k; } }; let said, copied, clip;
-  const go = async (what, fresh) => { said = ''; copied = []; clip = ''; await main({ what, fresh, vault, copy(v) { copied.push(v); clip = v; }, wipe(ks) { if (ks.some(k => clip.includes(k))) clip = ''; }, async wait() {}, say(t) { said += t + '\n'; } }); for (const k of Object.values(box)) assert.ok(!said.includes(k), '口令显示出来了'); assert.equal(clip, ''); };
+  const go = async (what, fresh, site) => { said = ''; copied = []; clip = ''; await main({ what, fresh, site, vault, copy(v) { copied.push(v); clip = v; }, wipe(ks) { if (ks.some(k => clip.includes(k))) clip = ''; }, async wait() {}, say(t) { said += t + '\n'; } }); for (const k of Object.values(box)) assert.ok(!said.includes(k), '口令显示出来了'); assert.equal(clip, ''); };
   await go('links'); assert.deepEqual(copied, []); assert.match(said, /先运行 npm run inbox:keys/); assert.deepEqual(box, {});
   await go('keys'); const one = { ...box }; assert.deepEqual(copied, [`FAMILY_KEY=${one.FAMILY_KEY}\nADMIN_KEY=${one.ADMIN_KEY}`]); assert.notEqual(one.FAMILY_KEY, one.ADMIN_KEY); for (const w of ['环境变量', 'FAMILY_KEY', 'ADMIN_KEY']) assert.ok(said.includes(w), w);
   await go('keys'); assert.deepEqual(box, one, '再运行一次还是原来的，不会和控制台里的对不上');
   await go('links'); assert.deepEqual(copied, [SITE + 'shouji.html#k=' + one.FAMILY_KEY, SITE + 'shouji-admin.html#k=' + one.ADMIN_KEY]);
+  const P = previewSite('https://word-notebook-abc123.edgeone.dev');
+  await go('links', false, P); assert.deepEqual(copied, [P + 'shouji.html#k=' + one.FAMILY_KEY, P + 'shouji-admin.html#k=' + one.ADMIN_KEY]); assert.match(said, /试用/); assert.doesNotMatch(said, /粘贴发给家里/, '试用的链接不能发给家里');
   await go('keys', true); assert.ok(NAMES.every(n => box[n] && box[n] !== one[n]), '两个都换了');
+});
+
+test('试用链接：只认这个项目自己的预览网址，口令不会带到别的网站', () => {
+  for (const u of ['https://word-notebook-abc123.edgeone.dev', 'https://word-notebook-abc123.edgeone.dev/']) assert.equal(previewSite(u), 'https://word-notebook-abc123.edgeone.dev/');
+  for (const u of ['', 'http://word-notebook-abc123.edgeone.dev', 'https://word-notebook-abc123.edgeone.dev.evil.com', 'https://evil.com/word-notebook-a.edgeone.dev', 'https://word-notebook-a@evil.com', 'https://other-abc.edgeone.dev/']) assert.equal(previewSite(u), '', u);
 });
 
 test('接着传：传到第 3 张断网，再打开从第 3 张接着，最后只有一条、一张不少，设备上也清掉了', async () => {
