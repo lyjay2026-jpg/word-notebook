@@ -13,7 +13,7 @@ export const MAX = { bytes: 1258291, body: 65536, text: 500, perItem: { photo: 9
 export const KINDS = {
   photo: ['归纳纸', '语文课文', '单词、词语', '其他'],
   modules: ['背单词', '英语句子', '语文听写', '计算练习', '周长', '其他'],
-  problems: ['没声音', '其他']
+  problems: ['没声音', '读得不对', '内容有错', '打不开', '想加东西', '其他']
 };
 export const STATUS = ['new', 'doing', 'done'];
 const DAY = 864e5, KEEP_DONE = 30, KEEP_HALF = 7;
@@ -130,7 +130,8 @@ export function makeInbox({ store, env = {}, now = Date.now, log = console.error
   }
 
   async function list(req, q, who, st) {
-    if (q.has('news')) return J(200, { news: ((await st.get('meta/news.json', { type: 'json' })) || {}).at || 0 });
+    const news = async () => ((await st.get('meta/news.json', { type: 'json' })) || {}).at || 0;
+    if (q.has('news')) return J(200, { news: await news() });
     const before = q.get('before'); if (before !== null && !DATE.test(before)) throw bad();
     await clean(st).catch(e => log('inbox clean', (e && (e.code || e.name)) || 'Error'));
     // 新的日期在前。一次至少拿够一页，同一天的不拆开；同一个 id 只算最早那份
@@ -142,7 +143,7 @@ export function makeInbox({ store, env = {}, now = Date.now, log = console.error
     await each(pick, async k => { const it = await read(st, k); if (it) got.push(it); });
     got.sort((a, b) => b.at - a.at);
     const show = ({ id, type, kind, module, n, note, status, reply, at, up, ...mine }) => ({ id, type, kind, module, n, note, status, reply, at, up, ...(who === 'admin' ? { info: mine.info, gone: mine.gone } : {}) });
-    return J(200, { items: got.map(show), more: todo.length ? last : null });
+    return J(200, { items: got.map(show), more: todo.length ? last : null, news: await news() });
   }
   const read = async (st, k) => { try { const it = await st.get(k, { type: 'json' }); return it && it.id === idIn(k) ? it : null; } catch (e) { if (e instanceof SyntaxError) return null; throw e; } };
 

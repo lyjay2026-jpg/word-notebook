@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const PAGES = ['index.html', 'juzi.html', 'yuwen.html', 'shuxue.html', 'jisuan.html'];
+export const PAGES = ['index.html', 'juzi.html', 'yuwen.html', 'shuxue.html', 'jisuan.html', 'shouji.html', 'shouji-admin.html'];
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 8);
 export function stamp(html, read) {

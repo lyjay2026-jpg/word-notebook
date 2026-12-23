@@ -106,9 +106,20 @@
   // 首页小红点：有口令、连得上、上次打开收集箱以后有新进度或新回复，才亮
   async function hasNews(store, fetch) {
     const k = get(store, KEY.family); if (!okKey(k)) return false;
-    try { const n = await makeApi({ fetch, key: () => k, wait: 15000 }).news(); return n > (+get(store, SEEN) || 0); } catch (e) { return false; }
+    try { const n = await makeApi({ fetch, key: () => k, wait: 15000 }).news(); return n > seenAt(store); } catch (e) { return false; }
   }
-  const seen = (store, t) => { if (t > (+get(store, SEEN) || 0)) put(store, SEEN, String(t)); };
+  const seenAt = store => +get(store, SEEN) || 0;
+  const seen = (store, t) => { if (t > seenAt(store)) put(store, SEEN, String(t)); };
 
-  return { KEY, SEEN, LONG, QUALITY, BIG, okKey, keyFromUrl, keyFromText, makeApi, makeBox, send, fit, squeeze, uuid, dayOf, fileName, hasNews, seen };
+  // 进度怎么说：意见是「改好了」，内容是「已经放进去了」
+  const say = (type, status) => ({ new: '交上去了', doing: '在做了', done: type === 'idea' ? '改好了' : '已经放进去了' }[status] || '');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const p2 = n => String(n).padStart(2, '0');
+  // js/voice.js 记的声音日志，拿最后 20 条，一条一行（不加载 voice.js：它一点屏幕就会去开声音）
+  function sounds(store) {
+    let a = []; try { a = JSON.parse(get(store, 'sound-log-v1')); } catch (e) {}
+    return (Array.isArray(a) ? a : []).slice(-20).map(x => { const d = new Date(+(x && x.t) || 0); return x && [`${d.getMonth() + 1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`, x.p, x.w, x.k, x.ok ? '有声' : '没声', (+x.ms || 0) + ' 毫秒', x.c && '通道 ' + x.c, x.err].filter(Boolean).join(' · ').slice(0, 300); }).filter(Boolean);
+  }
+
+  return { say, esc, sounds, seenAt, KEY, SEEN, LONG, QUALITY, BIG, okKey, keyFromUrl, keyFromText, makeApi, makeBox, send, fit, squeeze, uuid, dayOf, fileName, hasNews, seen };
 });

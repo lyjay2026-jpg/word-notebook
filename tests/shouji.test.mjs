@@ -115,3 +115,20 @@ test('首页小红点：没口令不去问；有新进度才亮；看过就不�
   W.t += 1000; await me.patch({ id: x.id, reply: '好的' }); assert.equal(await S.hasNews(st, W.fetch), true);
   W.cut = () => 'before'; assert.equal(await S.hasNews(st, W.fetch), false);
 });
+
+test('声音日志：拿最后 20 条，一条一行；没有、存坏了都不出错', () => {
+  assert.deepEqual(S.sounds(null), []); for (const bad of ['', '{', '{}', 'null', '[null,1]']) assert.ok(Array.isArray(S.sounds(mem({ 'sound-log-v1': bad }))));
+  const a = Array.from({ length: 30 }, (_, i) => ({ t: Date.parse('2026-12-22T19:02:11') + i * 1000, p: '语文', w: '山坡' + i, k: '录音', ok: i === 29, ms: 1500, err: '超时' })), got = S.sounds(mem({ 'sound-log-v1': JSON.stringify(a) }));
+  assert.equal(got.length, 20); assert.equal(got[0], '12/22 19:02:21 · 语文 · 山坡10 · 录音 · 没声 · 1500 毫秒 · 超时'); assert.match(got[19], /山坡29 · 录音 · 有声/);
+  assert.ok(S.sounds(mem({ 'sound-log-v1': JSON.stringify([{ t: 1, w: '长'.repeat(900) }]) }))[0].length <= 300, '每条不超过后端收的长度');
+});
+
+test('进度的说法：内容是「已经放进去了」，意见是「改好了」', () => {
+  assert.deepEqual(['new', 'doing', 'done'].map(s => S.say('photo', s)), ['交上去了', '在做了', '已经放进去了']); assert.equal(S.say('idea', 'done'), '改好了'); assert.equal(S.say('photo', '<b>'), '');
+});
+
+test('看过列表：列表带着最新进度的时间，记下它红点就灭；旧的时间不会把它改回去', async () => {
+  const w = world(), id = randomUUID(), P = (k, m, body, q = '') => w.fetch('api/inbox' + q, { method: m, headers: { 'X-Key': k }, body: body && JSON.stringify(body) });
+  await P(K, 'POST', { id, type: 'idea', module: '其他', kind: '其他', n: 0, note: '一' }); w.t += 1000; await P(A, 'PATCH', { id, reply: '好' });
+  const o = await (await P(K, 'GET')).json(); assert.equal(o.news, w.t); const st = mem({ [S.KEY.family]: K }); assert.equal(await S.hasNews(st, w.fetch), true); S.seen(st, o.news); assert.equal(await S.hasNews(st, w.fetch), false); S.seen(st, 5); assert.equal(S.seenAt(st), o.news);
+});

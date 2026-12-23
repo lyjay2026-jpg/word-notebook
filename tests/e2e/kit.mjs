@@ -68,7 +68,7 @@ export const launch = () => webkit.launch();
 // 带硬盘缓存的浏览器，和真的 Safari 一样：关掉再开，存着的文件还在。平时测试用的是临时的，录音不进缓存
 export const launchDisk = dir => webkit.launchPersistentContext(dir, VIEW());
 const VIEW = size => ({ viewport: size || { width: 820, height: 1180 }, hasTouch: true, locale: 'zh-CN' });
-export const READY = '#tabs button, [data-a="start"]';   // 页面画好了：有底部标签，计算页没有标签，看「开始」按钮
+export const READY = '#tabs button, [data-a="start"], [data-ready]';   // 页面画好了：有底部标签，计算页没有标签，看「开始」按钮，收集箱看 data-ready
 export async function open(browser, url, store = {}, size) {
   const cx = browser.newContext ? await browser.newContext(VIEW(size)) : browser;   // 也可以直接给一个 launchDisk 开的
   const p = await cx.newPage(), errs = []; p.errs = errs;

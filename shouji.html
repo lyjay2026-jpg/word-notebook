@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="ver" content="fce7aa06">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="收集箱">
+<meta name="theme-color" content="#FFF7E8">
+<title>收集箱</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --paper:#FFF7E8; --ink:#23304A; --muted:#5F6A82; --soft:#EFE6D3;
+  --pri:#FF9A4D; --warm:#FFE9C7; --ok:#147747; --okbg:#DFF5E8; --bad:#C92F36; --badbg:#FFE4E2; --star:#FFC83D; --sky:#E1F1FF;
+  --zh:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --round:"Yuanti SC","YouYuan",var(--zh);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.5 var(--zh);color:var(--ink);background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;-webkit-text-size-adjust:100%}
+button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+h1,h2,h3{font-family:var(--round);margin:0} p{margin:0}
+#app{max-width:680px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+header h1{font-size:25px}
+.back{width:44px;height:44px;border:2px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;text-decoration:none;color:inherit;font:700 26px/1 var(--zh);padding-bottom:4px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px;box-shadow:0 4px 0 var(--ink);margin-bottom:18px}
+.card h2{font-size:18px}
+.btn{font:700 17px var(--round);border:2px solid var(--ink);border-radius:14px;background:#fff;padding:10px 18px;box-shadow:0 4px 0 var(--ink);white-space:nowrap;min-height:46px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--pri)}
+.btn.big{width:100%;font-size:19px;min-height:54px;margin-top:18px}
+.btn:disabled{background:#F3EAD9;color:#746F69;transform:none;cursor:default}
+.link{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:15px;min-height:44px;padding:0 8px}
+.tip{font-size:14px;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 4px 0 var(--ink);margin-bottom:18px}
+.tabs button{border:0;background:none;font:700 17px var(--round);min-height:54px;padding:0 6px}
+.tabs button+button{border-left:2px solid var(--ink)}
+.tabs .on{background:var(--pri)}
+.q{font:700 16px var(--round);margin:18px 0 8px} .q:first-child{margin-top:0} .q small{font:400 14px var(--zh);color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opts button{border:2px solid #C9C2B4;border-radius:12px;background:#fff;min-height:48px;padding:4px 6px;font-size:16px;font-weight:600}
+.opts .on{border-color:var(--ink);background:var(--warm);box-shadow:0 2px 0 var(--ink)}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:10px}
+.pic,.add{position:relative;aspect-ratio:3/4;border:2px solid var(--ink);border-radius:12px;background:#F3EAD9}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+.pic button{position:absolute;top:-2px;right:-2px;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:start end}
+.pic button i{width:28px;height:28px;border-radius:0 10px 0 10px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 18px/1 var(--zh)}
+.pic span{position:absolute;left:5px;bottom:5px;background:rgba(35,48,74,.82);color:#fff;border-radius:7px;padding:0 7px;font-size:13px;font-weight:700}
+.add{border-style:dashed;background:#fff;display:grid;place-content:center;justify-items:center;gap:2px;text-align:center;font-size:14px;font-weight:600;cursor:pointer;overflow:hidden}
+.add b{font-size:28px;line-height:1.1}
+.add input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.add:focus-within,.opts button:focus-visible,.btn:focus-visible,textarea:focus,input[type=text]:focus{outline:3px solid var(--star);outline-offset:1px}
+textarea,input[type=text]{font:inherit;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical;display:block}
+details{margin-top:14px;font-size:14px;color:var(--muted)} summary{cursor:pointer;min-height:32px}
+details p{word-break:break-all;margin-top:4px}
+.pend{background:#FFFBEB;border-color:var(--pri)}
+.pend .li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:2px solid var(--soft);margin-top:10px;padding-top:6px}
+.why{color:var(--bad);font-weight:600;margin-top:4px}
+.bar{height:14px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;margin-top:10px} .bar i{display:block;height:100%;background:#65D396;transition:width .3s}
+.sec{font:700 16px var(--round);color:var(--muted);margin:26px 2px 10px}
+.it{padding:13px 15px;margin-bottom:12px;box-shadow:0 3px 0 var(--ink)}
+.it.new{border-color:var(--pri);background:#FFFBEB}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top b{font:700 17px var(--round)}
+.st{border:2px solid var(--ink);border-radius:99px;font-size:14px;font-weight:700;padding:1px 11px;white-space:nowrap;background:#fff} .st.doing{background:var(--sky)} .st.done{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.note,.reply{white-space:pre-wrap;overflow-wrap:anywhere}
+.note{margin-top:4px}
+.reply{margin-top:9px;background:var(--sky);border-radius:4px 14px 14px 14px;padding:8px 12px}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:40;max-width:86vw;width:max-content;text-align:center}
+#dlg{position:fixed;inset:0;z-index:60;background:rgba(35,48,74,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#dlg .card{max-width:400px;margin:0} #dlg p{font-size:17px;margin-bottom:16px} #dlg .r{display:flex;gap:10px;justify-content:flex-end}
+@media (min-width:600px){.opts.four{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1000px){#app{max-width:1080px} .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px;align-items:start} .cols .sec{margin-top:4px} .opts.four{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:350px){.opts button{font-size:15px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><a class="back" href="index.html" aria-label="回首页">‹</a><h1>收集箱</h1></header>
+  <div id="lock" hidden></div>
+  <main id="main" hidden>
+    <div id="pend" aria-live="polite"></div>
+    <div class="cols">
+      <div>
+        <div class="tabs" id="tab"></div>
+        <div class="card" id="form"></div>
+      </div>
+      <div><div class="sec">交过的</div><div id="list"></div></div>
+    </div>
+  </main>
+</div>
+<div id="toast" role="status" hidden></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-msg" hidden><div class="card"><p id="dlg-msg"></p><div class="r"><button class="btn" id="dlg-no"></button><button class="btn pri" id="dlg-yes"></button></div></div></div>
+<script src="js/fresh.js?v=35dfe996"></script>
+<script src="js/shouji-core.js?v=74d72166"></script>
+<script>
+(function () {
+'use strict';
+const C = SHOUJI, esc = C.esc, $ = s => document.querySelector(s);
+const store = (() => { try { return localStorage; } catch (e) { return null; } })();
+/* 选项要和后端 cloud-functions/_lib/inbox.js 的 KINDS 一样（测试会查） */
+const KINDS = {
+  photo: [['归纳纸', '📄'], ['语文课文', '📖'], ['单词、词语', '🔤'], ['其他', '📦']],
+  modules: ['背单词', '英语句子', '语文听写', '计算练习', '周长', '其他'],
+  problems: ['没声音', '读得不对', '内容有错', '打不开', '想加东西', '其他']
+};
+const TOP = { photo: 9, idea: 3 };
+
+let key = C.keyFromUrl(location, history, store, 'family'), badKey = false;
+const api = C.makeApi({ fetch: (u, o) => fetch(u, o), key: () => key }), raw = C.makeBox(indexedDB);
+// 设备存不下（空间满了、无痕模式）也照样能交，只是要提醒别关网页
+let cant = false;
+const box = { put: x => raw.put(x).catch(() => { cant = true; }), del: id => raw.del(id).catch(() => {}), all: () => raw.all().catch(() => []) };
+
+/* 一份：正在写的（editing）和点了「交上去」还没传完的，都存在 IndexedDB 里 */
+const blank = type => ({ id: C.uuid(crypto), at: Date.now(), editing: true, item: { type, kind: '', module: '', note: '' }, photos: [] });
+let tab = 'photo', form = { photo: blank('photo'), idea: blank('idea') }, pend = [], busy = false, now = '', done = 0, adding = 0, items = null, more = null, listWhy = '', since = 0;
+
+/* ---------- 小东西 ---------- */
+let tt = 0;
+function toast(msg) { const e = $('#toast'); e.textContent = msg; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => { e.hidden = true; }, 2600); }
+function ask(msg, yes, no) {
+  return new Promise(ok => {
+    const d = $('#dlg'), y = $('#dlg-yes'), n = $('#dlg-no'), end = v => { d.hidden = true; y.onclick = n.onclick = null; ok(v); };
+    $('#dlg-msg').textContent = msg; y.textContent = yes; n.textContent = no; y.onclick = () => end(true); n.onclick = () => end(false); d.hidden = false; n.focus();
+  });
+}
+const urls = new Map();
+const urlOf = p => { if (!urls.has(p)) urls.set(p, URL.createObjectURL(new Blob([p.buf], { type: 'image/jpeg' }))); return urls.get(p); };
+const drop = p => { if (urls.has(p)) { URL.revokeObjectURL(urls.get(p)); urls.delete(p); } };
+const md = t => { const [, m, d] = C.dayOf(t).split('-'); return `${+m} 月 ${+d} 日`; };
+const title = it => it.type === 'idea' ? `${it.module} · ${it.kind}` : `${it.kind} · ${it.n} 张`;
+
+/* ---------- 照片：在设备上缩小再存。重新画一遍，也就去掉了照片里的定位 ---------- */
+function shrink(file) {
+  return new Promise(ok => {
+    const img = new Image(), url = URL.createObjectURL(file), c = document.createElement('canvas'), end = v => { URL.revokeObjectURL(url); c.width = c.height = 0; ok(v); };
+    img.onerror = () => end(null);
+    img.onload = async () => {
+      try {
+        const [w, h] = C.fit(img.naturalWidth, img.naturalHeight);
+        const b = await C.squeeze((q, k) => new Promise(got => {
+          c.width = Math.round(w * k); c.height = Math.round(h * k);
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(got, 'image/jpeg', q);
+        }));
+        end(b && await new Response(b).arrayBuffer());
+      } catch (e) { end(null); }
+    };
+    img.src = url;
+  });
+}
+async function add(files) {
+  const f = form[tab], type = tab, room = TOP[type] - f.photos.length - adding, list = Array.from(files), take = list.slice(0, Math.max(0, room)); let bad = 0;
+  adding += take.length; working(); drawPics();
+  for (const x of take) { const buf = await shrink(x); adding--; if (buf) { f.photos.push({ buf, ok: false }); await box.put(f); } else bad++; drawPics(); }
+  working(); drawPics();
+  toast(bad ? `有 ${bad} 张打不开，换一张试试` : list.length > take.length ? `最多 ${TOP[type]} 张，多的没放进来` : cant ? '这台设备存不下了，交好之前先别关网页' : `放好了 ${take.length} 张`);
+}
+// 正在处理、正在传的时候，不让网页自己刷新换新版（js/fresh.js 看这个 class）
+const working = () => document.body.classList.toggle('in-ses', busy || adding > 0);
+
+/* ---------- 画 ---------- */
+function draw() {
+  const locked = !key || badKey; $('#lock').hidden = !locked; $('#main').hidden = locked;
+  if (locked) $('#lock').innerHTML = `<div class="card"><h2>${badKey ? '口令换过了，' : ''}请用家里发的${badKey ? '新' : ''}链接打开一次</h2><p class="q"><label for="k">或者把链接粘贴到这里</label></p><input type="text" id="k" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn pri big" data-a="key">好了</button></div>`;
+  else { drawPend(); drawForm(); drawList(); }
+  document.body.dataset.ready = '1';
+}
+function drawPend() {
+  if (!pend.length) { $('#pend').innerHTML = ''; return; }
+  const cur = busy && pend[0], n = cur ? cur.photos.length : 0;
+  $('#pend').innerHTML = cur
+    ? `<div class="card pend"><h2>${esc(now)}</h2><div class="bar"><i style="width:${n ? Math.round(done / n * 100) : 60}%"></i></div></div>`
+    : `<div class="card pend"><div class="top"><h2>有 ${pend.length} 份还没交上去</h2><button class="btn pri" data-a="go">接着传</button></div>`
+      + pend.map(x => `<div class="li"><div><b>${esc(title(x.item))}</b>${x.why ? `<p class="why">${esc(x.why)}</p>` : ''}</div><button class="link" data-a="drop" data-id="${esc(x.id)}">不要了</button></div>`).join('') + `</div>`;
+}
+function drawForm() {
+  $('#tab').innerHTML = [['photo', '📷 拍照交内容'], ['idea', '💬 提意见']].map(([v, t]) => `<button data-a="tab" data-v="${v}" class="${tab === v ? 'on' : ''}" aria-pressed="${tab === v}">${t}</button>`).join('');
+  const it = form[tab].item;
+  const opts = (k, list, cls) => `<div class="opts ${cls}">` + list.map(o => { const [v, e] = [].concat(o); return `<button data-a="pick" data-k="${k}" data-v="${esc(v)}" class="${it[k] === v ? 'on' : ''}" aria-pressed="${it[k] === v}">${e ? e + ' ' : ''}${esc(v)}</button>`; }).join('') + `</div>`;
+  const pics = '<div class="pics" id="pics"></div>';
+  const note = ph => `<textarea id="note" maxlength="500" placeholder="${ph}">${esc(it.note)}</textarea>`;
+  $('#form').innerHTML = (tab === 'photo'
+    ? `<p class="q">这是什么</p>${opts('kind', KINDS.photo, 'four')}<p class="q">照片 <small>最多 9 张</small></p>${pics}<p class="q"><label for="note">说一句</label> <small>可以不写</small></p>${note('比如：第 9 单元的')}`
+    : `<p class="q">哪个地方</p>${opts('module', KINDS.modules, 'three')}<p class="q">什么问题</p>${opts('kind', KINDS.problems, 'three')}<p class="q"><label for="note">写一写</label></p>${note('')}<p class="q">截图 <small>可以不放，最多 3 张</small></p>${pics}`
+      + `<details><summary>会一起附上这台设备的信息</summary><p>${about().map(esc).join('<br>')}</p></details>`)
+    + `<button class="btn pri big" data-a="submit">交上去</button>`;
+  drawPics();
+}
+// 照片单独画：处理照片的时候可能正在写字，整张表重画会把键盘收走
+function drawPics() {
+  const f = form[tab], n = f.photos.length;
+  $('#pics').innerHTML = f.photos.map((p, i) => `<div class="pic"><img src="${urlOf(p)}" alt="第 ${i + 1} 张"><span>${i + 1}</span><button data-a="del" data-i="${i}" aria-label="去掉第 ${i + 1} 张"><i>×</i></button></div>`).join('')
+    + (adding ? `<div class="add">正在处理<br>还有 ${adding} 张</div>` : n < TOP[tab] ? `<label class="add"><b>＋</b>${tab === 'photo' ? '拍照或<br>选照片' : '放截图'}<input type="file" id="file" accept="image/*" multiple aria-label="拍照或选照片"></label>` : '');
+  $('[data-a="submit"]').disabled = adding > 0;
+}
+function info() {
+  const it = form.idea.item;
+  return { ver: document.querySelector('meta[name="ver"]').content, device: navigator.userAgent + (navigator.standalone ? '（主屏幕打开）' : ''), screen: `${innerWidth}×${innerHeight}（${screen.width}×${screen.height}）`, log: it.kind === '没声音' ? C.sounds(store) : [] };
+}
+const about = () => { const i = info(); return ['网页版本 ' + i.ver, i.device, '屏幕 ' + i.screen].concat(form.idea.item.kind === '没声音' ? ['最近的声音记录 ' + i.log.length + ' 条'] : [], i.log); };
+function drawList() {
+  const e = $('#list');
+  if (listWhy) { e.innerHTML = `<p class="tip">${esc(listWhy)}</p><button class="btn" data-a="again" style="margin-top:10px">再试一次</button>`; return; }
+  if (!items) { e.innerHTML = '<p class="tip">正在打开…</p>'; return; }
+  e.innerHTML = (items.map(it => `<div class="card it${it.up > since && it.up > it.at ? ' new' : ''}"><div class="top"><b>${esc(title(it))}</b><span class="st ${esc(it.status)}">${esc(C.say(it.type, it.status))}</span></div><p class="tip">${md(it.at)}</p>${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}${it.reply ? `<p class="reply">${esc(it.reply)}</p>` : ''}</div>`).join('') || '<p class="tip">还没有交过。</p>')
+    + (more ? '<button class="btn" data-a="more">更早的</button>' : '');
+}
+
+/* ---------- 做 ---------- */
+async function load(before) {
+  if (!key) return;
+  try {
+    const o = await api.list(before); items = before ? items.concat(o.items) : o.items; more = o.more; listWhy = '';
+    if (!before) C.seen(store, o.news);   // 首页的小红点灭掉。这次打开里，变过的几条还标着
+  } catch (e) { if (e.code === 'key') { badKey = true; return draw(); } if (items) toast(e.msg); else listWhy = e.msg; }
+  drawList();
+}
+let saving = 0;
+const keepForm = () => { clearTimeout(saving); const f = form[tab]; saving = setTimeout(() => { if (f.editing) box.put(f); }, 400); };
+async function submit() {
+  const f = form[tab], it = f.item, n = f.photos.length, note = it.note.trim();
+  if (busy || adding) return n || note ? toast('上一份还在传，等一下再交') : undefined;
+  const why = tab === 'photo' ? (!it.kind ? '先选一下这是什么' : !n ? '还没有照片' : '') : !it.module ? '先选是哪个地方' : !it.kind ? '先选是什么问题' : !note && !n ? '写一写，或者放一张截图' : '';
+  if (why) return toast(why);
+  clearTimeout(saving);
+  f.item = { id: f.id, type: tab, kind: it.kind, module: it.module, n, note, ...(tab === 'idea' ? { info: info() } : {}) };
+  f.editing = false; f.at = Date.now(); form[tab] = blank(tab); pend.push(f);
+  await go(f);
+}
+async function go(first) {
+  if (busy) return; busy = true; working(); let sent = 0, stop = '';
+  if (first) await box.put(first);
+  for (const x of pend.slice()) {
+    pend.sort((a, b) => (b === x) - (a === x)); x.why = ''; now = '正在交…'; done = 0; drawPend(); if (first) { drawForm(); scrollTo(0, 0); first = null; }
+    try {
+      await C.send(x, { api, box, step: (i, n) => { now = `正在传第 ${i} / ${n} 张`; done = i - 1; drawPend(); } });
+      x.photos.forEach(drop); pend = pend.filter(y => y !== x); sent++;
+    } catch (e) {
+      x.why = e.msg || '没交上去，再试一次'; stop = e.code;
+      if (stop === 'off' || stop === 'key' || stop === 'full') break;   // 后面的也传不了
+    }
+  }
+  busy = false; working(); pend.sort((a, b) => a.at - b.at);
+  if (stop === 'key') { badKey = true; return draw(); }
+  drawPend(); if (sent) toast(pend.length ? `交好了 ${sent} 份` : '交好了'); if (sent) load();
+}
+async function start() {
+  draw(); if (!key) return;
+  const all = await box.all(); pend = all.filter(x => !x.editing);
+  for (const x of all) if (x.editing && form[x.item.type]) { if (form[x.item.type].photos.length || form[x.item.type].item.note) continue; form[x.item.type] = x; if (x.item.type === 'idea' && !all.some(y => y.editing && y.item.type === 'photo')) tab = 'idea'; }
+  draw(); await load();
+}
+function useKey(k) { key = k; badKey = false; items = null; start(); }
+
+const A = {
+  tab(b) { tab = b.dataset.v; drawForm(); },
+  pick(b) { const it = form[tab].item, k = b.dataset.k; it[k] = b.dataset.v; keepForm(); drawForm(); },
+  del(b) { const f = form[tab]; f.photos.splice(+b.dataset.i, 1).forEach(drop); keepForm(); drawPics(); },
+  submit, go: () => go(), more: () => load(more), again() { listWhy = ''; items = null; drawList(); load(); },
+  async drop(b) { const x = pend.find(p => p.id === b.dataset.id); if (!x || !await ask(`「${title(x.item)}」不交了？照片会从这台设备上去掉。`, '不要了', '留着')) return; x.photos.forEach(drop); pend = pend.filter(p => p !== x); await box.del(x.id); drawPend(); },
+  key() { const k = C.keyFromText($('#k').value, store, 'family'); if (!k) return toast('这个链接不对，看看有没有粘贴全'); useKey(k); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b); });
+document.addEventListener('input', e => { if (e.target.id === 'note') { form[tab].item.note = e.target.value; keepForm(); } });
+document.addEventListener('change', e => { if (e.target.id === 'file' && e.target.files.length) add(e.target.files); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) $('#dlg-no').click(); });
+// 网页开着的时候又点了一次家里发的链接：只变了 # 后面，网页不会重新打开
+window.addEventListener('hashchange', () => { const k = C.keyFromUrl(location, history, store, 'family'); if (k && (k !== key || badKey)) useKey(k); });
+// 切出去之前把正在写的存好；回来看一眼有没有新回复
+document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const f of Object.values(form)) if (f.photos.length || f.item.note) box.put(f); } else if (key && !badKey && !busy && items) load(); });
+since = C.seenAt(store);
+start();
+})();
+</script>
+</body>
+</html>
