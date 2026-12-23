@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fakeBlob } from '../tools/fake-blob.mjs';
 import { makeInbox, MAX } from '../cloud-functions/_lib/inbox.js';
-import { main, NAMES, newKey, previewSite, SITE } from '../tools/inbox-keys.mjs';
+import { main, NAMES, newKey, mySite, SITE } from '../tools/inbox-keys.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), S = createRequire(import.meta.url)('../js/shouji-core.js');
 const mem = (o = {}) => ({ o, getItem: k => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = String(v); } });
@@ -64,14 +64,16 @@ test('口令生成：够长、每次不一样；只存钥匙串、只复制，�
   await go('keys'); const one = { ...box }; assert.deepEqual(copied, [`FAMILY_KEY=${one.FAMILY_KEY}\nADMIN_KEY=${one.ADMIN_KEY}`]); assert.notEqual(one.FAMILY_KEY, one.ADMIN_KEY); for (const w of ['环境变量', 'FAMILY_KEY', 'ADMIN_KEY']) assert.ok(said.includes(w), w);
   await go('keys'); assert.deepEqual(box, one, '再运行一次还是原来的，不会和控制台里的对不上');
   await go('links'); assert.deepEqual(copied, [SITE + 'shouji.html#k=' + one.FAMILY_KEY, SITE + 'shouji-admin.html#k=' + one.ADMIN_KEY]);
-  const P = previewSite('https://word-notebook-abc123.edgeone.dev');
-  await go('links', false, P); assert.deepEqual(copied, [`${P}shouji.html#k=${one.FAMILY_KEY} ${P}shouji-admin.html#k=${one.ADMIN_KEY}`], '一次复制两个，只用粘贴一回'); assert.match(said, /试用/); assert.doesNotMatch(said, /粘贴发给家里/, '试用的链接不能发给家里');
+  const P = mySite('https://word-notebook-abc123.edgeone.dev');
+  await go('links', false, P); assert.deepEqual(copied, [`${P}shouji.html#k=${one.FAMILY_KEY} ${P}shouji-admin.html#k=${one.ADMIN_KEY}`], '一次复制两个，只用粘贴一回'); assert.match(said, /只给自己用，不要发给家里/); assert.doesNotMatch(said, /粘贴发给家里/);
+  await go('links', false, SITE); assert.deepEqual(copied, [`${SITE}shouji.html#k=${one.FAMILY_KEY} ${SITE}shouji-admin.html#k=${one.ADMIN_KEY}`], '正式网址也能一次复制两个，给自己的设备用');
   await go('keys', true); assert.ok(NAMES.every(n => box[n] && box[n] !== one[n]), '两个都换了');
 });
 
-test('试用链接：只认这个项目自己的预览网址，口令不会带到别的网站', () => {
-  for (const u of ['https://word-notebook-abc123.edgeone.dev', 'https://word-notebook-abc123.edgeone.dev/']) assert.equal(previewSite(u), 'https://word-notebook-abc123.edgeone.dev/');
-  for (const u of ['', 'http://word-notebook-abc123.edgeone.dev', 'https://word-notebook-abc123.edgeone.dev.evil.com', 'https://evil.com/word-notebook-a.edgeone.dev', 'https://word-notebook-a@evil.com', 'https://other-abc.edgeone.dev/']) assert.equal(previewSite(u), '', u);
+test('两个链接一起复制：只认这个项目自己的网址，口令不会带到别的网站', () => {
+  for (const u of ['https://word-notebook-abc123.edgeone.dev', 'https://word-notebook-abc123.edgeone.dev/']) assert.equal(mySite(u), 'https://word-notebook-abc123.edgeone.dev/');
+  for (const u of ['https://sandyisthebest.cn', SITE]) assert.equal(mySite(u), SITE);
+  for (const u of ['', 'http://sandyisthebest.cn/', 'https://sandyisthebest.cn.evil.com/', 'http://word-notebook-abc123.edgeone.dev', 'https://word-notebook-abc123.edgeone.dev.evil.com', 'https://evil.com/word-notebook-a.edgeone.dev', 'https://word-notebook-a@evil.com', 'https://other-abc.edgeone.dev/']) assert.equal(mySite(u), '', u);
 });
 
 test('接着传：传到第 3 张断网，再打开从第 3 张接着，最后只有一条、一张不少，设备上也清掉了', async () => {
