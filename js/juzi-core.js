@@ -76,7 +76,7 @@
 
   /* ---------- 听写时的提示 ----------
      拼音人名、天宫这种词光听是写不出的，听写时把拼法给出来 */
-  const NAMES = ['Xiaopu', 'Shenshen', 'Minmin', 'Yaoyao', 'Xinxin', 'Tiangong'];
+  const NAMES = ['Xiaopu', 'Shenshen', 'Minmin', 'Yaoyao', 'Xinxin', 'Tiangong', 'Yonghua', 'Xiaotian', 'Chongyang', 'hongbao'];
   const namesIn = s => NAMES.filter(n => new RegExp('\\b' + n + '\\b').test(s));
   // 自带键盘上要不要加数字键（只加这句里有的数字）
   const digitsIn = s => Array.from(new Set(String(s).match(/\d/g) || [])).sort();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="3d54937e">
+<meta name="ver" content="66848788">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -386,6 +386,8 @@ const BOOK = [
 /* ================= 归纳纸上的拓展单词和短语（data/english-3a-guina.json，打开页面时读进来）=================
    拓展单词：「主要词汇」里课本单词表没有的；短语：「主要词组」。每个单元一组，组名「拓展 Unit 2」「短语 Unit 3」，不和课本单元混 */
 let GN = null;
+let uLast = 0;   // 归纳纸最后一个单元，跟着数据走，加了新单元页面上的「Unit 1–几」自己变
+const uRange = () => uLast ? 'Unit 1–' + uLast : '';
 const PH_AUDIO = {};   // 短语 → 做好的朗读音频
 function loadGuina() {
   fetch('data/english-3a-guina.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
@@ -398,7 +400,8 @@ function loadGuina() {
       return { w: x.w, m: x.m, u: tag + ' Unit ' + U.u };
     }) }));
     GN = { words: pack('words', '拓展'), phrases: pack('phrases', '短语') };
-    if (view === 'words' && !S) render();
+    uLast = d.units.length ? d.units[d.units.length - 1].u : 0;
+    if ((view === 'words' || view === 'home') && !S) render();
   }).catch(() => {});
 }
 const BOOK_N = BOOK.reduce((a, b) => a + b.list.length, 0), BOOK_OLD = BOOK.reduce((a, b) => a + b.list.filter(x => x.old).length, 0);
@@ -719,7 +722,7 @@ function vHome() {
   if (!canSave) h += `<div class="warn">这个浏览器现在存不了进度（可能开了无痕模式）。换成普通模式再用，不然关掉就没了。</div>`;
   h += weekCard();
   if (!st.queue.length && !st.groups.length) {
-    return h + `<div class="card ob"><div class="emo">📒</div><h2>欢迎来到单词小本</h2><ol><li><b>家长</b>先到「词库」把要背的单词放进去，一次放多少都行。</li><li>孩子每天打开「今天」，这里会自动发 ${esc(s.perDay)} 个新词，并排好该复习的旧词。</li><li>每组词学完后，在第 ${esc(off.join('、'))} 天各默写一次。这就是艾宾浩斯记忆法：赶在快忘的时候再记一遍。</li></ol><div class="row" style="justify-content:center"><button class="btn pri" data-a="addBook">一键加入课本单词 Unit 1–10</button><button class="btn" data-a="tab" data-v="words">自己添加单词</button></div></div>` + YUWEN_LINK;
+    return h + `<div class="card ob"><div class="emo">📒</div><h2>欢迎来到单词小本</h2><ol><li><b>家长</b>先到「词库」把要背的单词放进去，一次放多少都行。</li><li>孩子每天打开「今天」，这里会自动发 ${esc(s.perDay)} 个新词，并排好该复习的旧词。</li><li>每组词学完后，在第 ${esc(off.join('、'))} 天各默写一次。这就是艾宾浩斯记忆法：赶在快忘的时候再记一遍。</li></ol><div class="row" style="justify-content:center"><button class="btn pri" data-a="addBook">一键加入课本单词 Unit 1–10</button><button class="btn" data-a="tab" data-v="words">自己添加单词</button></div></div>` + yuwenLink();
   }
   h += `<div class="modebar"><span>默写方式</span><div class="seg"><button data-a="mode" data-v="type" class="${s.mode === 'type' ? 'on' : ''}">⌨️ 屏幕上打字</button><button data-a="mode" data-v="paper" class="${s.mode === 'paper' ? 'on' : ''}">✏️ 写在本子上</button></div></div>`;
   h += `<button class="rh" data-a="tab" data-v="settings">🔊 每个词读 ${nReps()} 遍${s.mode === 'paper' ? (nGap() ? `，读完隔 ${nGap()} 秒报下一个` : '，写好了自己点下一个') : ''} · <u>改</u></button>`;
@@ -750,7 +753,7 @@ function vHome() {
   if (!st.queue.length) h += `<div class="next">待学的新词用完了，<button class="btn ghost sm" data-a="tab" data-v="words">去词库加一些</button></div>`;
   const tm = forecast(2)[1];
   if (tm.review || tm.fresh) h += `<div class="next">明天：${tm.review ? '复习 ' + esc(tm.review) + ' 个词' : ''}${tm.review && tm.fresh ? ' + ' : ''}${tm.fresh ? '新词 ' + tm.fresh + ' 个' : ''}</div>`;
-  return h + YUWEN_LINK;
+  return h + yuwenLink();
 }
 /* 本周一句（data/weekly.json）：每周加一条，首页显示已经开始的最新一条 */
 let WEEK = null;
@@ -777,7 +780,7 @@ function weekSay() {
   VOICE.read({ w: WEEK.en, srcs: [{ k: '录音', url: 'audio-en/week-' + WEEK.from + '.m4a', pre: true }], tts: { text: WEEK.en, lang: st.settings.accent === 'uk' ? 'en-GB' : 'en-US', rate: .8 } }, 1, { ok: off, fail() { off(); toast('没放出声音，再点一次试试'); } });
 }
 // 去英语句子、语文听写、数学（各自单独一个页面，进度另外存）
-const YUWEN_LINK = `<a class="card task ywl jz" href="juzi.html"><div class="ic">💬</div><div class="tx"><div class="t-title">英语句子 · 听写默写</div><div class="t-sub">3A Unit 1–8 主要句型和范文 · 也按艾宾浩斯复习</div></div><span class="ar">›</span></a>`
+const yuwenLink = () => `<a class="card task ywl jz" href="juzi.html"><div class="ic">💬</div><div class="tx"><div class="t-title">英语句子 · 听写默写</div><div class="t-sub">3A ${uRange()} 主要句型和范文 · 也按艾宾浩斯复习</div></div><span class="ar">›</span></a>`
   + `<a class="card task ywl" href="yuwen.html"><div class="ic">📝</div><div class="tx"><div class="t-title">语文听写</div><div class="t-sub">三年级上册词语表 · 听写 / 看拼音写词语</div></div><span class="ar">›</span></a>`
   + `<a class="card task ywl sx" href="jisuan.html"><div class="ic">🧮</div><div class="tx"><div class="t-title">数学 · 计算练习</div><div class="t-sub">每天 12 题 · 口算、竖式、两步计算和应用题</div></div><span class="ar">›</span></a>`
   + `<a class="card task ywl sx" href="shuxue.html"><div class="ic">📐</div><div class="tx"><div class="t-title">数学 · 周长</div><div class="t-sub">周长实验室：酷洛米飞一圈 · 周长练习</div></div><span class="ar">›</span></a>`;
@@ -842,10 +845,10 @@ function vMore(k, per, have) {
     const ws = b.list.map(x => `<span class="uwd">${esc(x.w)} <span class="m">${esc(x.m)}</span></span>`).join('');
     return `<div class="urow${inN === n ? ' in' : ''}"><details><summary><b>${esc(b.u.replace(/^\S+ /, ''))}</b><span class="m">${n} ${unit} · ${d > 1 ? '分 ' + d + ' 天' : '1 天'}</span></summary><div class="uws">${ws}</div></details>${btn}</div>`;
   }).join('');
-  return `<div class="card"><h3>${ph ? '📙 短语' : '📗 拓展单词'}<span class="m" style="font-size:14px;font-weight:500;margin-left:6px">归纳纸 · Unit 1–8 · ${total} ${unit}</span></h3>
+  return `<div class="card"><h3>${ph ? '📙 短语' : '📗 拓展单词'}<span class="m" style="font-size:14px;font-weight:500;margin-left:6px">归纳纸 · ${uRange()} · ${total} ${unit}</span></h3>
     <p class="tip">${ph ? '归纳纸上的「主要词组」。课本单词里已经有的，加的时候自动跳过。' : '归纳纸「主要词汇」里有、课本单词表里没有的词。'}</p>
     <div class="units">${rows}</div>
-    ${left ? `<button class="btn pri" data-a="addMoreAll" data-k="${k}" style="margin-top:12px">按顺序全部加入（Unit 1 → 8）</button>` : ''}</div>`;
+    ${left ? `<button class="btn pri" data-a="addMoreAll" data-k="${k}" style="margin-top:12px">按顺序全部加入（Unit 1 → ${uLast}）</button>` : ''}</div>`;
 }
 const haveSet = () => { const s = new Set(st.queue.map(q => q.w.toLowerCase())); Object.values(st.words).forEach(w => s.add(w.w.toLowerCase())); return s; };
 function vWords() {

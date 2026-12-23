@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="50790d8e">
+<meta name="ver" content="031466e6">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,7 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F9D57'/%3E%3Ctext x='32' y='44' font-size='30' font-weight='700' text-anchor='middle' fill='%23fff' font-family='Arial'%3EAa.%3C/text%3E%3C/svg%3E">
 <!--
   英语句子：和「单词小本」一样按艾宾浩斯排复习，只是把单词换成句子。
-  句子表在 data/english-3a-juzi.json（3A Unit 1–8 归纳纸上的主要句型和范文）。
+  句子表在 data/english-3a-juzi.json（3A 归纳纸上的主要句型和范文）。
   朗读音频在 audio-en/，用开源语音模型离线生成，步骤见 tools/voice/README.md。
   进度存在这台设备的浏览器里（juzi-v1），「单词小本」导出备份时一起带上。
 -->
@@ -302,7 +302,7 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 <div id="toast" hidden></div>
 
 <script src="js/fresh.js?v=35dfe996"></script>
-<script src="js/juzi-core.js?v=19bc4205"></script>
+<script src="js/juzi-core.js?v=bcf0170c"></script>
 <script src="js/cheer.js?v=0954f254"></script>
 <script src="js/sound.js?v=00484c7d"></script>
 <script src="js/voice.js?v=28bbb680"></script>
@@ -563,7 +563,7 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2400);
 }
 const starStr = n => '⭐'.repeat(n);
-const BOOK_RANGE = () => BOOK.length ? `Unit 1–${BOOK[BOOK.length - 1].u.match(/\d+/)[0]}` : 'Unit 1–8';
+const BOOK_RANGE = () => BOOK.length ? `Unit 1–${BOOK[BOOK.length - 1].u.match(/\d+/)[0]}` : '';
 
 function vHome() {
   const T = getTasks(), t = T.t, s = st.settings, off = s.intervals;
@@ -984,7 +984,7 @@ function confetti() {
 const szOf = w => w.length <= 24 ? 1 : w.length <= 56 ? 2 : 3;
 const sline = (html, w, cls) => `<div class="sl sz${szOf(w)} ${cls || ''}">${html}</div>`;
 const wline = w => `<div class="sl sz${szOf(w)}" id="wl"><span id="typed"></span><span class="caret"></span></div>`;
-const namesRow = it => { const n = JZ.namesIn(it.w); return n.length ? `<div class="nm">句子里的名字：${n.map(x => `<b>${esc(x)}</b>`).join('、')}</div>` : ''; };
+const namesRow = it => { const n = JZ.namesIn(it.w); return n.length ? `<div class="nm">句子里的拼音：${n.map(x => `<b>${esc(x)}</b>`).join('、')}</div>` : ''; };
 // 听英文 / 听中文：只给声音（和人名的拼法），让孩子自己在脑子里过一遍
 const hearRow = it => `<div class="hear"><button class="spk lg" data-a="say" aria-label="再听一遍">${I.spk}</button><div class="zh dim">${qMode(it) === 'hearzh' ? '听中文，写英文句子' : '听句子，写下来'}</div>${namesRow(it)}</div>`;
 // 看中文默写：只给中文；实在想不起来可以听一遍
