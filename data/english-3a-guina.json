@@ -1,5 +1,5 @@
 {
-  "about": "3A Unit 1–8 归纳纸上的词。words：「主要词汇」里、课本单词表（index.html 的 BOOK）没有的词，叫「拓展单词」；同一个词在前面单元出现过就不再放。phrases：「主要词组」，一条不落（和课本单词表重复的也留着，加进待学队列时会自动跳过已经有的）。中文意思是自己写的。w=英文，m=中文，e=配图，say=朗读时怎么念（只影响声音）。短语的朗读音频在 audio-en/p<单元>-<第几条>.m4a。",
+  "about": "3A 各单元归纳纸上的词。words：「主要词汇」里、课本单词表（index.html 的 BOOK）没有的词，叫「拓展单词」；同一个词在前面单元出现过就不再放。phrases：「主要词组」，一条不落（和课本单词表重复的也留着，加进待学队列时会自动跳过已经有的）。中文意思是自己写的。w=英文，m=中文，e=配图，say=朗读时怎么念（只影响声音）。短语的朗读音频在 audio-en/p<单元>-<第几条>.m4a。",
   "units": [
     {
       "u": 1,
@@ -228,6 +228,39 @@
         { "w": "call our mum", "m": "给我们的妈妈打电话", "e": "📞" },
         { "w": "the man over there", "m": "那边的那位先生", "e": "👨" },
         { "w": "excuse me", "m": "劳驾；打扰一下", "e": "🙋" }
+      ]
+    },
+    {
+      "u": 9,
+      "words": [
+        { "w": "festival", "m": "节日", "e": "🎊" },
+        { "w": "wait", "m": "等待", "e": "⏳" }
+      ],
+      "phrases": [
+        { "w": "special days", "m": "特别的日子", "e": "🎉" },
+        { "w": "the Double Ninth Festival", "m": "重阳节", "e": "🌼" },
+        { "w": "Chinese New Year", "m": "春节；中国农历新年", "e": "🧧" },
+        { "w": "the Spring Festival", "m": "春节", "e": "🧨" },
+        { "w": "the Lantern Festival", "m": "元宵节", "e": "🏮" },
+        { "w": "a phone call", "m": "一通电话", "e": "📞" },
+        { "w": "miss you so much", "m": "如此想你", "e": "🥺" },
+        { "w": "next Friday", "m": "下周五", "e": "📅" },
+        { "w": "celebrate the Double Ninth Festival", "m": "庆祝重阳节", "e": "🎊" },
+        { "w": "this year", "m": "今年", "e": "🗓️" },
+        { "w": "make a Chongyang cake", "m": "做重阳糕", "e": "🍰" },
+        { "w": "get some zhuyu", "m": "拿些茱萸", "e": "🌿" },
+        { "w": "climb the mountain", "m": "爬山", "e": "⛰️" },
+        { "w": "during the Double Ninth Festival", "m": "在重阳节期间", "e": "🌼" },
+        { "w": "in January or February", "m": "在一月或二月", "e": "❄️" },
+        { "w": "put up the Spring Festival couplets", "m": "张贴春联", "e": "📜" },
+        { "w": "put up red paper cuttings", "m": "张贴红色剪纸", "e": "✂️" },
+        { "w": "on New Year's Eve", "m": "在除夕夜", "e": "🌃" },
+        { "w": "get together for a big dinner", "m": "聚餐", "e": "🍲" },
+        { "w": "on New Year's Day", "m": "在新年第一天", "e": "🎆" },
+        { "w": "visit each other", "m": "相互拜访", "e": "🚪" },
+        { "w": "get hongbao", "m": "得到红包", "e": "🧧" },
+        { "w": "the end of the holiday", "m": "假期的终结", "e": "🏁" },
+        { "w": "watch dragon dances and lantern shows", "m": "看舞龙和灯展", "e": "🐉" }
       ]
     }
   ]

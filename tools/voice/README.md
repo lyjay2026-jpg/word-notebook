@@ -98,7 +98,7 @@ npm run voice:record -- ~/Desktop/录音     # 整个文件夹，或者一个文
 
 - 声音：[Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 里的英文女声（Apache-2.0），和上面语文用的是同一个模型文件，不用另外下载。主声音是美音 af_sol（`--eval` 比过三种声音，它识别最准；英音 bf_vale 句首常多出怪音）；识别程序听着不准的句子，再换 af_maple、bf_vale 试。哪句用了哪个声音，记在 `picks-en.json`。
 - 词典里没有的词（what's、classmates、strawberries……）Kokoro 会**直接跳过不读**。脚本会从 what、classmate、strawberry 的读音推出来补上；推不出来的会报错，要在脚本的 `NAMES` 里手动补，或者在句子表里给这一句写 `say`（只影响念法）。
-- 拼音人名（Xiaopu、Shenshen……）按普通话的音写在 `NAMES` 里。
+- 拼音词（Xiaopu、Chongyang、hongbao……）按普通话的音写在 `NAMES` 里，照模型 `lexicon-zh.txt` 里那几个字的写法写，带声调；别用英文音标凑。做完看识别程序听成的是不是那个中文词，拼音词不算进分数。
 - `No.1` 这种念法特殊的，在句子表里写 `say`（`Number One`）。
 - 语音识别还是用上面的中文模型，英文只能听个大概，**新做的音频要人听一遍**。
 

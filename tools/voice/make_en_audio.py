@@ -18,9 +18,11 @@ DATA = json.load(open(os.path.join(REPO, 'data/english-3a-juzi.json'), encoding=
 WEEKLY = json.load(open(os.path.join(REPO, 'data/weekly.json'), encoding='utf-8'))
 GUINA = json.load(open(os.path.join(REPO, 'data/english-3a-guina.json'), encoding='utf-8'))
 PICKS = os.path.join(REPO, 'tools/voice/picks-en.json')
-# 拼音人名 Kokoro 的词典里没有，会被直接跳过不读。这里按普通话的音写进去（老师上课也是这么读的）
-NAMES = {'xiaopu': 'ɕ j ˈ W p u', 'shenshen': 'ʂ ˈ ə n ʂ ə n', 'minmin': 'm ˈ ɪ n m ɪ n', 'yaoyao': 'j ˈ W j W',
-         'xinxin': 'ɕ ˈ ɪ n ɕ ɪ n', 'tiangong': 't j ˈ ɛ n k ʊ ŋ'}
+# 拼音词（人名、重阳、红包……）Kokoro 的英文词典里没有，会被直接跳过不读，或者照英文读错。这里按普通话的音写进去（老师上课也是这么读的）。
+# 新加的照 lexicon-zh.txt 里那几个字的写法写（带声调），别用英文音标凑：2026-12-22 比过，中文写法识别程序能听出「重阳」「红包」，英文音标凑的一个都听不出
+NAMES = {'xiaopu': 'ㄒ 要 2 ㄆ ㄨ 3', 'shenshen': 'ʂ ˈ ə n ʂ ə n', 'minmin': 'm ˈ ɪ n m ɪ n', 'yaoyao': 'j ˈ W j W',
+         'xinxin': 'ɕ ˈ ɪ n ɕ ɪ n', 'tiangong': 't j ˈ ɛ n k ʊ ŋ', 'yonghua': '用 3 ㄏ 穵 2', 'xiaotian': 'ㄒ 要 3 ㄊ 言 1',
+         'chongyang': 'ㄔ 中 2 阳 2', 'zhuyu': 'ㄓ ㄨ 1 ㄩ 2', 'hongbao': 'ㄏ 中 2 ㄅ ㄠ 1'}
 # (名字, Kokoro 里的编号, 用哪本词典)。第一个是主声音。
 # 用 --eval 比过：af_sol 识别最准（114 句平均 0.93）；英音 bf_vale 最低（0.88），句首的 I 前面常多出一个怪音（I like 听成 nine like）
 VOICES = [('af_sol', 1, 'us'), ('af_maple', 0, 'us'), ('bf_vale', 2, 'gb')]
@@ -85,9 +87,10 @@ def extra_lexicon(lex):
 
 def engine(lex):
     d = KOKORO
+    # 自己补的词典放最后：同一个词后面的盖掉前面的。放前面时 hongbao 会被英文词典里的读法盖掉
     mc = sherpa_onnx.OfflineTtsModelConfig(kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
         model=d + '/model.onnx', voices=d + '/voices.bin', tokens=d + '/tokens.txt', data_dir=d + '/espeak-ng-data', dict_dir=d + '/dict',
-        lexicon=f'{extra_lexicon(lex)[0]},{d}/lexicon-{lex}-en.txt,{d}/lexicon-zh.txt'), num_threads=4)
+        lexicon=f'{d}/lexicon-{lex}-en.txt,{d}/lexicon-zh.txt,{extra_lexicon(lex)[0]}'), num_threads=4)
     cfg = sherpa_onnx.OfflineTtsConfig(model=mc)
     assert cfg.validate(), 'Kokoro 的模型文件不全，看 README.md 的「准备」'
     return sherpa_onnx.OfflineTts(cfg)

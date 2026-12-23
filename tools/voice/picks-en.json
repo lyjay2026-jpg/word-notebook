@@ -815,6 +815,90 @@
   "score": 1.0,
   "heard": "i'm happy"
  },
+ "9-1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "this is 永华"
+ },
+ "9-2": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "when are you coming next friday"
+ },
+ "9-3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "we can get together for the double ninth festival"
+ },
+ "9-4": {
+  "voice": "af_maple",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "i can't wait to see you all"
+ },
+ "9-5": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "long time no see"
+ },
+ "9-6": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "it's great to see you again"
+ },
+ "9-7": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "we can celebrate the double ninth festival together this year"
+ },
+ "9-8": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "小浦小天 let's make a 重阳 cake"
+ },
+ "9-9": {
+  "voice": "bf_vale",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "the spring festival is chinese new year"
+ },
+ "9-f1": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "my favourite festival is the spring festival"
+ },
+ "9-f2": {
+  "voice": "bf_vale",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "it's in january or february"
+ },
+ "9-f3": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "people usually put up the spring festival couplets on their doors"
+ },
+ "9-f4": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "on new year's eve my family always get together for a big dinner"
+ },
+ "9-f5": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "i can get 红宝"
+ },
  "p1-1": {
   "voice": "af_sol",
   "speed": 0.78,
@@ -1582,6 +1666,150 @@
   "speed": 0.85,
   "score": 1.0,
   "heard": "excuse me"
+ },
+ "p9-1": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "special days"
+ },
+ "p9-2": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "the double ninth festival"
+ },
+ "p9-3": {
+  "voice": "bf_vale",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "chinese new year"
+ },
+ "p9-4": {
+  "voice": "bf_vale",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "the spring festival"
+ },
+ "p9-5": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "the lantern festival"
+ },
+ "p9-6": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "a phone call"
+ },
+ "p9-7": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "miss you so much"
+ },
+ "p9-8": {
+  "voice": "bf_vale",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "next friday"
+ },
+ "p9-9": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.8,
+  "heard": "celebrate the double knith festival"
+ },
+ "p9-10": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "this year"
+ },
+ "p9-11": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "make a 重阳 cake"
+ },
+ "p9-12": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "get some 助语"
+ },
+ "p9-13": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "climb the mountain"
+ },
+ "p9-14": {
+  "voice": "af_maple",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "during the double ninth festival"
+ },
+ "p9-15": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "in january or february"
+ },
+ "p9-16": {
+  "voice": "af_sol",
+  "speed": 0.78,
+  "score": 1.0,
+  "heard": "put up the spring festival couplets"
+ },
+ "p9-17": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "put up red paper cuttings"
+ },
+ "p9-18": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 0.857,
+  "heard": "on new year's 以"
+ },
+ "p9-19": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "get together for a big dinner"
+ },
+ "p9-20": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "on new year's day"
+ },
+ "p9-21": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "visit each other"
+ },
+ "p9-22": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "get 红宝"
+ },
+ "p9-23": {
+  "voice": "af_sol",
+  "speed": 0.85,
+  "score": 1.0,
+  "heard": "the end of the holiday"
+ },
+ "p9-24": {
+  "voice": "af_sol",
+  "speed": 0.95,
+  "score": 1.0,
+  "heard": "watch dragon dances and lantern shows"
  },
  "week-2026-12-07": {
   "voice": "af_sol",

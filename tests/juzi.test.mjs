@@ -14,11 +14,11 @@ const DATA = JSON.parse(RAW);
 const ALL = JZ.allItems(DATA);
 const one = sid => ALL.find(x => x.sid === sid);
 
-test('句子表：Unit 1–8，每个单元的主要句型和范文句数和归纳纸一致', () => {
-  assert.deepEqual(DATA.units.map(u => u.u), [1, 2, 3, 4, 5, 6, 7, 8]);
-  assert.deepEqual(DATA.units.map(u => u.sents.length), [11, 10, 11, 11, 11, 11, 9, 13]);
-  assert.deepEqual(DATA.units.map(u => u.essay.length), [5, 6, 5, 5, 6, 7, 6, 9]);
-  assert.equal(ALL.length, 136);
+test('句子表：Unit 1–9，每个单元的主要句型和范文句数和归纳纸一致', () => {
+  assert.deepEqual(DATA.units.map(u => u.u), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(DATA.units.map(u => u.sents.length), [11, 10, 11, 11, 11, 11, 9, 13, 9]);
+  assert.deepEqual(DATA.units.map(u => u.essay.length), [5, 6, 5, 5, 6, 7, 6, 9, 5]);
+  assert.equal(ALL.length, 150);
   // Unit 2 归纳纸上的句型全是加粗的重点句
   assert.ok(DATA.units[1].sents.every(s => s.core));
 });
@@ -82,6 +82,7 @@ test('听写提示：拼音人名给出拼法；键盘只在句子里有数字�
   assert.deepEqual(JZ.namesIn(one('2-f3').w), ['Xiaopu']);
   assert.deepEqual(JZ.namesIn(one('7-7').w), ['Tiangong']);
   assert.deepEqual(JZ.namesIn(one('1-1').w), []);
+  assert.deepEqual(['9-1', '9-8', '9-f5'].map(k => JZ.namesIn(one(k).w)), [['Yonghua'], ['Xiaopu', 'Xiaotian', 'Chongyang'], ['hongbao']]);
   assert.deepEqual(JZ.digitsIn(one('5-6').w), ['1']);
   assert.deepEqual(JZ.digitsIn(one('1-1').w), []);
 });
@@ -139,6 +140,14 @@ test('Unit 8 Finding places：13 句主要句型（加粗的标 ★），范文�
   assert.equal(u8.essay.map(s => s.en).join(' '), "There is a library in the city. Look at the map. I can find the way to the library. It's on Garden Road. Walk along Sunny Road. Turn left at Garden Road. The library is on the right. I can read books there. I'm happy.");
   assert.equal(JZ.judge('It is on Garden Road', one('8-f4')).ok, true);
   assert.equal(JZ.judge("Let's just stay here and wait for mum", one('8-12')).ok, true);   // 只错大小写：算对，提醒
+});
+
+test('Unit 9 Special days in China：范文还没拍全，只有 5 句，标着 TODO；后面补的只能往末尾加', () => {
+  const u9 = DATA.units.find(u => u.u === 9);
+  assert.equal(u9.name, 'Special days in China');
+  assert.match(u9.todo, /^TODO：范文只拍到第一页/);
+  assert.ok(u9.sents.every(s => s.core));
+  assert.deepEqual(u9.essay.slice(0, 5).map(s => s.en), ['My favourite festival is the Spring Festival.', "It's in January or February.", 'People usually put up the Spring Festival couplets on their doors.', "On New Year's Eve, my family always get together for a big dinner.", 'I can get hongbao.']);
 });
 
 test('听中文：每句的中文意思都有朗读（audio-zh/），来源记在 picks-zh.json 里', () => {
