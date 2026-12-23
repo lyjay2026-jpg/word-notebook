@@ -110,6 +110,13 @@ test('计算：开始今天的练习并返回', { skip: !process.env.SITE_ROOT &
   await p.locator('[data-view="home"]').waitFor();
 });
 
+test('打字：打几个字；加中文文章时注音的工具装得上', async t => {
+  const p = await pageFor(t, 'dazi.html');
+  await p.locator('[data-id="en-1-p"]').tap(); await p.keyboard.press('Space'); await p.locator('#ready').waitFor({ state: 'hidden' });
+  await p.locator('#leave').tap(); await tab(p, 'my'); await p.locator('[data-a="add"]').tap();
+  await p.locator('#ttl').fill('春天'); await p.locator('#txt').fill('山坡'); await p.locator('[data-a="next"]').tap(); await p.locator('.zi').first().waitFor();
+});
+
 test('备份：下载真实文件，在另一个浏览器上下文中导入并逐项比对', async t => {
   const p = await pageFor(t, 'index.html');
   await p.locator('[data-a="addBook"]').tap();
