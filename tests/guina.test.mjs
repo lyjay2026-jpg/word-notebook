@@ -14,10 +14,10 @@ const BOOK = new Set(eval(bookSrc).flatMap(([, l]) => l.split('|').map(p => p.sp
 const PH = D.units.flatMap(U => U.phrases.map((x, i) => Object.assign({ id: `p${U.u}-${i + 1}`, u: U.u }, x)));
 const WD = D.units.flatMap(U => U.words.map(x => Object.assign({ u: U.u }, x)));
 
-test('Unit 1–8，每个单元的拓展单词和短语条数', () => {
-  assert.deepEqual(D.units.map(U => U.u), [1, 2, 3, 4, 5, 6, 7, 8]);
-  assert.deepEqual(D.units.map(U => U.words.length), [0, 14, 8, 1, 3, 4, 14, 2]);
-  assert.deepEqual(D.units.map(U => U.phrases.length), [14, 10, 18, 14, 25, 12, 13, 22]);
+test('Unit 1–9，每个单元的拓展单词和短语条数', () => {
+  assert.deepEqual(D.units.map(U => U.u), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(D.units.map(U => U.words.length), [0, 14, 8, 1, 3, 4, 14, 2, 2]);
+  assert.deepEqual(D.units.map(U => U.phrases.length), [14, 10, 18, 14, 25, 12, 13, 22, 24]);
 });
 
 test('拓展单词：课本单词表里没有，前面单元出现过的也不再放', () => {
@@ -90,4 +90,21 @@ test('判对错：No.1 写成 No1、No 1 都算对；标点和省略号不用写
 test('「听中文」里 Minmin 照归纳纸念「旻旻」', () => {
   const J = JSON.parse(readFileSync(join(root, 'data/english-3a-juzi.json'), 'utf8'));
   assert.equal(J.zhNames.Minmin, '旻旻');
+});
+
+test('Unit 9：拓展单词只有 festival、wait（miss、visit、celebrate、holiday、when 课本单词表里已经有）', () => {
+  assert.deepEqual(D.units.find(U => U.u === 9).words.map(x => x.w), ['festival', 'wait']);
+  for (const w of ['miss', 'visit', 'celebrate', 'holiday', 'when']) assert.ok(BOOK.has(w), '课本单词表里没有 ' + w);
+});
+
+test('页面上的「Unit 1–几」跟着数据走，不写死；两份归纳纸数据最后一个单元一样', () => {
+  const J = JSON.parse(readFileSync(join(root, 'data/english-3a-juzi.json'), 'utf8')), JUZI = readFileSync(join(root, 'juzi.html'), 'utf8');
+  const last = D.units.at(-1).u;
+  assert.equal(J.units.at(-1).u, last);
+  // 课本单词表是写在 index.html 里的 10 个单元，不算
+  const fixed = s => (s.replace(/Unit 1–10/g, '').match(/Unit 1 ?[–→] ?\d+/g) || []);
+  for (const [f, s] of [['index.html', HTML], ['juzi.html', JUZI], ['guina about', D.about], ['juzi about', J.about]]) assert.deepEqual(fixed(s.replace('（Unit 1 → 10）', '')), [], f + ' 里还有写死的单元范围');
+  const src = HTML.match(/const uRange = .*\n/)[0];
+  assert.equal(new Function('uLast', src + 'return uRange();')(last), 'Unit 1–' + last);
+  assert.equal(new Function('uLast', src + 'return uRange();')(0), '');
 });

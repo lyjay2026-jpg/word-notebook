@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>打字效果参考</title>
+<!-- 这是给 Claude Code 看的效果参考：只做「练习区」。选文章、保存进度、备份、加文章都不在这里，按提示词做。 -->
+<style>
+:root{
+  --bar:#3a4d49; --prog:#3bdcab; --page:#e9e7e4; --row:#f6f4f1; --line:#d3cfca;
+  --ink:#2c3138; --doneBg:#d6ead6; --doneInk:#86c492; --cur:#2f3a9a; --bad:#d8403a;
+  --kbd:#c9c9cc; --key:#f3f3f4; --hit:#8fd07c; --finger:#17a2a8; --hand:#a8707a;
+  --zh:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;
+  --py:"SF Pro Rounded",ui-rounded,"Helvetica Neue","DejaVu Sans",var(--zh);
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--zh);background:var(--page);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation}
+header{background:var(--bar);color:#fff;display:flex;align-items:center;gap:14px;padding:0 max(18px,env(safe-area-inset-left));height:58px;flex:none}
+header b{font-size:20px}
+header .name{margin:0 auto;font-size:17px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{font:inherit;font-size:16px;color:#fff;background:none;border:1.5px solid rgba(255,255,255,.35);border-radius:7px;height:44px;padding:0 14px;white-space:nowrap}
+header button.on{border-color:var(--prog)}
+header .ic{width:44px;padding:0;border-color:transparent;font-size:27px;line-height:1}
+#prog{height:9px;flex:none;background:transparent}
+#prog i{display:block;height:100%;width:0;background:var(--prog);transition:width .15s linear}
+
+#stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:8px 0 0}
+/* 只露出两行：正在打的一行 + 下一行 */
+#view{width:100%;height:calc(var(--rh)*2);overflow:hidden;background:var(--row);border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none;--rh:104px}
+#rows{transition:transform .3s ease}
+#rows.jump{transition:none}
+.row{height:var(--rh);padding:0 max(26px,3vw);border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.unit{display:inline-block;vertical-align:top;text-align:center}
+.top{display:block;height:54px;line-height:54px;font-family:var(--py);font-size:27px;letter-spacing:.09em}
+.bot{display:block;height:48px;line-height:44px;font-size:29px}
+.en .top{font-size:31px;letter-spacing:.05em}
+.en .trans{display:block;height:48px;line-height:40px;font-size:19px;color:#7a7f86}
+.c{display:inline-block;height:54px;position:relative}
+.c.sp{min-width:.72em;white-space:pre}
+.c.done{background:var(--doneBg);color:var(--doneInk)}
+.c.cur::after{content:"";position:absolute;left:1px;right:3px;bottom:7px;height:3px;border-radius:2px;background:var(--cur)}
+.c.bad{color:var(--bad);animation:shake .22s}
+.c.bad::after{background:var(--bad)!important}
+.c.skip{color:#9aa0a6}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+#kb{width:min(94vw,860px);max-height:58vh;flex:0 1 auto;min-height:0;display:block;touch-action:none}
+#kb .k rect{fill:var(--key);stroke:#fff;stroke-width:1.5;transition:fill .22s}
+#kb .k.tar rect{fill:var(--hit);transition:none}
+#kb .k.wrong rect{fill:#f3a39d;transition:none}
+#kb text{font-family:"Helvetica Neue",Arial,var(--zh);fill:#33383d;pointer-events:none}
+
+#end{position:fixed;inset:0;background:rgba(40,52,49,.45);display:none;align-items:center;justify-content:center}
+#end.show{display:flex}
+#end div{background:#fff;border-radius:18px;padding:30px 40px;text-align:center;min-width:330px}
+#end h2{font-size:26px;margin-bottom:16px}
+#end p{font-size:18px;line-height:2}
+#end p b{font-size:23px}
+#end button{margin-top:18px;font:inherit;font-size:18px;border:0;border-radius:10px;background:var(--prog);color:#12362c;height:50px;padding:0 30px;font-weight:600}
+@media (prefers-reduced-motion:reduce){#rows{transition:none}.c.bad{animation:none}}
+</style>
+</head>
+<body>
+<header><b>打字</b><span class="name" id="name"></span>
+  <button id="sw"></button><button id="shift"></button><button class="ic" id="again" aria-label="重新开始">↻</button></header>
+<div id="prog"><i></i></div>
+<div id="stage">
+  <div id="view"><div id="rows"></div></div>
+  <svg id="kb" viewBox="0 0 1000 452" role="img" aria-label="键盘和手指提示"></svg>
+</div>
+<div id="end"><div><h2>打完啦！</h2><p id="sum"></p><button id="more">再来一遍</button></div></div>
+
+<script>
+'use strict';
+/* ========== 1. 两篇示例 ========== */
+const SAMPLES = [
+  { name:'语文 第 1 课 词语', lang:'zh', words:[['山坡','shān pō'],['学校','xué xiào'],['飘扬','piāo yáng'],['课文','kè wén'],['声音','shēng yīn'],['招引','zhāo yǐn'],['热闹','rè nao'],['古老','gǔ lǎo'],['粗壮','cū zhuàng'],['枝干','zhī gàn'],['洁白','jié bái'],['绿色','lǜ sè'],['旅行','lǚ xíng']] },
+  { name:'My favourite festival', lang:'en', sents:[
+    ['My favourite festival is the Spring Festival.','我最喜欢的节日是春节。'],
+    ["It's in January or February.",'它在一月或二月。'],
+    ['People usually put up the Spring Festival couplets on their doors.','人们通常在门上贴春联。'],
+    ["On New Year's Eve, my family always get together for a big dinner.",'除夕夜，我们一家人总是团聚吃大餐。'],
+    ['I can get hongbao.','我能拿到红包。']] }
+];
+
+/* ========== 2. 文字 → 要按的键 ==========
+   拼音：显示带声调，按的时候不带声调；ü 按 V 键。
+   英文：按「键的位置」比对，不看 e.key，所以输入法、大小写锁定都不影响。 */
+const SHIFTED = { '!':'1','@':'2','#':'3','$':'4','%':'5','^':'6','&':'7','*':'8','(':'9',')':'0','_':'-','+':'=',':':';','"':"'",'?':'/','<':',','>':'.' };
+const PLAIN = "abcdefghijklmnopqrstuvwxyz0123456789-=;',./ ";
+function splitPinyin(s){                       // 'lǜ' → [{show:'l',key:'l'},{show:'ǜ',key:'v'}]
+  const out=[];
+  for(const ch of s.normalize('NFD')){
+    if(/[\u0300-\u036f]/.test(ch)){ const o=out[out.length-1]; o.show+=ch; if(ch==='\u0308') o.key='v'; }
+    else out.push({show:ch,key:ch.toLowerCase(),shift:false});
+  }
+  out.forEach(o=>o.show=o.show.normalize('NFC'));
+  return out;
+}
+function enCell(ch){
+  if(SHIFTED[ch]) return {show:ch,key:SHIFTED[ch],shift:true};
+  const l=ch.toLowerCase();
+  return PLAIN.includes(l) ? {show:ch,key:l,shift:l!==ch} : {show:ch,key:null};   // 键盘上没有的：显示但跳过
+}
+/* 一篇文章 → 若干「块」。zh 每块是一个词，en 每块是一个单词；块和块之间要按一次空格 */
+function toBlocks(a){
+  if(a.lang==='zh') return a.words.map(([w,p])=>({ units:p.split(' ').map((py,i)=>({top:splitPinyin(py),bot:[...w][i]})) }));
+  return a.sents.flatMap(([en,zh])=>en.split(' ').map((w,i)=>({ units:[{top:[...w].map(enCell)}], newRow:i===0, trans:i===0?zh:'' })));
+}
+
+/* ========== 3. 排行：量宽度，放不下就换行 ========== */
+const $=s=>document.querySelector(s), rowsEl=$('#rows'), view=$('#view');
+let art=0, cells=[], pos=0, rowOf=[], nRows=0, needShift=false;
+let wrongAt=new Set(), miss={}, t0=0, active=0, last=0;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function layout(){
+  const a=SAMPLES[art], blocks=toBlocks(a), en=a.lang==='en';
+  rowsEl.className='jump'+(en?' en':''); rowsEl.innerHTML=''; cells=[]; rowOf=[];
+  let row=null, r=-1, used=0; const cs=()=>row.clientWidth-parseFloat(getComputedStyle(row).paddingLeft)*2;
+  const newRow=t=>{ row=document.createElement('div'); row.className='row'; rowsEl.append(row); r++; used=0;
+    if(en){ row.innerHTML='<span class="line"></span><span class="trans">'+esc(t||'')+'</span>'; } };
+  blocks.forEach((b,bi)=>{
+    const wrap=document.createElement('span'); wrap.className='unit';
+    wrap.innerHTML=b.units.map(u=>'<span class="unit"><span class="top">'+u.top.map(c=>'<span class="c'+(c.key?'':' skip')+'">'+esc(c.show)+'</span>').join('')+'</span>'+(u.bot?'<span class="bot">'+esc(u.bot)+'</span>':'')+'</span>').join('');
+    const lastB=bi===blocks.length-1;
+    if(!lastB) wrap.insertAdjacentHTML('beforeend','<span class="unit"><span class="top"><span class="c sp"> </span></span>'+(en?'':'<span class="bot">&nbsp;</span>')+'</span>');
+    if(!row||b.newRow) newRow(b.trans);
+    let host=en?row.firstChild:row; host.append(wrap);
+    const w=wrap.getBoundingClientRect().width;
+    if(used&&used+w>cs()){ wrap.remove(); newRow(''); host=en?row.firstChild:row; host.append(wrap); }
+    used+=w;
+    const els=[...wrap.querySelectorAll('.c')], list=b.units.flatMap(u=>u.top).concat(lastB?[]:[{show:' ',key:' ',shift:false}]);
+    list.forEach((c,i)=>{ cells.push(Object.assign({},c,{el:els[i]})); rowOf.push(r); });
+  });
+  nRows=r+1; paint(); requestAnimationFrame(()=>rowsEl.classList.remove('jump'));
+}
+
+/* ========== 4. 打字 ========== */
+const cur=()=>cells[pos];
+function skipDead(){ while(cur()&&!cur().key) pos++; }
+function paint(){
+  skipDead();
+  cells.forEach((c,i)=>{ c.el.classList.toggle('done',i<pos); c.el.classList.toggle('cur',i===pos); });
+  const r=rowOf[Math.min(pos,cells.length-1)];
+  rowsEl.style.transform='translateY(calc(var(--rh) * '+(-r)+'))';
+  $('#prog i').style.width=(cells.length?pos/cells.length*100:0)+'%';
+  aim();
+}
+function press(key,shift){
+  const c=cur(); if(!c||$('#end').classList.contains('show')) return;
+  const now=performance.now(); if(!t0) t0=now; else active+=Math.min(now-last,5000); last=now;   // 停手超过 5 秒不算时间
+  if(key===c.key&&(!needShift||shift===c.shift)){
+    c.el.classList.remove('bad'); pos++; tick(true); paint(); if(pos>=cells.length) finish();
+  }else{
+    wrongAt.add(pos); miss[c.key]=(miss[c.key]||0)+1; tick(false);
+    c.el.classList.remove('bad'); void c.el.offsetWidth; c.el.classList.add('bad'); flash(key);
+  }
+}
+/* 用 e.code 认键的位置：开着拼音输入法、大小写锁定也认得出 */
+const CODE={Space:' ',Minus:'-',Equal:'=',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/'};
+const keyOf=e=>/^Key[A-Z]$/.test(e.code)?e.code[3].toLowerCase():/^Digit\d$/.test(e.code)?e.code[5]:CODE[e.code]||(/^[a-z0-9 ]$/i.test(e.key)?e.key.toLowerCase():null);
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.repeat) return;
+  const k=keyOf(e); if(!k) return;
+  e.preventDefault(); press(k,e.shiftKey);     // 空格默认会滚动页面，必须拦住
+});
+
+/* ========== 5. 键盘和两只手（SVG） ========== */
+const U=64, X0=20, Y0=12, KW=58, KH=57;
+const ROWS=[
+  [['`','`'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9'],['0','0'],['-','-'],['=','='],['','Delete',2]],
+  [['','Tab',1.5],...'qwertyuiop'.split('').map(k=>[k,k.toUpperCase()]),['','['],['',']'],['','\\',1.5]],
+  [['','Caps',1.75],...'asdfghjkl'.split('').map(k=>[k,k.toUpperCase()]),[';',';'],["'","'"],['','enter',2.25]],
+  [['SL','shift',2.25],...'zxcvbnm'.split('').map(k=>[k,k.toUpperCase()]),[',',','],['.','.'],['/','/'],['SR','shift',2.75]],
+  [['','Ctrl',1.5],['','',1],['','alt',1.25],[' ','',6.25],['','alt',1.25],['','',1.25],['','Ctrl',1.5],['','',1]]
+];
+/* 标准指法：0-4 = 左手小指到拇指，5-9 = 右手拇指到小指 */
+const FINGER={};
+const put=(s,f)=>s.forEach(k=>FINGER[k]=f);
+put(['`','1','q','a','z','SL'],0); put(['2','w','s','x'],1); put(['3','e','d','c'],2); put([...'45rtfgvb'],3);
+put([' '],5); put([...'67yuhjnm'],6); put(['8','i','k',','],7); put(['9','o','l','.'],8); put(['0','-','=','p',';',"'",'/','SR'],9);
+const KEYS={}, kb=$('#kb');
+let html='<defs><linearGradient id="fg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#17a2a8"/><stop offset=".55" stop-color="#2f9ea6" stop-opacity=".95"/><stop offset="1" stop-color="#a8707a" stop-opacity=".35"/></linearGradient><clipPath id="cp"><rect width="1000" height="452"/></clipPath></defs><rect x="4" y="0" width="992" height="342" rx="16" fill="#c9c9cc"/>';
+ROWS.forEach((row,ri)=>{ let x=X0; row.forEach(([id,label,w=1])=>{
+  const kw=w*U-(U-KW), y=Y0+ri*U, cx=x+kw/2, cy=y+KH/2, small=label.length>1;
+  html+='<g class="k" data-k="'+esc(id)+'"><rect x="'+x+'" y="'+y+'" width="'+kw+'" height="'+KH+'" rx="8"/><text x="'+(small?cx:x+13)+'" y="'+(small?cy+5:y+23)+'" font-size="'+(small?14:18)+'"'+(small?' text-anchor="middle"':'')+'>'+esc(label)+'</text></g>';
+  if(id) KEYS[id]={cx,cy}; x+=w*U; }); });
+html+='<g clip-path="url(#cp)" pointer-events="none"><g opacity=".5" fill="#a8707a" id="hands"></g><path id="act" fill="url(#fg)"/><path id="act2" fill="#17a2a8" opacity=".8"/></g>';
+kb.innerHTML=html;
+kb.querySelectorAll('.k').forEach(g=>{ if(g.dataset.k) KEYS[g.dataset.k].g=g; });
+/* 手指 = 一头粗一头细的胶囊：指根不动，指尖移到要按的键上。基准键 A S D F / J K L ; */
+const home=k=>({x:KEYS[k].cx,y:KEYS[k].cy+17});
+const FG=[ {b:[146,330],h:home('a'),r:[23,16]},{b:[199,308],h:home('s'),r:[24,17]},{b:[252,300],h:home('d'),r:[24,17.5]},{b:[306,310],h:home('f'),r:[24,17]},{b:[318,398],h:{x:396,y:352},r:[27,18]},
+  {b:[600,398],h:{x:520,y:352},r:[27,18]},{b:[596,310],h:home('j'),r:[24,17]},{b:[650,300],h:home('k'),r:[24,17.5]},{b:[703,308],h:home('l'),r:[24,17]},{b:[756,330],h:home(';'),r:[23,16]} ];
+const f1=n=>n.toFixed(1);
+function capsule([x1,y1],[x2,y2],r1,r2){
+  const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx),b=Math.acos(Math.max(-1,Math.min(1,(r1-r2)/d)));
+  const p=(x,y,r,t)=>f1(x+r*Math.cos(t))+' '+f1(y+r*Math.sin(t));
+  return 'M'+p(x1,y1,r1,a+b)+'A'+r1+' '+r1+' 0 1 1 '+p(x1,y1,r1,a-b)+'L'+p(x2,y2,r2,a-b)+'A'+r2+' '+r2+' 0 0 1 '+p(x2,y2,r2,a+b)+'Z';
+}
+const hands=$('#hands');
+hands.innerHTML='<path d="M123 330C122 380 128 420 138 470L322 470C338 440 346 418 340 392C334 366 332 336 330 312L300 296L252 288L198 296L146 318Z"/><path d="M779 330C780 380 774 420 764 470L596 470C580 440 572 418 578 392C584 366 570 336 572 312L602 296L650 288L704 296L756 318Z"/>'+FG.map((_,i)=>'<path data-f="'+i+'"/>').join('');
+FG.forEach((f,i)=>{ f.el=hands.querySelector('[data-f="'+i+'"]'); f.now={...f.h}; f.to={...f.h}; });
+let acts=[], raf=0, tPrev=0;
+function draw(){
+  FG.forEach((f,i)=>{ const d=capsule(f.b,[f.now.x,f.now.y],f.r[0],f.r[1]); f.el.setAttribute('d',acts.includes(i)?'':d); f.d=d; });
+  const a=FG[acts[0]], b=FG[acts[1]];
+  $('#act').setAttribute('d',a?a.d:''); $('#act2').setAttribute('d',b?b.d:'');
+  if(a){ const g=$('#fg'); g.setAttribute('x1',a.now.x); g.setAttribute('y1',a.now.y); g.setAttribute('x2',a.b[0]); g.setAttribute('y2',a.b[1]); }
+}
+function step(t){                               // 自己插值，不用 CSS 的 d 过渡（Safari 靠不住）
+  const k=1-Math.exp(-(Math.min(t-tPrev,40))/38); tPrev=t; let moving=false;
+  FG.forEach(f=>{ for(const c of ['x','y']){ const v=f.to[c]-f.now[c]; if(Math.abs(v)>.3){ f.now[c]+=v*k; moving=true; } else f.now[c]=f.to[c]; } });
+  draw(); raf=moving?requestAnimationFrame(step):0;
+}
+function aim(){
+  kb.querySelectorAll('.tar').forEach(g=>g.classList.remove('tar'));
+  FG.forEach(f=>f.to={...f.h}); acts=[];
+  const c=cur();
+  if(c){
+    const main=FINGER[c.key]; acts=[main]; KEYS[c.key].g.classList.add('tar');
+    FG[main].to = c.key===' ' ? {x:512,y:318} : {x:KEYS[c.key].cx+(main<5?5:-5),y:KEYS[c.key].cy+17};
+    if(needShift&&c.shift){ const s=main<5?'SR':'SL', f=main<5?9:0; acts.push(f); KEYS[s].g.classList.add('tar'); FG[f].to={x:KEYS[s].cx+(f?-34:34),y:KEYS[s].cy+12}; }
+  }
+  if(!raf){ tPrev=performance.now(); raf=requestAnimationFrame(step); }
+}
+function flash(k){ const g=KEYS[k]&&KEYS[k].g; if(!g) return; g.classList.add('wrong'); setTimeout(()=>g.classList.remove('wrong'),180); }
+/* 没有外接键盘也能点屏幕上的键 */
+kb.addEventListener('pointerdown',e=>{ const g=e.target.closest('.k'); if(!g||!g.dataset.k||/^S[LR]$/.test(g.dataset.k)) return; e.preventDefault(); const c=cur(); press(g.dataset.k,c?c.shift:false); });
+
+/* ========== 6. 声音、结算、按钮 ========== */
+let ac=null;
+function tick(ok){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=='running') ac.resume();
+  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(); o.type=ok?'triangle':'sine'; o.frequency.value=ok?1500+Math.random()*260:190;
+  g.gain.setValueAtTime(ok?.09:.16,t); g.gain.exponentialRampToValueAtTime(.0001,t+(ok?.035:.13)); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+.15);}catch(e){} }
+function finish(){
+  const total=cells.filter(c=>c.key).length, acc=Math.round((total-wrongAt.size)/total*100), min=Math.max(active/60000,1/60);
+  const zh=SAMPLES[art].lang==='zh', n=zh?SAMPLES[art].words.reduce((a,w)=>a+w[0].length,0):total, hard=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>k===' '?'空格':k.toUpperCase());
+  $('#sum').innerHTML='一次按对 <b>'+acc+'%</b><br>用时 <b>'+Math.floor(active/60000)+' 分 '+Math.round(active/1000%60)+' 秒</b>　每分钟 <b>'+Math.round(n/min)+'</b> '+(zh?'字':'个字母')+(hard.length?'<br>下次多留意：<b>'+hard.map(esc).join('　')+'</b>':'');
+  $('#end').classList.add('show');
+}
+function start(i){ art=i; pos=0; wrongAt=new Set(); miss={}; t0=active=last=0; $('#end').classList.remove('show');
+  const a=SAMPLES[art]; $('#name').textContent=a.name; $('#sw').textContent=a.lang==='zh'?'拼音模式':'英文模式'; $('#sw').className='on';
+  $('#shift').hidden=a.lang==='zh'; $('#shift').textContent='大写要按 Shift：'+(needShift?'开':'关'); $('#shift').className=needShift?'on':''; layout(); }
+$('#sw').onclick=e=>{ e.currentTarget.blur(); start(1-art); };
+$('#shift').onclick=e=>{ e.currentTarget.blur(); needShift=!needShift; start(art); };
+$('#again').onclick=e=>{ e.currentTarget.blur(); start(art); };
+$('#more').onclick=()=>start(art);
+let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(layout,120); });
+start(0);
+</script>
+</body>
+</html>

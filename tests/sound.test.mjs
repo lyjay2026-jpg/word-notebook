@@ -78,6 +78,8 @@ test('四个页面都用这个模块，不再自己建声音通道', () => {
     assert.match(h, /SND\.play\(actx =>/, f);
     assert.doesNotMatch(h, /new \(window\.AudioContext/, f);
   }
+  const d = readFileSync(join(root, 'dazi.html'), 'utf8');   // 打字页的进度变量叫 db.st
+  assert.match(d, /<script src="js\/sound\.js\?v=/); assert.match(d, /SND\.use\(\(\) => db\.st\.settings\.sfx\)/); assert.match(d, /SND\.play\(/); assert.doesNotMatch(d, /AudioContext/);
 });
 
 test('有道连着没加载出来：只歇 30 秒就再试；没有自带朗读的手机一直试有道', () => {

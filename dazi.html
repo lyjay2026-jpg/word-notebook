@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="ver" content="591d0405">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="打字练习">
+<meta name="theme-color" content="#FFF7E8">
+<title>打字练习</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233a4d49'/%3E%3Crect x='12' y='20' width='40' height='26' rx='5' fill='none' stroke='%233bdcab' stroke-width='4'/%3E%3Cpath d='M20 29h2M29 29h2M38 29h2M44 29h1M24 38h16' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<!--
+  打字练习：看拼音或英文按键盘，屏幕上的手告诉孩子用哪根手指。
+  练习区照 docs/dazi-ref.html 做；逻辑在 js/dazi-core.js。
+  英文读 data/english-3a-guina.json、english-3a-juzi.json，语文读 data/yuwen-g3-shang-ciyu.json，加了单元这里自动出现。
+  家长自己加的文章只存在这台设备的浏览器里（dazi-v1），「单词小本」导出备份时一起带上。课文有版权，不预置进网站。
+-->
+<style>
+:root{
+  --paper:#FFF7E8; --card:#fff; --ink:#23304A; --muted:#6B7489; --soft:#EFE6D3;
+  --pri:#FF9A4D; --warm:#FFE9C7; --ok:#1F9D57; --okbg:#DFF5E8; --bad:#D63A40; --badbg:#FFE4E2; --star:#FFC83D; --sky:#E1F1FF;
+  --zh:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --round:"Yuanti SC","YouYuan",var(--zh);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--zh);color:var(--ink);background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
+body.play{overflow:hidden}
+body.play #app,body.play #tabs{display:none}
+button{font-family:inherit;color:inherit;touch-action:manipulation}
+h1,h2,h3{font-family:var(--round);margin:0}
+p{margin:0}
+
+#app{max-width:940px;margin:0 auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
+.back{display:inline-flex;align-items:center;min-height:36px;font-size:14.5px;font-weight:700;color:var(--muted);text-decoration:none;border:2px solid var(--soft);border-radius:999px;padding:2px 12px;background:#fff;margin-bottom:8px;cursor:pointer}
+.hi{font-family:var(--round);font-size:25px;font-weight:700;line-height:1.25;margin-bottom:14px}
+.sec{font-family:var(--round);font-weight:700;font-size:18px;margin:18px 0 10px}
+.sec span{font-size:14.5px;color:var(--muted);margin-left:8px;font-family:var(--zh);font-weight:600}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;box-shadow:0 4px 0 var(--ink);margin-bottom:16px}
+.card h3{font-size:18px;margin-bottom:6px}
+.tip{font-size:14.5px;color:var(--muted)}
+#warn{background:var(--badbg);border-bottom:2px solid var(--bad);padding:10px 12px;font-weight:700;text-align:center}
+body.play #warn{position:fixed;left:0;right:0;bottom:0;z-index:25}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:14px}
+.grid .card{margin:0;display:flex;flex-direction:column;gap:2px;padding:14px 16px}
+.grid h3{margin:0;overflow-wrap:anywhere}
+.grid .best{font-size:14.5px;font-weight:700;min-height:24px}
+.grid .best.no{color:var(--muted);font-weight:500}
+.grid .go{margin-top:8px;align-self:flex-start}
+.grid .go.on{background:var(--pri)}
+.links{display:flex;gap:4px 16px;margin-top:8px;flex-wrap:wrap}
+.links button{border:0;background:none;padding:6px 0;min-height:36px;font-size:14.5px;font-weight:700;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+.btn{font-family:var(--round);font-size:17px;font-weight:700;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:10px 18px;min-height:48px;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .06s,box-shadow .06s;white-space:nowrap}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--pri)}
+.btn.sm{font-size:15px;padding:5px 14px;min-height:44px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;min-height:46px;padding:6px 16px;font-size:15.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--pri)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:12px 0;flex-wrap:wrap}
+.set+.set{border-top:1.5px solid var(--soft)}
+.set .lb{font-weight:700}
+.set .tip{font-weight:400}
+label{display:block;font-weight:700;margin:14px 0 6px}
+textarea,input[type=text]{font:inherit;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:min(320px,38vh);resize:vertical;line-height:1.7}
+.count{font-size:14.5px;color:var(--muted);margin:6px 0 14px;min-height:22px}
+.count.bad{color:var(--bad);font-weight:700}
+
+/* ---------- 校对拼音 ---------- */
+.proof{display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:10px}
+.proof .w{display:inline-flex;margin-right:9px}
+.proof .nl{flex-basis:100%;height:0}
+.proof .p{font-size:24px;line-height:36px;margin-right:9px;color:var(--muted)}
+.zi{border:2px solid transparent;border-radius:9px;background:none;padding:1px 3px 3px;cursor:pointer;text-align:center;min-width:34px}
+.zi i{display:block;font-style:normal;font-size:15px;line-height:20px;color:#3C5F8A}
+.zi b{display:block;font-weight:500;font-size:25px;line-height:34px}
+.zi.poly{background:#FFE58A}
+.zi.none{background:var(--badbg);border-color:var(--bad)}
+.zi:hover{border-color:var(--ink)}
+.foot{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 30%);display:flex;gap:10px;justify-content:flex-end}
+#modal{position:fixed;inset:0;z-index:35;background:rgba(35,48,74,.45);display:grid;place-items:center;padding:16px}
+.mbox{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:18px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.mbox .row .btn{min-width:74px}
+.mbox input{flex:1;min-width:0}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:2px solid var(--ink);display:flex;justify-content:center;padding:0 8px env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:170px;border:0;background:none;padding:7px 0 6px;font-size:12.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+.tabs svg{width:26px;height:26px;padding:3px 10px;box-sizing:content-box;border-radius:10px}
+.tabs button.on{color:var(--ink)} .tabs button.on svg{background:var(--pri)}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-size:15px;z-index:40;max-width:86vw;text-align:center;pointer-events:none}
+body.play #toast{bottom:18px}
+#dlg{position:fixed;inset:0;z-index:60;background:rgba(35,48,74,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg-box{width:100%;max-width:360px;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:18px 16px 16px}
+#dlg-msg{font-size:17px;line-height:1.6;margin:0 0 16px}
+.dlg-row{display:flex;gap:10px}
+.dlg-row .btn{flex:1;min-height:52px;white-space:normal;padding:8px 10px}
+.dlg-row .btn.warn{background:var(--bad);color:#fff}
+
+/* ---------- 练习区（照 docs/dazi-ref.html） ---------- */
+#play{--bar:#3a4d49;--prog:#3bdcab;--page:#e9e7e4;--row:#f6f4f1;--line:#d3cfca;--pink:#2c3138;--doneBg:#d6ead6;--doneInk:#86c492;--cur:#2f3a9a;--wrong:#d8403a;
+  --key:#f3f3f4;--hit:#8fd07c;--py:"SF Pro Rounded",ui-rounded,"Helvetica Neue","DejaVu Sans",var(--zh);
+  position:fixed;inset:0;z-index:20;background:var(--page);color:var(--pink);display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
+#play header{background:var(--bar);color:#fff;display:flex;align-items:center;gap:14px;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));height:calc(58px + env(safe-area-inset-top));flex:none}
+#play header b{font-size:20px;white-space:nowrap}
+#play .name{margin:0 auto;font-size:17px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#play header button,#play .mode{font:inherit;font-size:16px;color:#fff;background:none;border:1.5px solid rgba(255,255,255,.35);border-radius:7px;height:44px;padding:0 14px;white-space:nowrap;flex:none}
+#play .mode{display:inline-flex;align-items:center;border-color:var(--prog)}
+#play header button{cursor:pointer}
+#play header button.on{border-color:var(--prog)}
+#play header .ic{width:44px;padding:0;border-color:transparent;display:grid;place-items:center}
+#play header .ic svg{width:27px;height:27px}
+#prog{height:9px;flex:none}
+#prog i{display:block;height:100%;width:0;background:var(--prog);transition:width .15s linear}
+#stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:8px 0 0}
+#stage>div{position:relative;width:100%;flex:none}
+#view{--rh:104px;height:calc(var(--rh)*2);overflow:hidden;background:var(--row);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-sizing:content-box}
+#rows{transition:transform .3s ease}
+#rows.jump{transition:none}
+#rows .r{height:var(--rh);padding:0 max(26px,3vw);border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
+#rows .r.probe{position:absolute;visibility:hidden;width:max-content}
+.unit{display:inline-block;vertical-align:top;text-align:center}
+.top{display:flex;height:54px;line-height:54px;font-family:var(--py);font-size:27px;letter-spacing:.09em}
+.bot{display:block;height:48px;line-height:44px;font-size:29px}
+.en .top{font-size:31px;letter-spacing:.05em}
+.en .line{display:block;height:54px}
+.trans{display:block;height:48px;line-height:40px;font-size:19px;color:#7a7f86;overflow:hidden;text-overflow:ellipsis}
+.c{flex:1 0 auto;height:54px;position:relative;white-space:pre}
+.c.sp{min-width:.72em}
+.c.done{background:var(--doneBg);color:var(--doneInk)}
+.c.cur::after{content:"";position:absolute;left:calc(50% - 1px);width:max(100% - 4px,16px);transform:translateX(-50%);bottom:7px;height:3px;border-radius:2px;background:var(--cur)}
+.c.bad{color:var(--wrong);animation:shake .22s}
+.c.bad::after{background:var(--wrong)!important}
+.c.skip{color:#9aa0a6}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#ready{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;background:var(--bar);color:#fff;border-radius:16px;padding:14px 26px;font-size:21px;font-weight:700;text-align:center;box-shadow:0 6px 22px rgba(40,52,49,.3);pointer-events:none;white-space:nowrap}
+#ready small{display:block;font-size:16px;font-weight:500;margin-top:4px}
+#kb{width:min(94vw,860px);max-height:58vh;flex:0 1 auto;min-height:0;display:block;touch-action:none;cursor:pointer}
+#kb .k rect{fill:var(--key);stroke:#fff;stroke-width:1.5;transition:fill .22s}
+#kb .k.tar rect{fill:var(--hit);transition:none}
+#kb .k.wrong rect{fill:#f3a39d;transition:none}
+#kb text{font-family:"Helvetica Neue",Arial,var(--zh);fill:#33383d;pointer-events:none}
+#kb .uu{display:none;fill:#7a4a9a}
+#kb.py .uu{display:block}
+#end{position:fixed;inset:0;background:rgba(40,52,49,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#end .box{background:#fff;border-radius:18px;padding:26px 36px 30px;text-align:center;min-width:330px;max-width:560px}
+#end h2{font-size:26px;margin-bottom:4px}
+#end .st{font-size:38px;line-height:1.4}
+#end .st i{font-style:normal;filter:grayscale(1);opacity:.25}
+#end .cheer{color:var(--ok);font:700 19px/1.5 var(--round);margin-bottom:8px}
+#end p{font-size:18px;line-height:2}
+#end p b{font-size:23px}
+#end .row{justify-content:center;margin-top:18px}
+/* 电脑大屏：字和键盘一起放大 */
+@media (min-width:1300px) and (min-height:840px){#view{--rh:124px}.top{font-size:33px;height:66px;line-height:66px}.c,.en .line{height:66px}.bot{font-size:35px;height:56px;line-height:52px}.en .top{font-size:37px}.trans{font-size:22px;height:56px}.c.cur::after{bottom:9px}#kb{width:min(94vw,1040px)}}
+@media (max-width:700px){#view{--rh:92px}.top{font-size:21px;height:46px;line-height:46px}.c,.en .line{height:46px}.bot{font-size:24px;height:44px;line-height:40px}.en .top{font-size:24px}#play header{gap:6px}#play header button,#play .mode{font-size:13px;padding:0 8px}#ready{font-size:17px;padding:10px 16px}}
+@media (max-width:520px){#play .mode{display:none}}
+@media (prefers-reduced-motion:reduce){#rows{transition:none}.c.bad{animation:none}}
+</style>
+</head>
+<body>
+<div id="warn" hidden>这次进度存不下来，请告诉家长。</div>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+
+<section id="play" hidden>
+  <header><button class="ic" data-a="leave" aria-label="退出" id="leave"></button><b>打字</b><span class="name" id="name"></span>
+    <span class="mode" id="mode"></span><button id="shift" data-a="shift"></button><button class="ic" data-a="again" aria-label="重新开始" id="again"></button></header>
+  <div id="prog"><i></i></div>
+  <div id="stage">
+    <div><div id="view"><div id="rows"></div></div><div id="ready" hidden></div></div>
+    <svg id="kb" viewBox="0 0 1000 452" role="img" aria-label="键盘和手指提示"></svg>
+  </div>
+  <div id="end" hidden></div>
+</section>
+
+<div id="modal" hidden></div>
+<div id="dlg" hidden><div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="dlg-msg"><p id="dlg-msg"></p><div class="dlg-row"><button class="btn" id="dlg-no" type="button"></button><button class="btn pri" id="dlg-yes" type="button"></button></div></div></div>
+<div id="toast" hidden></div>
+
+<script src="js/fresh.js?v=35dfe996"></script>
+<script src="js/dazi-core.js?v=b515346c"></script>
+<script src="js/cheer.js?v=0954f254"></script>
+<script src="js/sound.js?v=00484c7d"></script>
+<script>
+(() => {
+'use strict';
+
+/* ================= 小工具 ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const I = {
+  en: svg('<path d="M3.5 18L8 6.5 12.5 18M5.2 14h5.6"/><circle cx="17.2" cy="14.8" r="3.2"/><path d="M20.4 11.4V18"/>'),
+  zh: svg('<path d="M12 6.6C10 5.1 7 4.6 4 5.1v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6.6v13"/>'),
+  my: svg('<path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13 7l4 4"/>'),
+  set: svg('<path d="M4.5 7h8M17.5 7h2M4.5 12h2.5M11.5 12h8M4.5 17h7M16.5 17h3"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="14" cy="17" r="2.2"/>'),
+  back: svg('<path d="M14.5 5.5L8 12l6.5 6.5"/>'),
+  again: svg('<path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M19.4 3.6v4.2h-4.2"/>')
+};
+// 确认框（和别的页面一样）：开着的时候键盘只认 Enter（= 右边）和 Esc（= 左边）
+let dlgEnd = null;
+function ask(msg, yes, no, warn) {
+  if (dlgEnd) dlgEnd(false);
+  return new Promise(res => {
+    const d = $('#dlg'), y = $('#dlg-yes'), n = $('#dlg-no');
+    $('#dlg-msg').textContent = msg; y.textContent = yes || '确定'; n.textContent = no || '取消';
+    y.classList.toggle('warn', !!warn); y.classList.toggle('pri', !warn);
+    const key = e => { e.stopImmediatePropagation(); if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); end(e.key === 'Enter'); } };
+    const end = v => { if (dlgEnd !== end) return; dlgEnd = null; d.hidden = true; y.onclick = n.onclick = d.onclick = null; document.removeEventListener('keydown', key, true); res(v); };
+    dlgEnd = end;
+    y.onclick = () => end(true); n.onclick = () => end(false);
+    d.onclick = e => { if (e.target === d) end(false); };
+    document.addEventListener('keydown', key, true);
+    d.hidden = false;
+  });
+}
+function toast(msg, ms) {
+  const el = $('#toast'); el.textContent = msg; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, ms || 2600);
+}
+
+/* ================= 数据 ================= */
+const db = DZ.open((() => { try { return localStorage; } catch (e) { return null; } })());
+// 存的东西读不出来：不覆盖，照计算练习的样子提醒
+const checkSave = ok => { $('#warn').hidden = db.ok() && ok !== false; };
+let BOOK = null, bookErr = false;
+function loadBook() {
+  bookErr = false;
+  const get = f => fetch('data/' + f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  Promise.all([get('english-3a-guina.json'), get('english-3a-juzi.json'), get('yuwen-g3-shang-ciyu.json')])
+    .then(([guina, juzi, yuwen]) => { BOOK = DZ.builtin({ guina, juzi, yuwen }); }).catch(() => { bookErr = true; }).then(() => { if (!P && !W) render(); });
+}
+const made = new Map();   // 自己加的文章：分好节的留着，没改过就不重算
+function mine(r) {
+  const k = r.text + '\n' + (r.pinyin || ''), m = made.get(r.id);
+  if (m && m.k === k) { if (m.a) m.a.name = r.title; return m.a; }
+  const a = DZ.article(r); made.set(r.id, { k, a }); return a;
+}
+function findArt(id) {
+  const r = db.st.arts.find(a => a.id === id); if (r) return mine(r);
+  return BOOK && (BOOK.en.flatMap(u => u.arts).find(a => a.id === id) || BOOK.zh.find(a => a.id === id));
+}
+const lessonName = n => (/课$/.test(n) ? '语文 ' + n + ' 词语' : n);
+const fullName = a => (a.id.startsWith('en-') ? `Unit ${a.id.split('-')[1]} ${a.name}` : a.id.startsWith('zh-') ? lessonName(a.name) : a.name);
+
+/* ================= 选文章 ================= */
+const TABS = [['en', '英文'], ['zh', '语文'], ['my', '我的文章'], ['set', '设置']];
+let view = (TABS.find(x => '#' + x[0] === location.hash) || TABS[0])[0];   // 刷新以后还在刚才那一栏
+function render(toTop) {
+  $('#app').innerHTML = W ? (W.toks ? vProof() : vAdd()) : ({ en: vEn, zh: vZh, my: vMy, set: vSet })[view]();
+  $('#tabs').hidden = !!W;
+  $('#tabs').innerHTML = TABS.map(([v, n]) => `<button data-a="tab" data-v="${v}" class="${v === view ? 'on' : ''}">${I[v]}${n}</button>`).join('');
+  document.body.classList.toggle('in-ses', !!(P || W));   // 打字、加文章、校对的时候，fresh.js 不刷新
+  if (W && !W.toks) { $('#ttl').value = W.title; $('#txt').value = W.text; countText(); }
+  checkSave();
+  history.replaceState(null, '', view === 'en' ? location.pathname + location.search : '#' + view);
+  if (toTop) window.scrollTo(0, 0);
+}
+const head = () => `<a class="back" href="./">‹ 背单词</a><div class="hi">打字练习</div>`;
+const size = a => `${a.n} ${a.lang === 'zh' ? '字' : '个字母'}${a.secs.length > 1 ? ` · 分 ${a.secs.length} 节` : ''}`;
+function progress(a) {
+  const b = db.best(a.id), got = a.secs.map((_, i) => b[i]).filter(Boolean), k = a.secs.length;
+  const run = db.run(a), all = got.length === k, avg = got.length ? Math.floor(got.reduce((x, y) => x + (+y.a || 0), 0) / got.length) : 0;
+  const text = !got.length ? '' : all ? `最好 ${avg}% ${'⭐'.repeat(avg >= 95 ? 3 : avg >= 85 ? 2 : 1)}` : `打完 ${got.length} / ${k} 节`;
+  return { text, more: !!run || (got.length > 0 && !all), all };
+}
+function artCard(a, more) {
+  const p = progress(a);
+  return `<div class="card"><h3>${esc(a.name)}</h3><div class="tip">${size(a)}</div><div class="best${p.text ? '' : ' no'}">${p.text || '还没打过'}</div><button class="btn sm go${p.more ? ' on' : ''}" data-a="go" data-id="${esc(a.id)}">${p.more ? '接着打' : p.all ? '再打一遍' : '开始'}</button>${more || ''}</div>`;
+}
+const loading = () => (bookErr ? `<div class="card"><p>文章没加载出来，检查一下网络。</p><button class="btn sm" data-a="reload" style="margin-top:10px">再试一次</button></div>` : '<p class="tip">正在加载……</p>');
+const vEn = () => head() + (BOOK ? BOOK.en.map(u => `<div class="sec">Unit ${esc(u.u)}${u.name ? `<span>${esc(u.name)}</span>` : ''}</div><div class="grid">${u.arts.map(a => artCard(a)).join('')}</div>`).join('') : loading());
+const vZh = () => head() + (BOOK ? `<div class="sec">三年级上册 词语</div><div class="grid">${BOOK.zh.map(a => artCard(a)).join('')}</div>` : loading());
+function vMy() {
+  const list = db.st.arts.slice().reverse().map(r => {
+    const a = mine(r), id = esc(r.id);
+    const links = `<div class="links"><button data-a="rename" data-id="${id}">改名</button>${r.lang === 'zh' ? `<button data-a="reproof" data-id="${id}">校对拼音</button>` : ''}<button data-a="del" data-id="${id}">删除</button></div>`;
+    return a ? artCard(a, links) : `<div class="card"><h3>${esc(r.title)}</h3><div class="best no">拼音和文字对不上，打不开</div>${links}</div>`;
+  }).join('');
+  return head() + `<div class="card"><p style="margin-bottom:12px">把中文或者英文文章粘贴进来，就能练着打。只存在这台设备上。</p><button class="btn pri" data-a="add">加文章</button></div>` + (list ? `<div class="grid">${list}</div>` : '');
+}
+const onoff = (k, v) => `<div class="seg">${[[true, '开'], [false, '关']].map(([x, n]) => `<button data-a="opt" data-k="${k}" data-v="${x}" class="${v === x ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+const vSet = () => head() + `<div class="card"><div class="set"><div class="lb">音效</div>${onoff('sfx', !!db.st.settings.sfx)}</div><div class="set"><div><div class="lb">大写要按 Shift</div><div class="tip">关着的时候，大写字母、问号这些，按对那个键就算对</div></div>${onoff('shift', !!db.st.settings.shift)}</div></div>`;
+
+/* ================= 加文章、校对拼音 =================
+   W：{ title, text, lang: ''（自动）| zh | en, id（重新校对已经存着的）, toks: 分好词注好音的 } */
+let W = null;
+const langOf = () => W.lang || (W.text.trim() ? DZ.detect(W.text) : '');
+const vAdd = () => `<button class="back" data-a="addQuit">‹ 不加了</button><div class="hi">加文章</div><div class="card"><label for="ttl" style="margin-top:0">名字</label><input type="text" id="ttl" maxlength="${DZ.LIMIT.title}" autocomplete="off"><label for="txt">文字</label><textarea id="txt" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div class="count" id="cnt"></div><div class="row" style="justify-content:space-between"><div class="seg" id="lang"></div><button class="btn pri" data-a="next" id="next"></button></div></div>`;
+function countText() {
+  const n = [...W.text.trim()].length, l = langOf(), over = n > DZ.LIMIT.text;
+  $('#cnt').textContent = over ? `太长了，最多 ${DZ.LIMIT.text} 字，现在有 ${n} 字` : `${n} / ${DZ.LIMIT.text} 字`; $('#cnt').classList.toggle('bad', over);
+  $('#lang').innerHTML = [['zh', '中文'], ['en', '英文']].map(([v, t]) => `<button data-a="lang" data-v="${v}" class="${v === l ? 'on' : ''}">${t}</button>`).join('');
+  $('#next').textContent = l === 'zh' ? '下一步：校对拼音' : '保存';
+}
+// pinyin-pro 有 320 KB，要注音的时候才加载
+let lib = null;
+function loadLib() {
+  return lib || (lib = new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = 'vendor/pinyin-pro.min.js?v=3.29.5';
+    s.onload = () => (self.pinyinPro ? ok(self.pinyinPro) : no()); s.onerror = no; document.head.append(s);
+  }).catch(e => { lib = null; throw e || new Error('没加载出来'); }));
+}
+const segment = s => (self.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter('zh', { granularity: 'word' }).segment(s), x => x.segment) : [...s]);
+function ziHtml(i) {
+  const { t, k } = W.zi[i], c = [...t.w][k], py = t.py[k];
+  return `<button class="zi${py === '?' ? ' none' : DZ.POLY.includes(c) ? ' poly' : ''}" data-a="pick" data-i="${i}"><i>${esc(py)}</i><b>${esc(c)}</b></button>`;
+}
+function vProof() {
+  W.zi = [];
+  const body = W.toks.map(t => {
+    if (!t.py) return (t.w.replace(/\s/g, '') ? `<span class="p">${esc(t.w.replace(/\s/g, ''))}</span>` : '') + (t.w.includes('\n') ? '<span class="nl"></span>' : '');
+    return '<span class="w">' + t.py.map((_, k) => { W.zi.push({ t, k }); return ziHtml(W.zi.length - 1); }).join('') + '</span>';
+  }).join('');
+  return `<button class="back" data-a="proofBack">${W.id ? '‹ 不改了' : '‹ 改文字'}</button><div class="hi">校对拼音</div><div class="card"><p>标黄的字有好几种读音，请家长看一眼。读音不对，点那个字改。</p></div><div class="card proof">${body}</div><div class="foot"><button class="btn pri" data-a="proofSave">拼音没问题，保存</button></div>`;
+}
+function pickHtml(i, list) {
+  const { t, k } = W.zi[i], c = [...t.w][k];
+  return `<div class="mbox" role="dialog" aria-modal="true"><h3>「${esc(c)}」读什么？</h3><div class="row">${list.map(p => `<button class="btn${p === t.py[k] ? ' pri' : ''}" data-a="usePy" data-i="${i}" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div><div class="row" style="flex-wrap:nowrap"><input type="text" id="py" placeholder="自己输入，比如 zhong4" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" data-a="usePy" data-i="${i}">用这个</button></div></div>`;
+}
+const closeModal = () => { $('#modal').hidden = true; $('#modal').innerHTML = ''; };
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+$('#modal').addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); else if (e.key === 'Enter' && e.target.id === 'py' && !e.isComposing) { e.preventDefault(); $('#modal [data-a="usePy"]:not([data-v])').click(); } });
+
+/* ================= 练习 =================
+   P：{ art, sec, cells, pos, wrong: 按错过的格, miss: 每个键错几次, ms 用时, last 上一次按键的时刻, on 开始了没有, done } */
+let P = null, rowOf = [], rowNow = -1, listY = 0;
+const rowsEl = $('#rows'), kb = $('#kb');
+const needShift = () => !!db.st.settings.shift;
+function start(a, sec, run) {
+  if (!P) { listY = window.scrollY; $('#play').hidden = false; }
+  P = { art: a, sec, pos: 0, wrong: new Set(), miss: {}, ms: 0, last: 0, on: false, done: false };
+  if (run) { P.pos = run.pos; P.wrong = new Set(run.wrong); P.miss = { ...run.miss }; P.ms = run.ms; }
+  document.body.classList.add('in-ses', 'play');
+  $('#end').hidden = true; $('#end').innerHTML = '';
+  const zh = a.lang === 'zh';
+  $('#name').textContent = fullName(a) + (a.secs.length > 1 ? `（${sec + 1} / ${a.secs.length}）` : '');
+  $('#mode').textContent = zh ? '拼音模式' : '英文模式'; kb.classList.toggle('py', zh);
+  $('#shift').hidden = zh; paintShift(); layout(); ready();
+}
+function paintShift() { $('#shift').textContent = '大写要按 Shift：' + (needShift() ? '开' : '关'); $('#shift').classList.toggle('on', needShift()); }
+let readyT = 0;
+function ready() {
+  const el = $('#ready'); el.textContent = '按一下键盘上的任意键开始'; el.hidden = false;
+  clearTimeout(readyT);
+  readyT = setTimeout(() => { if (P && !P.on) el.insertAdjacentHTML('beforeend', '<small>键盘没反应？点屏幕上的键也能练</small>'); }, 5000);
+}
+function begin() { P.on = true; clearTimeout(readyT); $('#ready').hidden = true; }
+function leave() {
+  clearTimeout(readyT); cancelAnimationFrame(raf); raf = 0; P = null;
+  $('#play').hidden = true; $('#end').hidden = true; document.body.classList.remove('play'); $('#toast').hidden = true; render(); window.scrollTo(0, listY);   // 回到刚才那张卡片的位置
+}
+const keep = () => checkSave(db.setRun(P.art, P.sec, { pos: P.pos, wrong: [...P.wrong], miss: P.miss, ms: P.ms }));
+
+/* 排行：先全部放在一行里量好宽度，再一行一行分，放不下就换行 */
+function layout() {
+  const en = P.art.lang === 'en', blocks = P.art.secs[P.sec].blocks, cells = DZ.cellsOf(blocks);
+  rowsEl.className = 'jump' + (en ? ' en' : ''); rowsEl.innerHTML = '';
+  const units = []; cells.forEach((c, i) => { const u = units[units.length - 1]; if (u && u.b === c.b && u.u === c.u) u.cells.push(i); else units.push({ b: c.b, u: c.u, cells: [i] }); });
+  const probe = document.createElement('div'); probe.className = 'r probe';
+  probe.innerHTML = units.map(x => {
+    const bot = en ? '' : `<span class="bot">${x.u < 0 ? '&nbsp;' : esc(blocks[x.b].units[x.u].bot)}</span>`;
+    return `<span class="unit"><span class="top">${x.cells.map(i => { const c = cells[i]; return `<span class="c${c.u < 0 ? ' sp' : ''}${c.key ? '' : ' skip'}">${esc(c.show) || '&nbsp;'}</span>`; }).join('')}</span>${bot}</span>`;
+  }).join('');
+  rowsEl.append(probe);
+  const els = [...probe.children], w = els.map(e => e.getBoundingClientRect().width), spans = els.flatMap(e => [...e.querySelectorAll('.c')]);
+  cells.forEach((c, i) => { c.el = spans[i]; });
+  const room = rowsEl.clientWidth - parseFloat(getComputedStyle(probe).paddingLeft) * 2 - 1;
+  let host = null, used = 0, r = -1; rowOf = [];
+  const newRow = trans => { const d = document.createElement('div'); d.className = 'r'; r++; used = 0; host = d; if (en) { d.innerHTML = `<span class="line"></span><span class="trans">${esc(trans)}</span>`; host = d.firstChild; } rowsEl.append(d); };
+  for (let i = 0; i < units.length;) {
+    let j = i, sum = 0; const b = units[i].b; while (j < units.length && units[j].b === b) sum += w[j++];
+    if (!host || blocks[b].br) newRow(blocks[b].trans); else if (used && used + sum > room) newRow('');
+    for (; i < j; i++) { if (sum > room && used && used + w[i] > room) newRow(''); host.append(els[i]); used += w[i]; units[i].cells.forEach(() => rowOf.push(r)); }   // 一个词就比一行长：拆开放
+  }
+  probe.remove();
+  P.cells = cells; rowNow = -1; skipDead();
+  cells.forEach((_, i) => paintCell(i)); paintRest();
+  requestAnimationFrame(() => rowsEl.classList.remove('jump'));
+}
+const cur = () => P.cells[P.pos];
+function skipDead() { while (cur() && !cur().key) P.pos++; }
+function paintCell(i) { const k = P.cells[i].el.classList; k.toggle('done', i < P.pos); k.toggle('cur', i === P.pos); }
+function paintRest() {
+  const n = P.cells.length, r = rowOf[Math.min(P.pos, n - 1)];
+  if (r !== rowNow) { rowNow = r; rowsEl.style.transform = `translateY(calc(var(--rh) * ${-r}))`; }
+  $('#prog i').style.width = P.pos / n * 100 + '%';
+  aim();
+}
+function press(key, shift) {
+  if (!P || P.done) return;
+  const c = cur(), right = key === c.key && (!needShift() || shift === c.shift);
+  if (!P.on) { begin(); if (!right) return; }   // 第一下是「开始」，正好按对了就算上
+  const now = performance.now(); if (P.last) P.ms += Math.min(now - P.last, 5000); P.last = now;   // 停手超过 5 秒不算时间
+  if (right) {
+    c.el.classList.remove('bad'); const from = P.pos; P.pos++; skipDead(); sound('ok');
+    for (let i = from; i <= Math.min(P.pos, P.cells.length - 1); i++) paintCell(i);   // 只改动过的这几格，长文章也不卡
+    paintRest(); if (cur()) keep(); else finish();
+  } else {
+    P.wrong.add(P.pos); P.miss[c.key] = (P.miss[c.key] || 0) + 1; sound('bad'); keep();
+    c.el.classList.remove('bad'); void c.el.offsetWidth; c.el.classList.add('bad'); flash(key);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (!P || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (P.done) { if (e.key === 'Enter' && !e.repeat && performance.now() - P.done > 600) { e.preventDefault(); kbTap = false; $('#end .pri').click(); } return; }
+  const k = DZ.keyOf(e);
+  if (k) { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); }   // 空格默认会滚动页面、会再点一次按钮
+  if (e.repeat) return;
+  if (k) press(k, e.shiftKey); else if (!P.on) begin();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && P) P.last = 0; });
+
+/* 键盘和两只手（SVG） */
+const U = 64, X0 = 20, Y0 = 12, KW = 58, KH = 57, abc = s => s.split('').map(k => [k, k.toUpperCase()]);
+const ROWS = [
+  [['`', '`'], ...'1234567890-='.split('').map(k => [k, k]), ['', 'Delete', 2]],
+  [['', 'Tab', 1.5], ...abc('qwertyuiop'), ['', '['], ['', ']'], ['', '\\', 1.5]],
+  [['', 'Caps', 1.75], ...abc('asdfghjkl'), [';', ';'], ["'", "'"], ['', 'enter', 2.25]],
+  [['SL', 'shift', 2.25], ...abc('zxcvbnm'), [',', ','], ['.', '.'], ['/', '/'], ['SR', 'shift', 2.75]],
+  [['', 'Ctrl', 1.5], ['', '', 1], ['', 'alt', 1.25], [' ', '', 6.25], ['', 'alt', 1.25], ['', '', 1.25], ['', 'Ctrl', 1.5], ['', '', 1]]
+];
+const KEYS = {};
+{
+  let h = '<defs><linearGradient id="fg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#17a2a8"/><stop offset=".55" stop-color="#2f9ea6" stop-opacity=".95"/><stop offset="1" stop-color="#a8707a" stop-opacity=".35"/></linearGradient><clipPath id="cp"><rect width="1000" height="452"/></clipPath></defs><rect x="4" y="0" width="992" height="342" rx="16" fill="#c9c9cc"/>';
+  ROWS.forEach((row, ri) => {
+    let x = X0;
+    row.forEach(([id, label, w = 1]) => {
+      const kw = w * U - (U - KW), y = Y0 + ri * U, cx = x + kw / 2, cy = y + KH / 2, small = label.length > 1;
+      h += `<g class="k" data-k="${esc(id)}"><rect x="${x}" y="${y}" width="${kw}" height="${KH}" rx="8"/><text x="${small ? cx : x + 13}" y="${small ? cy + 5 : y + 23}" font-size="${small ? 14 : 18}"${small ? ' text-anchor="middle"' : ''}>${esc(label)}</text>${id === 'v' ? `<text class="uu" x="${x + kw - 17}" y="${y + 22}" font-size="16">ü</text>` : ''}</g>`;
+      if (id) KEYS[id] = { cx, cy }; x += w * U;
+    });
+  });
+  h += '<g clip-path="url(#cp)" pointer-events="none"><g opacity=".5" fill="#a8707a" id="hands"></g><path id="act" fill="url(#fg)"/><path id="act2" fill="#17a2a8" opacity=".8"/></g>';
+  kb.innerHTML = h;
+  kb.querySelectorAll('.k').forEach(g => { if (g.dataset.k) KEYS[g.dataset.k].g = g; });
+}
+/* 手指 = 一头粗一头细的胶囊：指根不动，指尖移到要按的键上。平时放在基准键 A S D F / J K L ; */
+const homeAt = k => ({ x: KEYS[k].cx, y: KEYS[k].cy + 17 });
+const FG = [{ b: [146, 330], h: homeAt('a'), r: [23, 16] }, { b: [199, 308], h: homeAt('s'), r: [24, 17] }, { b: [252, 300], h: homeAt('d'), r: [24, 17.5] }, { b: [306, 310], h: homeAt('f'), r: [24, 17] }, { b: [318, 398], h: { x: 396, y: 352 }, r: [27, 18] },
+  { b: [600, 398], h: { x: 520, y: 352 }, r: [27, 18] }, { b: [596, 310], h: homeAt('j'), r: [24, 17] }, { b: [650, 300], h: homeAt('k'), r: [24, 17.5] }, { b: [703, 308], h: homeAt('l'), r: [24, 17] }, { b: [756, 330], h: homeAt(';'), r: [23, 16] }];
+function capsule([x1, y1], [x2, y2], r1, r2) {
+  const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, a = Math.atan2(dy, dx), b = Math.acos(Math.max(-1, Math.min(1, (r1 - r2) / d)));
+  const p = (x, y, r, t) => (x + r * Math.cos(t)).toFixed(1) + ' ' + (y + r * Math.sin(t)).toFixed(1);
+  return 'M' + p(x1, y1, r1, a + b) + 'A' + r1 + ' ' + r1 + ' 0 1 1 ' + p(x1, y1, r1, a - b) + 'L' + p(x2, y2, r2, a - b) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + p(x2, y2, r2, a + b) + 'Z';
+}
+$('#hands').innerHTML = '<path d="M123 330C122 380 128 420 138 470L322 470C338 440 346 418 340 392C334 366 332 336 330 312L300 296L252 288L198 296L146 318Z"/><path d="M779 330C780 380 774 420 764 470L596 470C580 440 572 418 578 392C584 366 570 336 572 312L602 296L650 288L704 296L756 318Z"/>' + FG.map((_, i) => `<path data-f="${i}"/>`).join('');
+FG.forEach((f, i) => { f.el = $(`#hands [data-f="${i}"]`); f.now = { ...f.h }; f.to = { ...f.h }; });
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+let acts = [], tars = [], raf = 0, tPrev = 0;
+function draw() {
+  FG.forEach((f, i) => { f.d = capsule(f.b, [f.now.x, f.now.y], f.r[0], f.r[1]); f.el.setAttribute('d', acts.includes(i) ? '' : f.d); });
+  const a = FG[acts[0]], b = FG[acts[1]], g = $('#fg');
+  $('#act').setAttribute('d', a ? a.d : ''); $('#act2').setAttribute('d', b ? b.d : '');
+  if (a) { g.setAttribute('x1', a.now.x); g.setAttribute('y1', a.now.y); g.setAttribute('x2', a.b[0]); g.setAttribute('y2', a.b[1]); }
+}
+function step(t) {   // 自己一帧一帧算，不用 CSS 的 d 过渡（Safari 靠不住）
+  const k = still.matches ? 1 : 1 - Math.exp(-Math.max(0, Math.min(t - tPrev, 40)) / 38); tPrev = t; let moving = false;
+  FG.forEach(f => { for (const c of ['x', 'y']) { const v = f.to[c] - f.now[c]; if (Math.abs(v) > .3 && k < 1) { f.now[c] += v * k; moving = true; } else f.now[c] = f.to[c]; } });
+  draw(); raf = moving ? requestAnimationFrame(step) : 0;
+}
+function aim() {
+  tars.forEach(k => KEYS[k].g.classList.remove('tar')); tars = []; acts = [];
+  FG.forEach(f => { f.to = { ...f.h }; });
+  const c = cur();
+  if (c) {
+    const f = DZ.FINGER[c.key]; acts = [f]; tars = [c.key];
+    FG[f].to = c.key === ' ' ? { x: 512, y: 318 } : { x: KEYS[c.key].cx + (f < 5 ? 5 : -5), y: KEYS[c.key].cy + 17 };
+    if (needShift() && c.shift) { const s = f < 5 ? 'SR' : 'SL', g = f < 5 ? 9 : 0; acts.push(g); tars.push(s); FG[g].to = { x: KEYS[s].cx + (g ? -34 : 34), y: KEYS[s].cy + 12 }; }   // 大写：另一只手的小指按 Shift
+    tars.forEach(k => KEYS[k].g.classList.add('tar'));
+  }
+  if (!raf) { tPrev = performance.now(); raf = requestAnimationFrame(step); }
+}
+function flash(k) { const g = KEYS[k] && KEYS[k].g; if (!g) return; g.classList.add('wrong'); setTimeout(() => g.classList.remove('wrong'), 180); }
+// 没有接键盘，点屏幕上的键也能打
+let told = false, kbTap = false;   // 点最后一个键时成绩框马上弹出来，同一下点击会落到它的按钮上：这一下不算
+document.addEventListener('pointerdown', e => { kbTap = kb.contains(e.target); }, true);
+kb.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.k'); if (!P || !g || !g.dataset.k || /^S[LR]$/.test(g.dataset.k)) return;
+  e.preventDefault(); if (!told) { told = true; toast('这样只能认键，练指法要接键盘', 5000); }
+  press(g.dataset.k, cur() ? cur().shift : false);
+});
+
+/* 声音：通道归 js/sound.js 管 */
+if (self.SND) SND.use(() => db.st.settings.sfx);
+function sound(kind) {
+  if (!self.SND) return;
+  SND.play(ac => {
+    const t = ac.currentTime;
+    (kind === 'ok' ? [['triangle', 1500 + Math.random() * 260, .09, .035, 0]] : kind === 'bad' ? [['sine', 190, .16, .13, 0]] : [523, 659, 784, 1047].map((f, i) => ['sine', f, .14, .26, i * .11])).forEach(([type, f, vol, len, at]) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(.0001, t + at + len); o.connect(g); g.connect(ac.destination); o.start(t + at); o.stop(t + at + len + .02);
+    });
+  });
+}
+
+/* 打完一节 */
+const keyName = k => (k === ' ' ? '空格' : k.toUpperCase());
+function finish() {
+  P.done = performance.now();
+  const a = P.art, s = a.secs[P.sec], zh = a.lang === 'zh', next = P.sec + 1 < a.secs.length;
+  const r = DZ.result({ total: P.cells.filter(c => c.key).length, wrong: P.wrong.size, ms: P.ms, n: s.n, miss: P.miss });
+  db.clearRun(a.id); checkSave(db.setBest(a.id, P.sec, r)); sound('end');
+  const sum = Math.round(r.ms / 1000);
+  $('#end').innerHTML = `<div class="box"><h2>打完啦！</h2><div class="st" aria-label="${r.stars} 颗星">${'⭐'.repeat(r.stars)}<i>${'⭐'.repeat(3 - r.stars)}</i></div><div class="cheer">${self.CHEER ? esc(CHEER.pick(r.acc === 100 ? 'perfect' : 'learned')) : ''}</div><p>一次按对 <b>${r.acc}%</b><br>用时 <b>${Math.floor(sum / 60)} 分 ${sum % 60} 秒</b>　每分钟 <b>${r.speed}</b> ${zh ? '个字' : '个字母'}${r.hard.length ? `<br>下次多留意：<b>${r.hard.map(k => esc(keyName(k))).join('　')}</b>` : ''}</p><div class="row">${next ? '<button class="btn pri" data-a="nextSec">下一节</button>' : ''}<button class="btn${next ? '' : ' pri'}" data-a="again">再来一遍</button><button class="btn" data-a="leave">换一篇</button></div></div>`;
+  $('#end').hidden = false;
+}
+
+/* ================= 按钮 ================= */
+const A = {
+  tab(el) { view = el.dataset.v; render(true); },
+  reload() { loadBook(); render(); },
+  opt(el) { db.st.settings[el.dataset.k] = el.dataset.v === 'true'; db.save(); render(); if (el.dataset.k === 'sfx') sound('ok'); },
+  go(el) {
+    const a = findArt(el.dataset.id); if (!a) return;
+    const run = db.run(a), b = db.best(a.id), left = a.secs.findIndex((_, i) => !b[i]);
+    start(a, run ? run.sec : Math.max(left, 0), run);
+  },
+  leave, again() { db.clearRun(P.art.id); start(P.art, P.sec); }, nextSec() { start(P.art, P.sec + 1); },
+  shift() { db.st.settings.shift = !needShift(); db.save(); paintShift(); aim(); },
+
+  add() { W = { title: '', text: '', lang: '' }; render(true); },
+  async addQuit() { if ((W.title.trim() || W.text.trim()) && !(await ask('这篇还没存，不要了吗？', '不要了', '接着写', true))) return; W = null; render(true); },
+  lang(el) { W.lang = el.dataset.v; countText(); },
+  async next(el) {
+    const l = langOf(), o = { title: W.title, lang: l || 'en', text: W.text, source: 'paste' };
+    if (l !== 'zh') { const r = db.addArticle(o); if (!r.ok) return toast(r.why, 4000); W = null; view = 'my'; render(true); return toast('加好了'); }
+    // 先看名字、长短行不行，再注音；真的保存在校对完以后
+    const text = DZ.normZh(W.text);
+    if (!W.title.trim()) return toast('给文章起个名字'); if ([...text].length > DZ.LIMIT.text) return toast(`太长了，最多 ${DZ.LIMIT.text} 字`, 4000); if (!DZ.countZh(text)) return toast('里面没有能打的字');
+    if (db.st.arts.length >= DZ.LIMIT.arts) return toast(`最多存 ${DZ.LIMIT.arts} 篇，先删掉几篇`, 4000);
+    el.textContent = '正在注音……'; const w = W;
+    try { const p = await loadLib(); if (W !== w) return; W.body = text; W.toks = DZ.tokens(text, DZ.annotate(text, { pinyin: p.pinyin, segment })); render(true); }
+    catch (e) { if (W === w) { countText(); toast('注音的工具没加载出来，检查一下网络再点一次', 4000); } }
+  },
+  async pick(el) {
+    const i = +el.dataset.i, c = [...W.zi[i].t.w][W.zi[i].k]; let list = [];
+    try { list = (await loadLib()).pinyin(c, { multiple: true, type: 'array' }).map(DZ.toPinyin).filter(Boolean); } catch (e) {}
+    if (!W || !W.toks) return;
+    const now = W.zi[i].t.py[W.zi[i].k]; if (now !== '?' && !list.includes(now)) list.unshift(now);
+    $('#modal').innerHTML = pickHtml(i, list); $('#modal').hidden = false;
+  },
+  usePy(el) {
+    const i = +el.dataset.i, p = el.dataset.v || DZ.toPinyin($('#py').value);
+    if (!p) return toast('这个读音不对，比如 zhong4、lü4');
+    const { t, k } = W.zi[i]; t.py[k] = p; W.dirty = true; closeModal();
+    $(`.zi[data-i="${i}"]`).outerHTML = ziHtml(i);
+  },
+  async proofBack() {
+    if (W.dirty && !(await ask('改过的读音还没存，不要了吗？', '不要了', '接着改', true))) return;
+    if (W.id) W = null; else { W.toks = null; W.dirty = false; } render(true);
+  },
+  proofSave() {
+    const bad = W.zi.findIndex(z => z.t.py[z.k] === '?');
+    if (bad >= 0) { $(`.zi[data-i="${bad}"]`).scrollIntoView({ block: 'center' }); return toast('红框的字还没有读音，点一下填上', 4000); }
+    const pinyin = DZ.pinyinOf(W.toks), r = W.id ? db.setPinyin(W.id, pinyin) : db.addArticle({ title: W.title, lang: 'zh', text: W.body, pinyin, source: 'paste' });
+    if (!r.ok) return toast(r.why, 4000);
+    W = null; view = 'my'; render(true); toast('存好了');
+  },
+  async reproof(el) {
+    const r = db.st.arts.find(a => a.id === el.dataset.id), w = W = { id: r.id, title: r.title, body: r.text, text: r.text };
+    W.toks = DZ.tokens(r.text, r.pinyin);
+    if (!W.toks) try { const p = await loadLib(); if (W !== w) return; W.toks = DZ.tokens(r.text, DZ.annotate(r.text, { pinyin: p.pinyin, segment })); } catch (e) { W = null; return toast('注音的工具没加载出来，检查一下网络再点一次', 4000); }
+    render(true);
+  },
+  rename(el) {
+    const r = db.st.arts.find(a => a.id === el.dataset.id);
+    $('#modal').innerHTML = `<div class="mbox" role="dialog" aria-modal="true"><h3>改名</h3><input type="text" id="nm" maxlength="${DZ.LIMIT.title}" autocomplete="off"><div class="row" style="justify-content:flex-end"><button class="btn" data-a="closeModal">取消</button><button class="btn pri" data-a="renameOk" data-id="${esc(r.id)}">改好了</button></div></div>`;
+    $('#modal').hidden = false; $('#nm').value = r.title; $('#nm').focus();
+  },
+  renameOk(el) { const r = db.rename(el.dataset.id, $('#nm').value); if (!r.ok) return toast(r.why); closeModal(); render(); },
+  closeModal,
+  async del(el) {
+    const r = db.st.arts.find(a => a.id === el.dataset.id);
+    if (!(await ask(`删除「${r.title}」？删了不能恢复。`, '删除', '不了', true))) return;
+    db.removeArticle(r.id); made.delete(r.id); render(); toast('删掉了');
+  }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'), skip = kbTap; kbTap = false; if (!el || skip) return;
+  el.blur();   // 不然按空格会再点一次
+  if (A[el.dataset.a]) A[el.dataset.a](el);
+});
+document.addEventListener('input', e => { if (!W || W.toks) return; if (e.target.id === 'ttl') W.title = e.target.value; else if (e.target.id === 'txt') { W.text = e.target.value; countText(); } });
+let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (P) layout(); }, 120); });
+
+$('#leave').innerHTML = I.back; $('#again').innerHTML = I.again;
+render(); loadBook();
+self.addArticle = o => { const r = db.addArticle(o); if (!P && !W) render(); return r; };   // 以后的「拍照加内容」直接调用
+})();
+</script>
+</body>
+</html>

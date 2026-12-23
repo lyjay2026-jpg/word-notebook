@@ -1,6 +1,6 @@
 {
-  "about": "英语 3A 句子：按 Unit 1–8 归纳纸上的「主要句型」和「范文」整理。core = 归纳纸上加粗的核心重点句；alt = 也算对的另一种写法；tip = 提醒；say = 朗读时念的文字（只影响声音，不影响显示和判对错）。中文是自己写的意思。zhNames = 「听中文」朗读中文意思时，句子里的英文名字换成这些字来读（只影响声音）。",
-  "zhNames": { "James": "詹姆斯", "Shenshen": "申申", "Xiaopu": "小浦", "Xinxin": "欣欣", "Minmin": "旻旻", "Yaoyao": "瑶瑶" },
+  "about": "英语 3A 句子：按各单元归纳纸上的「主要句型」和「范文」整理。core = 归纳纸上加粗的核心重点句；alt = 也算对的另一种写法；tip = 提醒；say = 朗读时念的文字（只影响声音，不影响显示和判对错）。中文是自己写的意思。zhNames = 「听中文」朗读中文意思时，句子里的英文名字换成这些字来读（只影响声音）。",
+  "zhNames": { "James": "詹姆斯", "Shenshen": "申申", "Xiaopu": "小浦", "Xinxin": "欣欣", "Minmin": "旻旻", "Yaoyao": "瑶瑶", "Yonghua": "永华", "Xiaotian": "小天" },
   "zhNamesTodo": "TODO：这些字只用在「听中文」的朗读里，屏幕上不显示。詹姆斯、欣欣、旻旻 照归纳纸上的写法；申申、小浦、瑶瑶 是按读音挑的字，请核对读音和声调对不对。",
   "units": [
     {
@@ -195,6 +195,28 @@
         { "en": "The library is on the right.", "zh": "图书馆在右边。" },
         { "en": "I can read books there.", "zh": "我可以在那里看书。" },
         { "en": "I'm happy.", "zh": "我很开心。" }
+      ]
+    },
+    {
+      "u": 9, "name": "Special days in China",
+      "todo": "TODO：范文只拍到第一页，第 6 句 During the Spring Festival, we often have a lot ... 后面没拍到，等照片补齐再接着往后加",
+      "sents": [
+        { "en": "This is Yonghua!", "zh": "我是 Yonghua！", "core": true, "tip": "打电话时说「我是……」用 This is，不用 I am" },
+        { "en": "When are you coming? Next Friday!", "zh": "你们什么时候来？下周五！", "core": true },
+        { "en": "We can get together for the Double Ninth Festival!", "zh": "我们能在重阳节团聚！", "core": true },
+        { "en": "I can't wait to see you all.", "zh": "我等不及要见你们所有人了。", "core": true },
+        { "en": "Long time no see.", "zh": "好久不见。", "core": true },
+        { "en": "It's great to see you again.", "zh": "很高兴再次见到你们。", "core": true },
+        { "en": "We can celebrate the Double Ninth Festival together this year.", "zh": "我们今年能一起庆祝重阳节。", "core": true },
+        { "en": "Xiaopu, Xiaotian, let's make a Chongyang cake.", "zh": "Xiaopu、Xiaotian，让我们来做重阳糕。", "core": true },
+        { "en": "The Spring Festival is Chinese New Year.", "zh": "春节是中国新年。", "core": true }
+      ],
+      "essay": [
+        { "en": "My favourite festival is the Spring Festival.", "zh": "我最喜欢的节日是春节。" },
+        { "en": "It's in January or February.", "zh": "它在一月或二月。" },
+        { "en": "People usually put up the Spring Festival couplets on their doors.", "zh": "人们通常在门上贴春联。" },
+        { "en": "On New Year's Eve, my family always get together for a big dinner.", "zh": "除夕夜，我们一家人总是团聚在一起吃大餐。" },
+        { "en": "I can get hongbao.", "zh": "我能拿到红包。" }
       ]
     }
   ]
