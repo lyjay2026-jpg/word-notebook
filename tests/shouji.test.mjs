@@ -45,6 +45,10 @@ test('口令：粘贴口令或者整个链接都认；太短、乱写的不认',
   const st = mem();
   assert.equal(S.keyFromText('  ' + K + '\n', st, 'family'), K); assert.equal(S.keyFromText('https://sandyisthebest.cn/shouji.html#k=' + K, st, 'family'), K);
   for (const t of ['', 'abc', '<img src=x onerror=alert(1)>', K.slice(0, 20)]) assert.equal(S.keyFromText(t, mem(), 'family'), '');
+  // 试用：两个链接一起粘贴，在哪个页面贴都行，各存各的
+  const A = K.slice(0, -3) + 'adm', two = `https://word-notebook-a1.edgeone.dev/shouji.html#k=${K} https://word-notebook-a1.edgeone.dev/shouji-admin.html#k=${A}`;
+  for (const [who, k] of [['family', K], ['admin', A]]) { const s = mem(); assert.equal(S.keyFromText(two, s, who), k); assert.equal(s.getItem(S.KEY.family), K); assert.equal(s.getItem(S.KEY.admin), A); }
+  const one = mem(); S.keyFromText('https://sandyisthebest.cn/shouji.html#k=' + K, one, 'family'); assert.ok(!one.getItem(S.KEY.admin), '家里的链接只存家里的口令');
 });
 
 test('口令：不在首页导出的备份里，代码仓库里也没有', () => {
@@ -61,7 +65,7 @@ test('口令生成：够长、每次不一样；只存钥匙串、只复制，�
   await go('keys'); assert.deepEqual(box, one, '再运行一次还是原来的，不会和控制台里的对不上');
   await go('links'); assert.deepEqual(copied, [SITE + 'shouji.html#k=' + one.FAMILY_KEY, SITE + 'shouji-admin.html#k=' + one.ADMIN_KEY]);
   const P = previewSite('https://word-notebook-abc123.edgeone.dev');
-  await go('links', false, P); assert.deepEqual(copied, [P + 'shouji.html#k=' + one.FAMILY_KEY, P + 'shouji-admin.html#k=' + one.ADMIN_KEY]); assert.match(said, /试用/); assert.doesNotMatch(said, /粘贴发给家里/, '试用的链接不能发给家里');
+  await go('links', false, P); assert.deepEqual(copied, [`${P}shouji.html#k=${one.FAMILY_KEY} ${P}shouji-admin.html#k=${one.ADMIN_KEY}`], '一次复制两个，只用粘贴一回'); assert.match(said, /试用/); assert.doesNotMatch(said, /粘贴发给家里/, '试用的链接不能发给家里');
   await go('keys', true); assert.ok(NAMES.every(n => box[n] && box[n] !== one[n]), '两个都换了');
 });
 

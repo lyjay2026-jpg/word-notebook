@@ -32,8 +32,7 @@ export async function main({ what, fresh, vault, copy, wipe, wait, say, site = S
   const [f, a] = NAMES.map(vault.get), step = async (v, msg) => { copy(v); say(msg); await wait(); };
   try {
     if (what === 'links' && site !== SITE) {
-      await step(`${site}shouji.html#k=${f}`, '\n1/2 试用链接（交东西的页面）复制好了，只给自己试，不要发给家里。\n    在「收集箱」页面粘贴，点「好了」。\n    好了，回到这里按回车。');
-      await step(`${site}shouji-admin.html#k=${a}`, '\n2/2 试用链接（管理的页面）复制好了。\n    在管理页面粘贴，点「好了」。\n    好了，回到这里按回车。');
+      await step(`${site}shouji.html#k=${f} ${site}shouji-admin.html#k=${a}`, '\n两个试用链接一起复制好了，只给自己试，不要发给家里。\n在预览的「收集箱」页面粘贴一次，点「好了」，两个页面就都能用了。\n用完，回到这里按回车。');
     } else if (what === 'links') {
       await step(`${site}shouji.html#k=${f}`, '\n1/2 给家里的链接复制好了。\n    粘贴发给家里，在 iPad 上用 Safari 打开一次。\n    发好了，回到这里按回车。');
       await step(`${site}shouji-admin.html#k=${a}`, '\n2/2 你自己用的链接复制好了，不要发给别人。\n    粘贴到浏览器打开一次（手机上也要打开一次）。\n    好了，回到这里按回车。');
@@ -53,7 +52,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     // 打的字不显示：万一把口令粘贴到了这里，也看不到
     const rl = createInterface({ input: process.stdin, output: new Writable({ write(c, e, ok) { ok(); } }), terminal: true });
     const wipe = ks => { if (ks.some(k => pb('pbpaste').includes(k))) pb('pbcopy', ''); }, all = () => NAMES.map(keychain().get).filter(Boolean);
-    rl.on('SIGINT', () => { wipe(all()); say('\n停下了。再运行一次就能接着来。'); process.exit(130); });
+    const stop = why => { wipe(all()); say(`\n${why}再运行一次就能接着来。`); process.exit(130); };
+    rl.on('SIGINT', () => stop('停下了。'));
+    // 一直不按回车会占着这个窗口，后面的命令进不来，所以到时间自己停。试用的除外：要等人去贴
+    if (!process.argv[3]?.startsWith('https:')) setTimeout(() => stop('等了 10 分钟，先停下，剪贴板也清了。'), +process.env.INBOX_WAIT || 600000).unref();
     main({ what: process.argv[2], site: (process.argv[2] === 'links' && previewSite(process.argv[3])) || SITE, fresh: process.argv.includes('new'), vault: keychain(), copy: v => pb('pbcopy', v), wipe, say, wait: () => new Promise(ok => rl.once('line', ok)) })
       .catch(e => { console.error(e.message); process.exitCode = 1; }).finally(() => rl.close());
   }

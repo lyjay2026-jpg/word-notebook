@@ -86,6 +86,9 @@ test('家里：没口令时只说「请用家里发的链接打开一次」；�
   await p.evaluate(k => { location.hash = 'k=' + k; }, FAMILY); await p.locator('#form').waitFor(); assert.equal(await p.evaluate(() => location.href), site.url + 'shouji.html');
   await p.reload(); await p.locator('#form').waitFor();   // 存住了
   await p.evaluate(() => localStorage.clear()); await p.reload(); await p.locator('#k').fill(site.url + 'shouji.html#k=' + FAMILY); await p.act('key'); await p.locator('#form').waitFor();
+  // 试用时两个链接一起粘贴一次，管理页也跟着能用
+  await p.evaluate(() => localStorage.clear()); await p.reload(); await p.locator('#k').fill(`${site.url}shouji.html#k=${FAMILY} ${site.url}shouji-admin.html#k=${ADMIN}`); await p.act('key'); await p.locator('#form').waitFor();
+  await p.goto(site.url + 'shouji-admin.html'); await p.locator('#lock').waitFor({ state: 'hidden' }); await p.locator('#list').waitFor();
   assert.deepEqual(p.errs, []); await p.context().close();
   const q = await open(browser, site.url + 'shouji.html#k=' + FAMILY); await q.locator('#form').waitFor(); assert.equal(await q.evaluate(() => location.href), site.url + 'shouji.html'); await q.context().close();
   const w = await open(browser, site.url + 'shouji.html', { 'shouji-key-v1': 'x'.repeat(43) }); await until(async () => /口令换过了/.test(await w.text('#lock')), 5000, '说口令换过了'); await w.context().close();

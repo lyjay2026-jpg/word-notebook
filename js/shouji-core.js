@@ -24,6 +24,9 @@
   // 粘贴口令的地方：整个链接贴进来也认得
   function keyFromText(text, store, who) {
     const t = String(text || '').trim(), m = /[#&]k=([A-Za-z0-9_-]+)/.exec(t), k = m ? m[1] : t;
+    // 试用时两个链接一起粘贴：各存各的，贴一次两个页面都能用
+    const f = /\/shouji\.html#k=([\w-]+)/.exec(t), a = /\/shouji-admin\.html#k=([\w-]+)/.exec(t);
+    if (f && a && okKey(f[1]) && okKey(a[1])) { put(store, KEY.family, f[1]); put(store, KEY.admin, a[1]); return (who === 'admin' ? a : f)[1]; }
     if (!okKey(k)) return ''; put(store, KEY[who], k); return k;
   }
 
