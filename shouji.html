@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="90d2fc03">
+<meta name="ver" content="dedca3f4">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -171,8 +171,8 @@ const working = () => document.body.classList.toggle('in-ses', busy || adding > 
 /* ---------- 画 ---------- */
 function draw() {
   const locked = !key || badKey; $('#lock').hidden = !locked; $('#main').hidden = locked;
-  if (locked) $('#lock').innerHTML = `<div class="card"><h2>${badKey ? '口令换过了，' : ''}请用家里发的${badKey ? '新' : ''}链接打开一次</h2><p class="q"><label for="k">或者把链接粘贴到这里</label></p><input type="text" id="k" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn pri big" data-a="key">好了</button></div>`;
-  else { drawPend(); drawForm(); drawList(); }
+  $('#lock').innerHTML = !locked ? '' : `<div class="card"><h2>${badKey ? '口令换过了，' : ''}请用家里发的${badKey ? '新' : ''}链接打开一次</h2><p class="q"><label for="k">或者把链接粘贴到这里</label></p><input type="text" id="k" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn pri big" data-a="key">好了</button></div>`;
+  if (!locked) { drawPend(); drawForm(); drawList(); }
   document.body.dataset.ready = '1';
 }
 function drawPend() {
