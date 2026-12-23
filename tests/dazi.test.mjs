@@ -238,3 +238,13 @@ test('50 篇 3000 字的中文文章，存得下（Safari 一个网站大约 5 M
   for (let i = 0; i < 50; i++) assert.equal(db.addArticle({ title: '长文' + i, lang: 'zh', text, pinyin }).ok, true);
   assert.ok(s.m['dazi-v1'].length * 2 < 3e6, s.m['dazi-v1'].length * 2 + ' 字节');
 });
+
+test('注音工具常注错的多音字，校对时都要标黄（家长一眼看得到）', () => {
+  // 句子里要看的字、正确的读音。注错了没关系，但一定要标黄
+  const S = [['钻出来', '钻', 'zuān'], ['扎辫子', '扎', 'zā'], ['撒了一地种子', '撒', 'sǎ'], ['弯弯曲曲的小路', '曲', 'qū'], ['露出笑脸', '露', 'lòu'], ['缝衣服', '缝', 'féng'], ['铺满落叶', '铺', 'pū'],
+    ['盛饭', '盛', 'chéng'], ['果实累累', '累', 'léi'], ['旋风', '旋', 'xuàn'], ['切菜', '切', 'qiē'], ['夹着', '夹', 'jiā'], ['湖泊', '泊', 'pō'], ['系鞋带', '系', 'jì']];
+  assert.deepEqual(S.filter(([t, c, py]) => read(t, c).some(x => x !== py) && !DZ.POLY.includes(c)).map(([t]) => t), []);
+  // 点开这个字，正确的读音就在里面，不用自己打
+  assert.deepEqual(S.filter(([, c, py]) => !PP.pinyin(c, { multiple: true, type: 'array' }).includes(py)).map(([t]) => t), []);
+  assert.equal(new Set(DZ.POLY).size, [...DZ.POLY].length, '名单里没有重复的字');
+});
