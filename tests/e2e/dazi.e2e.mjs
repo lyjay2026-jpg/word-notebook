@@ -128,6 +128,14 @@ test('拼音：V 键角上有小 ü；进度条跟着走；打字时只改动过
   await p.act('leave'); await p.act('tab', '[data-v="en"]'); await go(p, 'en-1-p'); assert.equal(await p.locator('#kb .uu').isVisible(), false);
 });
 
+test('光标：停在 i、l 这种窄字母上，下划线也看得清，对着字母正中', async t => {
+  const p = await page(t, { store: mine({ text: 'il w' }) }); await go(p, 'my-1');
+  for (const c of 'il w') {
+    const m = await p.evaluate(() => { const c = document.querySelector('.c.cur'), s = getComputedStyle(c, '::after'); return { w: parseFloat(s.width), mid: parseFloat(s.left) + (s.transform === 'none' ? parseFloat(s.width) / 2 : 0) - c.getBoundingClientRect().width / 2 }; });
+    assert.ok(m.w >= 14, `「${c}」下面只有 ${m.w} 宽`); assert.ok(Math.abs(m.mid) < 3, '偏了 ' + m.mid); await type(p, c);
+  }
+});
+
 test('没有接键盘：过 5 秒说可以点屏幕；点屏幕上的键能打，提醒练指法要接键盘', async t => {
   const p = await page(t, { store: mine({ text: 'Tom' }) }); await go(p, 'my-1'); assert.doesNotMatch(await p.text('#ready'), /没反应/);
   await p.getByText('键盘没反应？点屏幕上的键也能练').waitFor({ timeout: 7000 });

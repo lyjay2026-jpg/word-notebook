@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="bd07e917">
+<meta name="ver" content="5bb5d0a7">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -135,7 +135,7 @@ body.play #toast{bottom:18px}
 .c{flex:1 0 auto;height:54px;position:relative;white-space:pre}
 .c.sp{min-width:.72em}
 .c.done{background:var(--doneBg);color:var(--doneInk)}
-.c.cur::after{content:"";position:absolute;left:1px;right:3px;bottom:7px;height:3px;border-radius:2px;background:var(--cur)}
+.c.cur::after{content:"";position:absolute;left:calc(50% - 1px);width:max(100% - 4px,16px);transform:translateX(-50%);bottom:7px;height:3px;border-radius:2px;background:var(--cur)}
 .c.bad{color:var(--wrong);animation:shake .22s}
 .c.bad::after{background:var(--wrong)!important}
 .c.skip{color:#9aa0a6}
