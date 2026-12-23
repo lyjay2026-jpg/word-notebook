@@ -1,0 +1,117 @@
+// 收集箱页面的公共部分（js/shouji-core.js）：node --test tests/shouji.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { randomBytes, randomUUID, webcrypto } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fakeBlob } from '../tools/fake-blob.mjs';
+import { makeInbox, MAX } from '../cloud-functions/_lib/inbox.js';
+import { guide, newKey } from '../tools/inbox-keys.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..'), S = createRequire(import.meta.url)('../js/shouji-core.js');
+const mem = (o = {}) => ({ o, getItem: k => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = String(v); } });
+const K = newKey(), A = newKey();
+const jpg = n => new Uint8Array([0xff, 0xd8, 0xff, n]).buffer;
+
+// 真的后端 + 假的存储。cut(方法, 第几次) 返回 'before' 是没传到，'after' 是传到了但回答没收到
+function world() {
+  const store = fakeBlob(), W = { store, t: Date.parse('2026-12-22T10:00:00+08:00'), calls: [], cut: () => '', disk: new Map() };
+  const back = makeInbox({ store: () => store, env: { FAMILY_KEY: K, ADMIN_KEY: A }, now: () => W.t, log() {} });
+  W.fetch = async (url, o) => {
+    W.calls.push(o.method + ' ' + url); const c = W.cut(o.method, W.calls.filter(x => x.startsWith(o.method)).length);
+    if (c === 'before') throw new TypeError('Load failed');
+    const r = await (url.includes('/photo') ? back.photo : back.items)(new Request('https://x.test/' + url, o));
+    if (c === 'after') throw new TypeError('Load failed');
+    return r;
+  };
+  W.api = S.makeApi({ fetch: W.fetch, key: () => K });
+  W.box = { put: async x => { W.disk.set(x.id, structuredClone(x)); }, del: async id => { W.disk.delete(id); }, all: async () => [...W.disk.values()].map(x => structuredClone(x)) };
+  W.draft = async n => { const id = randomUUID(), x = { id, at: W.t, item: { id, type: 'photo', kind: '归纳纸', n, note: '' }, photos: Array.from({ length: n }, (_, i) => ({ buf: jpg(i + 1), ok: false })) }; await W.box.put(x); return x; };
+  return W;
+}
+
+test('口令：从链接里存进设备，地址栏马上去掉；链接坏了也去掉，不盖掉原来存的', () => {
+  const st = mem(), H = { urls: [], replaceState(a, b, u) { this.urls.push(u); } };
+  assert.equal(S.keyFromUrl({ hash: '#k=' + K, pathname: '/shouji.html', search: '' }, H, st, 'family'), K);
+  assert.deepEqual(H.urls, ['/shouji.html']); assert.equal(st.o[S.KEY.family], K);
+  assert.equal(S.keyFromUrl({ hash: '#k=坏%', pathname: '/shouji.html', search: '?a=1' }, H, st, 'family'), K); assert.equal(H.urls[1], '/shouji.html?a=1');
+  assert.equal(S.keyFromUrl({ hash: '', pathname: '/x', search: '' }, H, st, 'family'), K); assert.equal(H.urls.length, 2);
+  assert.equal(S.keyFromUrl({ hash: '', pathname: '/x', search: '' }, H, st, 'admin'), '', '两个口令分开存');
+});
+
+test('口令：粘贴口令或者整个链接都认；太短、乱写的不认', () => {
+  const st = mem();
+  assert.equal(S.keyFromText('  ' + K + '\n', st, 'family'), K); assert.equal(S.keyFromText('https://sandyisthebest.cn/shouji.html#k=' + K, st, 'family'), K);
+  for (const t of ['', 'abc', '<img src=x onerror=alert(1)>', K.slice(0, 20)]) assert.equal(S.keyFromText(t, mem(), 'family'), '');
+});
+
+test('口令：不在首页导出的备份里，代码仓库里也没有', () => {
+  const html = readFileSync(join(root, 'index.html'), 'utf8'), out = html.slice(html.indexOf('exportData()'), html.indexOf('importData()'));
+  assert.ok(out.length > 50); assert.doesNotMatch(out, /shouji/i);
+});
+
+test('口令生成：够长、每次不一样；说明里写了填到哪里', () => {
+  assert.ok(newKey().length >= 32); assert.notEqual(newKey(), newKey()); assert.ok(S.okKey(newKey()));
+  const g = guide('FFF', 'AAA'); for (const w of ['环境变量', 'FAMILY_KEY', 'ADMIN_KEY', 'shouji.html#k=FFF', 'shouji-admin.html#k=AAA']) assert.ok(g.includes(w), w);
+});
+
+test('接着传：传到第 3 张断网，再打开从第 3 张接着，最后只有一条、一张不少，设备上也清掉了', async () => {
+  const W = world(), x = await W.draft(5), steps = [];
+  W.cut = (m, n) => (m === 'PUT' && n >= 3 ? 'before' : '');
+  await assert.rejects(S.send(x, { ...W }), e => e.code === 'off');
+  assert.equal(W.store.keys('photos/').length, 2); assert.equal(W.store.keys('items/').length, 0);
+  const [again] = await W.box.all(); assert.deepEqual(again.photos.map(p => p.ok), [true, true, false, false, false]);
+  W.cut = () => ''; W.calls.length = 0;
+  await S.send(again, { ...W, step: (i, n) => steps.push(i + '/' + n) });
+  assert.deepEqual(steps, ['3/5', '4/5', '5/5']); assert.equal(W.calls.filter(c => c.startsWith('PUT')).length, 3, '传好的不重传');
+  assert.equal(W.store.keys('items/').length, 1); assert.equal(W.store.keys('photos/').length, 5); assert.equal(W.disk.size, 0);
+  for (let i = 1; i <= 5; i++) assert.equal(W.store.m.get(`photos/${x.id}/${i}.jpg`)[3], i, '第几张没有对错位');
+});
+
+test('接着传：传到了、但回答没收到（照片和提交都试），再来一次也只有一条', async () => {
+  for (const where of ['PUT', 'POST']) {
+    const W = world(), x = await W.draft(3); W.cut = (m, n) => (m === where && n === 1 ? 'after' : '');
+    await assert.rejects(S.send(x, { ...W })); assert.equal(W.disk.size, 1, '没确认交好之前不能删');
+    await S.send((await W.box.all())[0], { ...W });
+    assert.equal(W.store.keys('items/').length, 1); assert.equal(W.store.keys('photos/').length, 3); assert.equal(W.disk.size, 0);
+  }
+});
+
+test('接着传：放了 8 天，服务器上那几张清掉了，自己补传', async () => {
+  const W = world(), x = await W.draft(3); W.cut = m => (m === 'POST' ? 'before' : ''); await assert.rejects(S.send(x, { ...W }));
+  W.t += 8 * 864e5; W.cut = () => ''; await S.makeApi({ fetch: W.fetch, key: () => A }).list(); assert.equal(W.store.keys('photos/').length, 0);
+  await S.send((await W.box.all())[0], { ...W }); assert.equal(W.store.keys('photos/').length, 3); assert.equal(W.store.keys('items/').length, 1);
+});
+
+test('交不上去时说得出原因：口令不对、今天的用完了、满了；照片都还在设备上', async () => {
+  const W = world(), x = await W.draft(1), wrong = S.makeApi({ fetch: W.fetch, key: () => 'x'.repeat(40) });
+  await assert.rejects(S.send(x, { ...W, api: wrong }), e => e.code === 'key');
+  for (let i = 0; i < 40; i++) W.store.m.set(`quota/2026-12-22/photo/${randomUUID()}/1`, Buffer.from('1'));
+  await assert.rejects(S.send(x, { ...W }), e => e.code === 'today' && /今天/.test(e.msg)); assert.equal(W.disk.size, 1);
+});
+
+test('照片缩小：长边 2200，小的不放大；太大就降画质，再不行缩小，都不行才放弃', async () => {
+  assert.deepEqual(S.fit(4032, 3024), [2200, 1650]); assert.deepEqual(S.fit(3024, 4032), [1650, 2200]); assert.deepEqual(S.fit(800, 600), [800, 600]); assert.deepEqual(S.fit(9000, 1), [2200, 1]);
+  const got = []; const b = await S.squeeze(async (q, k) => { got.push([q, k]); return { size: q > .6 ? 2e6 : 1e6 }; });
+  assert.equal(b.size, 1e6); assert.deepEqual(got[0], [.82, 1]); assert.equal(got.length, 3);
+  assert.equal(await S.squeeze(async () => ({ size: 9e6 })), null); assert.ok(S.BIG <= MAX.bytes, '页面的上限不能比服务器大');
+});
+
+test('下载的文件名：日期_种类_第几张.jpg，日期按上海时间', () => {
+  assert.equal(S.fileName({ at: Date.parse('2026-12-22T00:30:00+08:00'), kind: '归纳纸' }, 1), '2026-12-22_归纳纸_1.jpg');
+});
+
+test('UUID：没有 randomUUID 的旧系统也能生成，后端认', () => {
+  const id = S.uuid({ getRandomValues: a => webcrypto.getRandomValues(a) }); assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+});
+
+test('首页小红点：没口令不去问；有新进度才亮；看过就不亮；断网不亮也不报错', async () => {
+  const W = world(), st = mem(); assert.equal(await S.hasNews(st, W.fetch), false); assert.equal(W.calls.length, 0);
+  st.setItem(S.KEY.family, K); assert.equal(await S.hasNews(st, W.fetch), false);
+  const x = await W.draft(1); await S.send(x, { ...W }); const me = S.makeApi({ fetch: W.fetch, key: () => A }); await me.patch({ id: x.id, status: 'doing' });
+  assert.equal(await S.hasNews(st, W.fetch), true); S.seen(st, W.t); assert.equal(await S.hasNews(st, W.fetch), false);
+  W.t += 1000; await me.patch({ id: x.id, reply: '好的' }); assert.equal(await S.hasNews(st, W.fetch), true);
+  W.cut = () => 'before'; assert.equal(await S.hasNews(st, W.fetch), false);
+});

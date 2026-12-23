@@ -9,6 +9,9 @@
     "stamp": "node tools/stamp.mjs",
     "audio:manifest": "node tools/audio-manifest.mjs",
     "check:live": "node tools/check-live.mjs",
+    "inbox:keys": "node tools/inbox-keys.mjs",
+    "build:blob": "cp node_modules/@edgeone/pages-blob/dist/index.js cloud-functions/_lib/pages-blob.cjs",
+    "preview": "node tools/preview.mjs",
     "test": "node --test tests/*.test.mjs",
     "e2e": "node --test --test-concurrency=1 tests/e2e/*.e2e.mjs",
     "check:deploy": "node tools/check-deploy.mjs",
@@ -19,6 +22,7 @@
     "audio:juzi": "echo '英语句子的朗读音频用开源模型生成，步骤见 tools/voice/README.md 的「英语句子的朗读」'"
   },
   "devDependencies": {
+    "@edgeone/pages-blob": "0.0.21",
     "hanzi-writer": "3.7.3",
     "hanzi-writer-data": "2.0.1",
     "playwright": "^1.66.0"

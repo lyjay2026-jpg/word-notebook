@@ -9,14 +9,16 @@ import { fileURLToPath } from 'node:url';
 import { webkit } from 'playwright';
 
 export const ROOT = process.env.SITE_ROOT || join(dirname(fileURLToPath(import.meta.url)), '../..');
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.m4a': 'audio/mp4', '.png': 'image/png' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.m4a': 'audio/mp4', '.png': 'image/png', '.jpg': 'image/jpeg' };
 
 // net.mode：ok 正常，off 断线，404 找不到，slow 一直不回。只影响录音
 // net.patch(路径, 内容)：假装线上换了新文件；net.age：让浏览器把文件存多少秒（GitHub Pages 是 600）
-export async function serve() {
+// api：给了就把 /api/ 的请求交给它（收集箱的后端），没给就是 404
+export async function serve({ api } = {}) {
   const net = { mode: 'ok', hits: 0, patch: null, age: 0, log: [] };   // log：服务器收到的每个网址（浏览器用存着的，就不会来问）
   const srv = http.createServer((q, r) => {
     net.log.push(q.url.slice(1));
+    if (api && q.url.startsWith('/api/')) return api(q, r);
     const f = join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')), ext = extname(f);
     if (ext === '.m4a') { net.hits++; if (net.mode === 'off') return q.socket.destroy(); if (net.mode === 'slow') return; if (net.mode === '404') { r.writeHead(404); return r.end(); } }
     if (!f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }

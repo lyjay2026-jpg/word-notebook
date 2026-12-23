@@ -1,10 +1,13 @@
 // 打包后检查实际上传目录（包括隐藏项），只检查，不修改。用法见 docs/deploy.md。
-import { lstatSync, readdirSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 
-const blocked = /^(?:\.git|node_modules)$|^\.env|\.(?:md|map)$/i;
+// package.json 也不能传：命令行工具会把它当成普通网页文件放出去，谁都能打开（后端要用的 SDK 拷在 cloud-functions/_lib 里，用不着它）
+const blocked = /^(?:\.git|node_modules|package(?:-lock)?\.json)$|^\.env|\.(?:md|map)$/i;
 const blockedDir = /^(?:tools|tests|audio-old)$/i;
 const playwrightConfig = /(?:^|[._-])playwright.*config|^\.?playwrightrc(?:\.|$)/i;
+
+const BACKEND = ['cloud-functions/api/inbox/index.js', 'cloud-functions/api/inbox/photo.js', 'cloud-functions/_lib/inbox.js', 'cloud-functions/_lib/pages-blob.cjs'];
 
 function check(root) {
   const bad = [];
@@ -27,6 +30,11 @@ function check(root) {
   visit(root, stat);
   if (bad.length) throw new Error('发现禁止上传的项目\n' + bad.map(p => '  ' + JSON.stringify(p)).join('\n'));
   if (!files) throw new Error('上传目录中没有文件');
+  // 有收集箱的页面，就要带上后端和它的 SDK，少一个都不行
+  if (existsSync(join(root, 'shouji.html'))) {
+    const less = BACKEND.filter(p => !existsSync(join(root, p)));
+    if (less.length) throw new Error('收集箱的后端没有打包进来\n' + less.map(p => '  ' + p).join('\n'));
+  }
   console.log(`部署前检查通过，共 ${files} 个文件，目录 ${root}`);
 }
 

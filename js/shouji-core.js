@@ -1,0 +1,114 @@
+/* 收集箱（shouji.html、shouji-admin.html）和首页小红点共用的东西，不碰页面。
+   - 口令：从链接的 #k= 里拿出来存进这台设备，马上从地址栏去掉；不进首页的备份
+   - 要交的照片：先整份存进 IndexedDB，全部交好才删；断了下次接着传，传好的不重传 */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api; else root.SHOUJI = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const KEY = { family: 'shouji-key-v1', admin: 'shouji-admin-key-v1' }, SEEN = 'shouji-seen-v1';
+  const LONG = 2200, QUALITY = .82, BIG = 1200000;   // 长边、画质、每张最多多少字节（服务器收到 1.2MB，这里留一点余地）
+  const okKey = k => /^[A-Za-z0-9_-]{32,200}$/.test(k || '');
+
+  /* ---------- 口令 ---------- */
+  const get = (store, k) => { try { return store.getItem(k) || ''; } catch (e) { return ''; } };
+  const put = (store, k, v) => { try { store.setItem(k, v); return store.getItem(k) === v; } catch (e) { return false; } };
+  // 从地址栏拿口令：不管对不对，先把 # 后面的去掉，免得留在地址栏、历史记录和截图里
+  function keyFromUrl(loc, history, store, who) {
+    const m = /[#&]k=([^&]*)/.exec(loc.hash || ''); if (!m) return get(store, KEY[who]);
+    history.replaceState(null, '', loc.pathname + loc.search);
+    let k = ''; try { k = decodeURIComponent(m[1]); } catch (e) {}
+    if (okKey(k)) put(store, KEY[who], k);
+    return okKey(k) ? k : get(store, KEY[who]);
+  }
+  // 粘贴口令的地方：整个链接贴进来也认得
+  function keyFromText(text, store, who) {
+    const t = String(text || '').trim(), m = /[#&]k=([A-Za-z0-9_-]+)/.exec(t), k = m ? m[1] : t;
+    if (!okKey(k)) return ''; put(store, KEY[who], k); return k;
+  }
+
+  /* ---------- 和服务器说话 ---------- */
+  // 出错都变成 { code, msg }：off 没连上；其他照服务器说的
+  function makeApi(env) {
+    const base = 'api/inbox', wait = env.wait || 90000;
+    async function call(method, path, body, type) {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), wait);
+      let r, o = null;
+      try {
+        r = await env.fetch(base + path, { method, headers: { 'X-Key': env.key(), ...(type ? { 'Content-Type': type } : {}) }, body, cache: 'no-store', signal: c.signal });
+        if (r.ok && /^image\//.test(r.headers.get('content-type') || '')) return await r.blob();
+        o = await r.json().catch(() => null);
+      } catch (e) { throw { code: 'off', msg: '网断了，等一会儿再试' }; } finally { clearTimeout(t); }
+      if (r.ok && o) return o;
+      throw { code: (o && o.error) || 'server', msg: (o && o.msg) || '网站那边出了点问题，等一会儿再试', missing: o && o.missing };
+    }
+    const J = 'application/json';
+    return {
+      photo: (id, n, buf) => call('PUT', `/photo?id=${id}&n=${n}`, buf, 'image/jpeg'),
+      look: (id, n) => call('GET', `/photo?id=${id}&n=${n}`),
+      post: item => call('POST', '', JSON.stringify(item), J),
+      list: before => call('GET', before ? '?before=' + before : ''),
+      news: () => call('GET', '?news=1').then(o => +o.news || 0),
+      patch: o => call('PATCH', '', JSON.stringify(o), J),
+      remove: id => call('DELETE', '?id=' + id)
+    };
+  }
+
+  /* ---------- 没交上去的，存在这台设备上 ---------- */
+  // 一份 = { id, at, item, photos: [{ buf, ok }] }。照片存成 ArrayBuffer：老的 Safari 存 Blob 会丢
+  function makeBox(idb) {
+    let db = null;
+    const open = () => db || (db = new Promise((ok, no) => {
+      const q = idb.open('shouji', 1);
+      q.onupgradeneeded = () => q.result.createObjectStore('box', { keyPath: 'id' });
+      q.onsuccess = () => { q.result.onclose = () => { db = null; }; ok(q.result); }; q.onerror = () => { db = null; no(q.error); };
+    }));
+    // 等整个事务落了盘才算存好
+    const run = async (mode, f) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction('box', mode), q = f(t.objectStore('box')); t.oncomplete = () => ok(q.result); t.onabort = t.onerror = () => no(t.error); }); };
+    return {
+      put: x => run('readwrite', s => s.put(x)), del: id => run('readwrite', s => s.delete(id)),
+      all: async () => (await run('readonly', s => s.getAll())).sort((a, b) => a.at - b.at)
+    };
+  }
+
+  /* ---------- 交上去 ---------- */
+  // 一张一张传，传好一张就记下来；都好了再交这一条；最后才从设备上删掉
+  async function send(x, { api, box, step }) {
+    for (let round = 0; ; round++) {
+      for (let i = 0; i < x.photos.length; i++) {
+        if (x.photos[i].ok) continue;
+        step && step(i + 1, x.photos.length);
+        await api.photo(x.id, i + 1, x.photos[i].buf);
+        x.photos[i].ok = true; await box.put(x);
+      }
+      try { await api.post(x.item); break; } catch (e) {
+        // 放了好几天才接着交，服务器上没交成的照片可能清掉了：缺哪张补哪张
+        if (e.code !== 'missing' || round >= 2 || !Array.isArray(e.missing)) throw e;
+        e.missing.forEach(n => { if (x.photos[n - 1]) x.photos[n - 1].ok = false; });
+        await box.put(x);
+      }
+    }
+    await box.del(x.id);
+  }
+
+  /* ---------- 照片缩小 ---------- */
+  function fit(w, h) { const k = Math.min(1, LONG / Math.max(w, h)); return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))]; }
+  // draw(质量, 缩放) 给出一个 Blob。先降画质，画质低到看不清了就再缩小
+  async function squeeze(draw) {
+    for (const [q, k] of [[QUALITY, 1], [.7, 1], [.58, 1], [.58, .8], [.5, .65], [.45, .5]]) { const b = await draw(q, k); if (b && b.size <= BIG) return b; }
+    return null;
+  }
+
+  /* ---------- 杂 ---------- */
+  const uuid = c => { if (c.randomUUID) return c.randomUUID(); const b = c.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; const h = Array.from(b, x => (x + 256).toString(16).slice(1)).join(''); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); };
+  const dayOf = t => new Date(t + 8 * 36e5).toISOString().slice(0, 10);   // 上海的日期：我在伦敦下载，文件名也和家里交的那天一样
+  const fileName = (it, n) => `${dayOf(it.at)}_${it.kind}_${n}.jpg`;
+  // 首页小红点：有口令、连得上、上次打开收集箱以后有新进度或新回复，才亮
+  async function hasNews(store, fetch) {
+    const k = get(store, KEY.family); if (!okKey(k)) return false;
+    try { const n = await makeApi({ fetch, key: () => k, wait: 15000 }).news(); return n > (+get(store, SEEN) || 0); } catch (e) { return false; }
+  }
+  const seen = (store, t) => { if (t > (+get(store, SEEN) || 0)) put(store, SEEN, String(t)); };
+
+  return { KEY, SEEN, LONG, QUALITY, BIG, okKey, keyFromUrl, keyFromText, makeApi, makeBox, send, fit, squeeze, uuid, dayOf, fileName, hasNews, seen };
+});
