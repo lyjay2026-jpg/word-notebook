@@ -57,7 +57,7 @@ test('口令生成：够长、每次不一样；只存钥匙串、只复制，�
   const box = {}, vault = { get: n => box[n] || '', set(n, k) { box[n] = k; } }; let said, copied, clip;
   const go = async (what, fresh) => { said = ''; copied = []; clip = ''; await main({ what, fresh, vault, copy(v) { copied.push(v); clip = v; }, wipe(ks) { if (ks.some(k => clip.includes(k))) clip = ''; }, async wait() {}, say(t) { said += t + '\n'; } }); for (const k of Object.values(box)) assert.ok(!said.includes(k), '口令显示出来了'); assert.equal(clip, ''); };
   await go('links'); assert.deepEqual(copied, []); assert.match(said, /先运行 npm run inbox:keys/); assert.deepEqual(box, {});
-  await go('keys'); const one = { ...box }; assert.deepEqual(copied, [one.FAMILY_KEY, one.ADMIN_KEY]); assert.notEqual(one.FAMILY_KEY, one.ADMIN_KEY); for (const w of ['环境变量', 'FAMILY_KEY', 'ADMIN_KEY']) assert.ok(said.includes(w), w);
+  await go('keys'); const one = { ...box }; assert.deepEqual(copied, [`FAMILY_KEY=${one.FAMILY_KEY}\nADMIN_KEY=${one.ADMIN_KEY}`]); assert.notEqual(one.FAMILY_KEY, one.ADMIN_KEY); for (const w of ['环境变量', 'FAMILY_KEY', 'ADMIN_KEY']) assert.ok(said.includes(w), w);
   await go('keys'); assert.deepEqual(box, one, '再运行一次还是原来的，不会和控制台里的对不上');
   await go('links'); assert.deepEqual(copied, [SITE + 'shouji.html#k=' + one.FAMILY_KEY, SITE + 'shouji-admin.html#k=' + one.ADMIN_KEY]);
   await go('keys', true); assert.ok(NAMES.every(n => box[n] && box[n] !== one[n]), '两个都换了');

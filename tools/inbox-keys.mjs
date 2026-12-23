@@ -1,6 +1,6 @@
 /* 收集箱的两个口令。口令只在两个地方：这台 Mac 的钥匙串、剪贴板。屏幕上从不显示，
    所以在 Claude 里点「运行」、截图、录屏都不会漏。
-     npm run inbox:keys          第一次运行会生成；一个一个复制好，等你去控制台粘贴
+     npm run inbox:keys          第一次运行会生成；两个一起复制好，等你去控制台粘贴
      npm run inbox:keys -- new   换两个全新的
      npm run inbox:links         部署好以后，复制给家里的链接、你自己用的链接 */
 import { spawnSync } from 'node:child_process';
@@ -31,9 +31,8 @@ export async function main({ what, fresh, vault, copy, wipe, wait, say, site = S
       await step(`${site}shouji.html#k=${f}`, '\n1/2 给家里的链接复制好了。\n    粘贴发给家里，在 iPad 上用 Safari 打开一次。\n    发好了，回到这里按回车。');
       await step(`${site}shouji-admin.html#k=${a}`, '\n2/2 你自己用的链接复制好了，不要发给别人。\n    粘贴到浏览器打开一次（手机上也要打开一次）。\n    好了，回到这里按回车。');
     } else {
-      say(`\n${made ? '新的口令生成好了' : '用的是上次生成的口令'}，存在这台 Mac 的钥匙串里。屏幕上不显示。\n先打开：腾讯云 EdgeOne 控制台 → Makers → word-notebook → 项目设置 → 环境变量`);
-      await step(f, '\n1/2 FAMILY_KEY 的值复制好了。\n    控制台里添加一个变量：名字填 FAMILY_KEY，值直接粘贴，「生产」「预览」都选上，保存。\n    已经有 FAMILY_KEY 的，把它的值换掉。\n    保存好了，回到这里按回车。');
-      await step(a, '\n2/2 ADMIN_KEY 的值复制好了。\n    一样再加一个：名字填 ADMIN_KEY，值直接粘贴，保存。\n    保存好了，回到这里按回车。');
+      // 控制台认 .env 格式：一次粘贴，两个变量的名字和值都填好
+      await step(`FAMILY_KEY=${f}\nADMIN_KEY=${a}`, `\n${made ? '新的口令生成好了' : '用的是上次生成的口令'}，存在这台 Mac 的钥匙串里，屏幕上不显示。\n两个一起复制好了。\n\n  控制台 → Makers → word-notebook → 设置 → 环境变量 → 新增环境变量\n  点「变量名」那一格，粘贴，点「确定」。\n  （换口令时，先把表里原来的 FAMILY_KEY、ADMIN_KEY 删掉。）\n\n好了，回到这里按回车。`);
       say('\n都好了。告诉 Claude「填好了」就行。');
     }
   } finally { wipe([f, a]); }
