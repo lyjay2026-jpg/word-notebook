@@ -53,7 +53,7 @@ const ask = (key, method, path, body) => fetch(site.url + 'api/inbox' + path, { 
 test('首页：收集箱在最后一张；没存口令不去问服务器，也没有红点', async () => {
   const p = await open(browser, site.url), at = site.net.log.length;
   const cards = await p.locator('a.ywl').evaluateAll(a => a.map(x => x.getAttribute('href')));
-  assert.equal(cards.at(-1), 'shouji.html'); assert.equal(cards.length, 5);
+  assert.deepEqual(cards, ['juzi.html', 'dazi.html', 'yuwen.html', 'jisuan.html', 'shuxue.html', 'shouji.html'], '入口一个不少，收集箱在最后');
   assert.equal(await p.text('.sj .tx'), '收集箱 拍照交新内容 · 提意见'); assert.equal(await p.locator('.sj .dot').count(), 0);
   assert.ok(!site.net.log.some(u => u.startsWith('api/'))); assert.ok(at > 0); assert.deepEqual(p.errs, []);
   await p.context().close();
