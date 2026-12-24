@@ -208,9 +208,9 @@ test('存着的内容坏了：不覆盖，页面上说明白；字照样能打',
   assert.equal(await p.evaluate(k => localStorage.getItem(k), K), '{坏的'); assert.equal(await p.get(R), null);
 });
 
-test('首页「英语句子」下面有打字练习，点进来能打，能回去', async t => {
+test('首页「英语句子、英语句型」下面有打字练习，点进来能打，能回去', async t => {
   const p = await open(B.webkit, site.url + 'index.html', {}, PC); t.after(() => p.context().close());
-  assert.deepEqual(await p.locator('a.ywl').evaluateAll(a => a.slice(0, 2).map(x => x.getAttribute('href'))), ['juzi.html', 'dazi.html']);
+  assert.deepEqual(await p.locator('a.ywl').evaluateAll(a => a.slice(0, 3).map(x => x.getAttribute('href'))), ['juzi.html', 'juxing.html', 'dazi.html']);
   assert.match(await p.text('a[href="dazi.html"]'), /⌨️ ?打字练习 拼音、英文、课文都能练 · 也能打自己的文章/);
   await p.locator('a[href="dazi.html"]').click(); await p.locator('[data-id="en-1-p"]').waitFor(); assert.equal(await p.locator('.sec').count(), 9); await p.locator('.back').click(); await p.locator('a[href="dazi.html"]').waitFor();
 });
