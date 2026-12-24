@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="844323e1">
+<meta name="ver" content="53072985">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="计算练习">
@@ -547,7 +547,9 @@ function act(action, value) {
     st.sfx = !st.sfx;
     save(); render(); if (st.sfx) beep(true);
   } else if (action === 'start') {
-    if (!st.day || st.day.date !== today()) st.day = newDay(today());
+    const date = today();
+    if (st.day?.date > date) return render();
+    if (!st.day || st.day.date !== date) st.day = newDay(date);
     playing = !st.day.done;
     if (playing) resumeDivision(st.day);
     save(); render();
@@ -602,7 +604,7 @@ function header() {
   return `<header><a class="pill" href="./">${back}回首页</a><span class="grow"></span><span class="pill" aria-label="累计星星">${star} ${esc(st.stars)}</span>${sound()}</header>`;
 }
 function home(d) {
-  const date = today(), week = weekOf(date);
+  const date = today(), week = weekOf(date), early = st.day?.date > date;
   const qs = (d || newDay(date)).qs;
   const count = (...kinds) => qs.filter(q => kinds.includes(q.kind)).length;
   const groups = [['×','口算',count('oral')],['÷','竖式',count('mul','div')],['( )','两步计算',count('order')],['?','应用题',count('story')]];
@@ -614,8 +616,8 @@ function home(d) {
       <section class="card daily">
         <div class="between"><h2>今天的 12 题</h2><span class="time">${icon('M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',21)}10–15 分钟</span></div>
         <div class="groups">${groups.map(([symbol,title,count],i) => `<div class="group c${i}"><b>${symbol}</b><strong>${title}</strong><span>${count} 题</span></div>`).join('')}</div>
-        <button class="btn primary" data-a="start">${d ? '接着做第 ' + esc(d.i+1) + ' 题' : '开始今天的练习'} ${arrow}</button>
-        <p class="foot">${due ? '上次没做对的，今天换个数字再试试。' : '不用计时，想好了再答。'}</p>
+        <button class="btn primary" data-a="start" ${early ? 'disabled' : ''}>${d ? '接着做第 ' + esc(d.i+1) + ' 题' : '开始今天的练习'} ${arrow}</button>
+        <p class="foot">${early ? '今天比上次练习的日期还早，请家长检查一下时间。' : due ? '上次没做对的，今天换个数字再试试。' : '不用计时，想好了再答。'}</p>
       </section>
     </main></div>`;
 }

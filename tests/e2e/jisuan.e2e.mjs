@@ -441,3 +441,21 @@ test('按错题类型换数字，第 1、2、4、7 天各复习一次，漏做�
   assert.equal(await review(20), '2026-12-21');
   assert.equal(await review(21, true), '2026-12-22');
 });
+
+test('时间回拨不替换上次的题单，跨年、闰日照常开始', async t => {
+  const p = await open(t, portrait, 31);
+  await tap(p, 'start');
+  const goto = async date => { await p.goto(site.url + 'jisuan.html?today=' + date); await p.waitForSelector('[data-a="start"]'); };
+  for (const day of ['2027-01-01', '2028-02-29']) {
+    await goto(day);
+    await tap(p, 'start');
+    await tap(p, 'key', '1');
+    const saved = await state(p);
+    assert.equal(saved.day.date, day);
+    await goto('2026-12-31');
+    await p.evaluate(() => act('start'));
+    assert.deepEqual(await state(p), saved);
+    assert.equal(await p.locator('[data-a=start]').isDisabled(), true);
+    assert.match(await p.locator('body').innerText(), /日期/);
+  }
+});
