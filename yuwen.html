@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="bb222b6b">
+<meta name="ver" content="67d7f180">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -981,6 +981,9 @@ document.addEventListener('click', e => {
   if (!el || el.disabled) return;
   const f = A[el.dataset.a]; if (!f) return;
   e.preventDefault(); f(el);
+  // 连点两下时，第二下不能点中新题或「批改完成」。
+  const next = el.matches('.s-primary') && $('#ses .s-primary');
+  if (next && !next.disabled && next !== el) { next.disabled = true; setTimeout(() => { next.disabled = false; }, 250); }
 });
 document.addEventListener('keydown', e => {
   if (!S || e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return;

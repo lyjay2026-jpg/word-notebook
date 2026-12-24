@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="267a592b">
+<meta name="ver" content="b9c2866f">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1399,7 +1399,14 @@ const C = {
   name(el) { st.settings.name = el.value.trim(); save(); },
   custom(el) { if (el.value.trim()) setIntervals(el.value); }
 };
-document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && A[el.dataset.a]) A[el.dataset.a](el, e); });
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled || !A[el.dataset.a]) return;
+  A[el.dataset.a](el, e);
+  // 连点两下时，第二下不能点中新题或「批改完成」。
+  const next = el.matches('.s-primary') && $('#ses .s-primary');
+  if (next && !next.disabled && next !== el) { next.disabled = true; setTimeout(() => { next.disabled = false; }, 250); }
+});
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.c; if (k && C[k]) C[k](e.target); });
 document.addEventListener('input', e => {
   if (e.target.id === 'inp') preview(); else if (e.target.id === 'errInp') errDraft = e.target.value;
