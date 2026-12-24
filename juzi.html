@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="ff2b699a">
+<meta name="ver" content="a882ff66">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -997,8 +997,10 @@ const tipRow = it => { const x = X(it); return (x.tip ? `<div class="itip">💡 
 const topBar = (done, total, label) => `<div class="s-top"><button class="x" data-a="quit" aria-label="退出">✕</button><div class="bar"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></div><span class="cnt">${esc(label)}</span></div>`;
 function kbd(off, w) {
   const row = s => s.split('').map(c => `<button class="k k-l" data-k="${c}">${c}</button>`).join('');
-  const digits = JZ.digitsIn(w || '').map(d => `<button class="k k-sm" data-k="${d}">${d}</button>`).join('');
-  return `<div class="kb ${off ? 'off' : ''}"><div class="kr">${row('qwertyuiop')}</div><div class="kr r2">${row('asdfghjkl')}</div><div class="kr"><button class="k k-fn" data-k="shift" aria-label="大写">⇧</button>${row('zxcvbnm')}<button class="k k-fn" data-k="del" aria-label="删除">⌫</button></div><div class="kr"><button class="k k-sm" data-k="'">'</button>${digits}<button class="k k-sp" data-k=" ">空格</button><button class="k k-ok" data-k="enter">确定</button></div></div>`;
+  const symbols = JZ.digitsIn(w || '');
+  if (w && w.includes('-')) symbols.push('-');
+  const extra = symbols.map(d => `<button class="k k-sm" data-k="${d}">${d}</button>`).join('');
+  return `<div class="kb ${off ? 'off' : ''}"><div class="kr">${row('qwertyuiop')}</div><div class="kr r2">${row('asdfghjkl')}</div><div class="kr"><button class="k k-fn" data-k="shift" aria-label="大写">⇧</button>${row('zxcvbnm')}<button class="k k-fn" data-k="del" aria-label="删除">⌫</button></div><div class="kr"><button class="k k-sm" data-k="'">'</button>${extra}<button class="k k-sp" data-k=" ">空格</button><button class="k k-ok" data-k="enter">确定</button></div></div>`;
 }
 function diff(typed, target) {
   const a = typed.toLowerCase(), b = target.toLowerCase(), n = a.length, m = b.length;

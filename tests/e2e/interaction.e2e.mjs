@@ -34,3 +34,13 @@ for (const resume of [false, true]) test('语文写完一个字立刻退出' + (
   assert.deepEqual(p.errs, []);
   if (resume) assert.equal(await p.locator('.slot.cur').first().evaluate(el => el.previousElementSibling === null), true);
 });
+
+test('英语句子屏幕键盘能拼出带连字符的自加句子', async t => {
+  const queue = [{ id: 's1', w: 'A T-shirt.', m: '一件短袖' }];
+  const p = await page(t, 'juzi', { 'juzi-v1': { v: 1, seq: 2, settings: { mode: 'type' }, queue, sents: {}, groups: [], days: {}, stars: 0 } });
+  await p.act('goNew'); await p.locator('.kb').waitFor();
+  assert.equal(await p.locator('[data-k="-"]').count(), 1);
+  for (const k of [...'a t-shirt', 'enter']) await p.locator('[data-k="' + k + '"]').tap();
+  assert.equal(await p.locator('[data-a=startTest]').count(), 1);
+  assert.deepEqual(p.errs, []);
+});
