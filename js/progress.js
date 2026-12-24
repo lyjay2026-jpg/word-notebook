@@ -61,21 +61,26 @@ const Progress = (() => {
   }
   function restore(storage, changes) {
     const written = [];
+    const failure = new Error();
     // 先缩小再扩大。倒序还原时同样先腾出空间。
     const delta = x => x.value.length - (x.old || '').length;
     try {
       for (const x of changes.sort((a, b) => delta(a) - delta(b))) {
-        if (storage.getItem(x.key) !== x.old) throw new Error();
+        failure.field = x.field;
+        if (storage.getItem(x.key) !== x.old) { failure.changed = true; throw failure; }
         if (x.old === x.value) continue;
         storage.setItem(x.key, x.value);
         written.push(x);
       }
-    } catch (e) {
-      for (const { key, old } of written.reverse()) {
-        if (old === null) storage.removeItem(key);
-        else storage.setItem(key, old);
+    } catch {
+      for (const { key, old, value } of written.reverse()) {
+        try {
+          if (storage.getItem(key) !== value) { failure.incomplete = true; continue; }
+          if (old === null) storage.removeItem(key);
+          else storage.setItem(key, old);
+        } catch { failure.incomplete = true; }
       }
-      throw e;
+      throw failure;
     }
   }
   return { safe, valid, restore };

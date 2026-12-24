@@ -192,6 +192,20 @@ test('写到语文时空间不足，逐字还原单词、图片和原本不存�
   await p.locator('#dlg-yes').click();
   await p.locator('#toast').waitFor();
   assert.deepEqual(await snapshot(p), before);
-  assert.doesNotMatch(await p.text('#toast'), /已恢复备份/);
+  assert.match(await p.text('#toast'), /语文.*没导入.*原来的进度没变/);
   assert.deepEqual((await exportFile(p)).st, { ...file.st, stars: 0 });
+});
+
+test('确认前另一标签页已保存，提示具体科目并保留新进度', async t => {
+  const p = await home(t, others), file = await exportFile(p);
+  const other = await p.context().newPage();
+  await other.goto(site.url + 'yuwen.html' + DAY);
+  await importFile(p, { ...file, st: { ...file.st, stars: 100 } });
+  await p.locator('#dlg-yes').waitFor();
+  await other.evaluate(d => localStorage.setItem('yuwen-tingxie-v1', JSON.stringify(d)), { ...file.yuwen, stars: 22 });
+  const saved = await snapshot(p);
+  await p.locator('#dlg-yes').click();
+  await p.locator('#toast').waitFor();
+  assert.match(await p.text('#toast'), /语文.*没导入/);
+  assert.deepEqual(await snapshot(p), saved);
 });

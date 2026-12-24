@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="902ff9ae">
+<meta name="ver" content="f6a8873f">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -338,7 +338,7 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 <input type="file" id="picfile" accept="image/*" hidden>
 
 <script src="js/fresh.js?v=35dfe996"></script>
-<script src="js/progress.js?v=96b1c73c"></script>
+<script src="js/progress.js?v=83c03c9d"></script>
 <script src="js/cheer.js?v=0954f254"></script>
 <script src="js/sound.js?v=00484c7d"></script>
 <script src="js/voice.js?v=28bbb680"></script>
@@ -1427,17 +1427,22 @@ $('#file').addEventListener('change', e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   if (f.size > 16 * 1024 * 1024) return toast('备份太大了，原来的进度没变');
   const rd = new FileReader();
+  rd.onerror = () => toast('文件没读出来，请重新选一次');
   rd.onload = async () => {
+    const names = { st: '单词', pics: '单词图片', yuwen: '语文', shuxue: '周长', jisuan: '计算', juzi: '英语句子', dazi: '打字' };
+    let part;
     try {
       const raw = JSON.parse(rd.result);
       if (!Progress.safe(raw) || (raw.app !== undefined && raw.app !== 'danci-xiaoben')) throw 0;
+      if (!raw || (raw.st === undefined && !Array.isArray(raw.queue))) throw 0;
       const data = raw.st === undefined ? { st: raw } : raw;
       const changes = [];
       for (const [field, key] of [['st', KEY], ['pics', PKEY], ['yuwen', YKEY], ['shuxue', SKEY], ['jisuan', CKEY], ['juzi', JKEY], ['dazi', DKEY]]) {
         const value = data[field];
         // 旧备份没有这一科，或者导出时还没练过（null），都保留本机进度。
         if (field !== 'st' && (value === undefined || (field !== 'pics' && value === null))) continue;
-        if (!Progress.valid(field, value)) throw 0;
+        if (!Progress.valid(field, value)) return toast(names[field] + '的备份格式不对，整份都没导入');
+        part = field;
         changes.push({ key, field, value: JSON.stringify(value), old: localStorage.getItem(key) });
       }
       if (!(await ask('用备份里的内容替换现在的进度？', '替换', '不了', true))) return;
@@ -1445,7 +1450,12 @@ $('#file').addEventListener('change', e => {
       st = adopt(data.st);
       if (data.pics) pics = data.pics;
       render(true); toast('已恢复备份');
-    } catch (err) { toast('这个文件不是单词小本的备份'); }
+    } catch (err) {
+      if (!part) return toast('这个文件不是单词小本的备份');
+      const why = err.changed ? '另一页刚保存过' : '请检查剩余空间';
+      const result = err.incomplete ? '有些进度没能还原，请找家长帮忙' : '原来的进度没变，' + why;
+      toast(names[err.field || part] + '没导入，' + result);
+    }
   };
   rd.readAsText(f);
 });
