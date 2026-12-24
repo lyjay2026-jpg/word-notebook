@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="eb35cf47">
+<meta name="ver" content="ff2b699a">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -336,7 +336,8 @@ const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.get
 const parse = s => { const a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
 const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return fmt(d); };
 const diffDays = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
-const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v ? v : null; })();
+const validDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return validDay(v) ? v : null; })();
 const today = () => FAKE || fmt(new Date());
 const WK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const wk = s => WK[parse(s).getDay()];
@@ -902,7 +903,8 @@ function shake() {
   w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); beep('bad');
 }
 function finish() {
-  const t = today(), total = S.items.length, wrongs = [];
+  const now = today(), t = validDay(S.day) && S.day > now ? S.day : now;
+  const total = S.items.length, wrongs = [];
   let right = 0;
   S.items.forEach((it, i) => { if (S.first[i]) right++; else wrongs.push(it); });
   const stars = right === total ? 3 : right / total >= .8 ? 2 : 1;

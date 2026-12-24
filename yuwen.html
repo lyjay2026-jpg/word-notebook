@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="278248e1">
+<meta name="ver" content="85628a45">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -298,7 +298,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const pad = n => String(n).padStart(2, '0');
 const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 // 测试用：网址后面加 ?today=2026-12-20 可以假装是那一天
-const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v ? v : null; })();
+const validDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return validDay(v) ? v : null; })();
 const today = () => FAKE || fmt(new Date());
 
 /* ================= 进度（只存在这台设备的浏览器里，「单词小本」导出备份时会一起带上） ================= */
@@ -828,15 +829,16 @@ function renderCheck() {
 // 做完、学完以后鼓励一句（js/cheer.js）。挑一次就记在 o 上，画面重画也不换
 function cheerLine(o, kind) { if (!o.cheer && self.CHEER) o.cheer = CHEER.pick(kind); return o.cheer ? `<p class="cheer">${esc(o.cheer)}</p>` : ''; }
 function finish() {
+  const now = today(), t = validDay(S.day) && S.day > now ? S.day : now;
   const results = S.list.map((x, i) => ({ w: x.w, l: x.l, ok: !!S.res[i] }));
-  const r = YW.applyResults(st.err, results, today());
+  const r = YW.applyResults(st.err, results, t);
   const wrong = results.filter(x => !x.ok).map(x => x.w);
   const stars = YW.starsFor(results.length, wrong.length);
   // 今天的新词、到期的复习：记进安排，排好下一次
-  const f = YW.finishGroup(st, { kind: S.from === 'new' ? 'new' : S.from === 'rev' ? 'review' : '', gid: S.gid }, results, today()), g = f.g;
+  const f = YW.finishGroup(st, { kind: S.from === 'new' ? 'new' : S.from === 'rev' ? 'review' : '', gid: S.gid }, results, t), g = f.g;
   st.queue = f.queue; st.groups = f.groups; st.seq = f.seq;
   st.err = r.err; st.stars += stars;
-  st.log.unshift({ d: today(), n: results.length, bad: wrong.length, m: S.mode, w: S.write, k: S.from, gd: g ? g.date : '', rd: g ? g.stage : 0 });
+  st.log.unshift({ d: t, n: results.length, bad: wrong.length, m: S.mode, w: S.write, k: S.from, gd: g ? g.date : '', rd: g ? g.stage : 0 });
   st.log = st.log.slice(0, 600);
   save(); clearRun();
   S.phase = 'done'; S.wrong = wrong;
