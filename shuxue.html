@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="24ceaa02">
+<meta name="ver" content="8c976289">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -970,6 +970,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (!S || S.done || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.repeat && e.key === 'Enter') { e.preventDefault(); return; }
   if (S.state === 'ask' || S.state === 'hint') {
     if (/^\d$/.test(e.key)) { A.key({ dataset: { v: e.key } }); e.preventDefault(); }
     else if (e.key === 'Backspace') { A.key({ dataset: { v: '⌫' } }); e.preventDefault(); }

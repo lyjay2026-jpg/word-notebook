@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="f61bf891">
+<meta name="ver" content="e0b2b99c">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -984,6 +984,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (!S || e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.repeat && e.key === 'Enter') { e.preventDefault(); return; }
   const b = $('#ses .s-primary'); if (b) { e.preventDefault(); b.click(); }
 });
 document.addEventListener('visibilitychange', () => {
