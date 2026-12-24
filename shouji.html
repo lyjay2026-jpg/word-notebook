@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="dedca3f4">
+<meta name="ver" content="1dc6ce39">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -76,7 +76,40 @@ details p{word-break:break-all;margin-top:4px}
 .reply{margin-top:9px;background:var(--sky);border-radius:4px 14px 14px 14px;padding:8px 12px}
 #toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:40;max-width:86vw;width:max-content;text-align:center}
 #dlg{position:fixed;inset:0;z-index:60;background:rgba(35,48,74,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.mbox h3{font-size:18px}
 #dlg .card{max-width:400px;margin:0} #dlg p{font-size:17px;margin-bottom:16px} #dlg .r{display:flex;gap:10px;justify-content:flex-end}
+.btn.sm{font-size:16px;padding:7px 14px;min-height:44px;box-shadow:0 3px 0 var(--ink);text-decoration:none;display:inline-flex;align-items:center;color:inherit}
+.tabs button{position:relative}
+.dot{position:absolute;top:9px;right:12px;width:12px;height:12px;border-radius:50%;background:var(--bad);border:2px solid #fff}
+.backb{border:0;background:none;font:700 17px var(--round);min-height:44px;padding:0 6px 0 0;margin-bottom:8px}
+.scan{background:var(--sky);border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:15px}
+#txt{min-height:170px}
+#cnt{margin-top:6px} #cnt.bad{color:var(--bad);font-weight:600}
+#cnt .link{min-height:32px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.links{display:flex;gap:4px;margin-top:6px;margin-left:-8px}
+.okc{background:var(--okbg)}
+.it .top b{overflow-wrap:anywhere;min-width:0}
+.last{text-align:center;margin-top:6px}
+/* 点词去听写：一个词一个按钮，上面是校对过的拼音 */
+.pickw{display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:10px}
+.pickw .nl{flex-basis:100%;height:0}
+.pickw .p{font-size:24px;line-height:36px;margin-right:6px;color:var(--muted);overflow-wrap:anywhere;min-width:0}
+.wd{display:inline-flex;border:2px solid transparent;border-radius:10px;background:none;padding:1px 2px 3px;margin-right:6px;min-height:44px}
+.wd span{display:block;text-align:center;min-width:30px}
+.wd i{display:block;font-style:normal;font-size:14px;line-height:19px;color:#3C5F8A}
+.wd b{display:block;font-weight:500;font-size:24px;line-height:32px}
+.wd.on{background:var(--pri);border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.wd.on i{color:var(--ink)}
+.seam{border:2px solid var(--ink);border-radius:50%;background:#fff;width:32px;height:32px;padding:0;margin:0 3px 8px -3px;font:700 16px/1 var(--zh);display:grid;place-items:center;align-self:flex-end}
+.seam.on{background:var(--star)}
+.foot .n{flex:1;min-width:0;align-self:center;font-weight:600;overflow-wrap:anywhere}
+/* 英文课文拆成的句子 */
+.sen{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px 8px;align-items:center;border-top:2px solid var(--soft);padding:10px 0}
+.sen:first-child{border-top:0;padding-top:0}
+.sen .en{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.sen input{grid-column:1}
+.sen button{grid-column:2;grid-row:1/3;width:44px;height:44px;border:0;background:none;font:700 22px/1 var(--zh);color:var(--muted)}
 @media (min-width:600px){.opts.four{grid-template-columns:repeat(4,1fr)}}
 @media (min-width:1000px){#app{max-width:1080px} .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px;align-items:start} .cols .sec{margin-top:4px} .opts.four{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:350px){.opts button{font-size:15px}}
@@ -85,23 +118,26 @@ details p{word-break:break-all;margin-top:4px}
 <body>
 <div id="app">
   <header><a class="back" href="index.html" aria-label="回首页">‹</a><h1>收集箱</h1></header>
-  <div id="lock" hidden></div>
-  <main id="main" hidden>
+  <main id="main">
     <div id="pend" aria-live="polite"></div>
-    <div class="cols">
-      <div>
-        <div class="tabs" id="tab"></div>
-        <div class="card" id="form"></div>
-      </div>
-      <div><div class="sec">交过的</div><div id="list"></div></div>
-    </div>
+    <div class="tabs" id="tab"></div>
+    <div id="view"></div>
   </main>
 </div>
+<div id="modal" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-msg" hidden><div class="card"><p id="dlg-msg"></p><div class="r"><button class="btn" id="dlg-no"></button><button class="btn pri" id="dlg-yes"></button></div></div></div>
 <script src="js/fresh.js?v=35dfe996"></script>
-<script src="js/shouji-core.js?v=41543f95"></script>
+<script src="js/shouji-core.js?v=d8dadc1a"></script>
+<script src="js/dazi-core.js?v=919dab6e"></script>
+<script src="js/juzi-core.js?v=3f491cbc"></script>
+<script src="js/kewen.js?v=4073e841"></script>
 <script>
+/* 收集箱：两个选项。
+   「加课文」：家里人把要学的课文粘贴或者扫进来，存在这台设备上（和打字练习的「我的文章」是同一份，dazi-v1，不上传），
+     存好就能去打字练习；中文再点出要听写的词（语文听写页自己来拿），英文拆成句子（英语句子页自己来拿）。
+   「提意见」：写一句话交上来。扫不出来的课文，在最下面那一行拍照发过来。
+   家里人不用口令。交过的东西这台设备自己记着编号（shouji-mine-v1），只用编号去取进度和回复，看不到别人交的。 */
 (function () {
 'use strict';
 const C = SHOUJI, esc = C.esc, $ = s => document.querySelector(s);
@@ -114,19 +150,26 @@ const KINDS = {
 };
 const TOP = { photo: 9, idea: 3 };
 
-let key = C.keyFromUrl(location, history, store, 'family'), badKey = false;
-const api = C.makeApi({ fetch: (u, o) => fetch(u, o), key: () => key }), raw = C.makeBox(indexedDB);
+C.dropKey(location, history);   // 以前家里发的链接带着 #k=口令：现在用不着了，照样打开，只把地址栏里的去掉
+const api = C.makeApi({ fetch: (u, o) => fetch(u, o) }), raw = C.makeBox(indexedDB);
 // 设备存不下（空间满了、无痕模式）也照样能交，只是要提醒别关网页
 let cant = false;
 const box = { put: x => raw.put(x).catch(() => { cant = true; }), del: id => raw.del(id).catch(() => {}), all: () => raw.all().catch(() => []) };
+// 课文：和打字练习的「我的文章」是同一份
+const db = DZ.open(store || { getItem: () => null, setItem() { throw new Error('存不了'); }, removeItem() {} });
 
 /* 一份：正在写的（editing）和点了「交上去」还没传完的，都存在 IndexedDB 里 */
 const blank = type => ({ id: C.uuid(crypto), at: Date.now(), editing: true, item: { type, kind: '', module: '', note: '' }, photos: [] });
-let tab = 'photo', form = { photo: blank('photo'), idea: blank('idea') }, pend = [], busy = false, now = '', done = 0, adding = 0, items = null, more = null, listWhy = '', since = 0;
+/* tab：加课文 kewen / 提意见 idea。kv：加课文里现在在哪一步
+   home 填名字和文字 / proof 校对拼音 / saved 存好了 / words 点词去听写 / sents 看拆好的句子 / photo 拍照发过来 */
+let tab = 'kewen', kv = 'home', form = { photo: blank('photo'), idea: blank('idea') }, pend = [], busy = false, now = '', done = 0, adding = 0, items = null, listWhy = '', since = 0;
+let W = { title: '', text: '', lang: '' }, cur = '', P = null, E = null;
+const ft = () => (tab === 'idea' ? 'idea' : 'photo');                    // 现在这张表交的是哪一种
+const formOn = () => tab === 'idea' || kv === 'photo';                  // 表和「交过的」在不在画面上
 
 /* ---------- 小东西 ---------- */
 let tt = 0;
-function toast(msg) { const e = $('#toast'); e.textContent = msg; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => { e.hidden = true; }, 2600); }
+function toast(msg, ms) { const e = $('#toast'); e.textContent = msg; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => { e.hidden = true; }, ms || 2600); }
 function ask(msg, yes, no) {
   return new Promise(ok => {
     const d = $('#dlg'), y = $('#dlg-yes'), n = $('#dlg-no'), end = v => { d.hidden = true; y.onclick = n.onclick = null; ok(v); };
@@ -138,6 +181,7 @@ const urlOf = p => { if (!urls.has(p)) urls.set(p, URL.createObjectURL(new Blob(
 const drop = p => { if (urls.has(p)) { URL.revokeObjectURL(urls.get(p)); urls.delete(p); } };
 const md = t => { const [, m, d] = C.dayOf(t).split('-'); return `${+m} 月 ${+d} 日`; };
 const title = it => it.type === 'idea' ? `${it.module} · ${it.kind}` : `${it.kind} · ${it.n} 张`;
+const art = id => db.st.arts.find(a => a.id === id);
 
 /* ---------- 照片：在设备上缩小再存。重新画一遍，也就去掉了照片里的定位 ---------- */
 function shrink(file) {
@@ -159,37 +203,106 @@ function shrink(file) {
   });
 }
 async function add(files) {
-  const f = form[tab], type = tab, room = TOP[type] - f.photos.length - adding, list = Array.from(files), take = list.slice(0, Math.max(0, room)); let bad = 0;
+  const type = ft(), f = form[type], room = TOP[type] - f.photos.length - adding, list = Array.from(files), take = list.slice(0, Math.max(0, room)); let bad = 0;
   adding += take.length; working(); drawPics();
   for (const x of take) { const buf = await shrink(x); adding--; if (buf) { f.photos.push({ buf, ok: false }); await box.put(f); } else bad++; drawPics(); }
   working(); drawPics();
   toast(bad ? `有 ${bad} 张打不开，换一张试试` : list.length > take.length ? `最多 ${TOP[type]} 张，多的没放进来` : cant ? '这台设备存不下了，交好之前先别关网页' : `放好了 ${take.length} 张`);
 }
-// 正在处理、正在传的时候，不让网页自己刷新换新版（js/fresh.js 看这个 class）
-const working = () => document.body.classList.toggle('in-ses', busy || adding > 0);
+// 正在处理、正在传、课文加到一半的时候，不让网页自己刷新换新版（js/fresh.js 看这个 class）
+const working = () => document.body.classList.toggle('in-ses', busy || adding > 0 || (tab === 'kewen' && ['proof', 'words', 'sents'].includes(kv)));
 
 /* ---------- 画 ---------- */
-function draw() {
-  const locked = !key || badKey; $('#lock').hidden = !locked; $('#main').hidden = locked;
-  $('#lock').innerHTML = !locked ? '' : `<div class="card"><h2>${badKey ? '口令换过了，' : ''}请用家里发的${badKey ? '新' : ''}链接打开一次</h2><p class="q"><label for="k">或者把链接粘贴到这里</label></p><input type="text" id="k" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn pri big" data-a="key">好了</button></div>`;
-  if (!locked) { drawPend(); drawForm(); drawList(); }
+function draw(top) {
+  working(); drawPend(); drawTabs();
+  const v = $('#view'), back = t => `<button class="backb" data-a="home">‹ ${t}</button>`;
+  const cols = (l, sec, id) => `<div class="cols"><div>${l}</div><div><div class="sec">${sec}</div><div id="${id}"></div></div></div>`;
+  $('#tab').hidden = tab === 'kewen' && kv !== 'home' && kv !== 'saved';
+  if (tab === 'idea') { v.innerHTML = cols('<div class="card" id="form"></div>', '交过的', 'list'); drawForm(); drawList(); }
+  else if (kv === 'photo') { v.innerHTML = back('回到加课文') + cols('<div class="card" id="form"></div>', '交过的', 'list'); drawForm(); drawList(); }
+  else if (kv === 'proof') v.innerHTML = `<button class="backb" data-a="proofBack">‹ ${W.id ? '不改了' : '改文字'}</button>` + KEWEN.proofHtml(W);
+  else if (kv === 'words') v.innerHTML = back('回去') + wordsHtml();
+  else if (kv === 'sents') v.innerHTML = back('回去') + sentsHtml();
+  else {
+    v.innerHTML = cols(kv === 'saved' && art(cur) ? savedHtml(art(cur)) : addHtml(), '我的课文', 'arts') + '<p class="last"><button class="link" data-a="photo">扫不出来？拍照发过来</button></p>';
+    drawArts(); if (kv !== 'saved') count();
+  }
+  if (top) scrollTo(0, 0);
   document.body.dataset.ready = '1';
 }
+const hasNews = () => !!items && items.some(it => it.up > since && it.up > it.at);
+function drawTabs() {
+  $('#tab').innerHTML = [['kewen', '📖 加课文'], ['idea', '💬 提意见']].map(([v, t]) => `<button data-a="tab" data-v="${v}" class="${tab === v ? 'on' : ''}" aria-pressed="${tab === v}">${t}${v === 'idea' && tab !== 'idea' && hasNews() ? '<i class="dot" role="img" aria-label="有新回复"></i>' : ''}</button>`).join('');
+}
 function drawPend() {
-  if (!pend.length) { $('#pend').innerHTML = ''; return; }
-  const cur = busy && pend[0], n = cur ? cur.photos.length : 0;
-  $('#pend').innerHTML = cur
+  // 拍了照还没交的那一份，现在看不到那张表：提一句，别忘了
+  const f = form.photo, draft = f.photos.length && !(tab === 'kewen' && kv === 'photo') ? `<div class="card pend"><div class="top"><h2>有 ${f.photos.length} 张照片还没交</h2><button class="btn" data-a="photo">去看看</button></div></div>` : '';
+  if (!pend.length) { $('#pend').innerHTML = draft; return; }
+  const c = busy && pend[0], n = c ? c.photos.length : 0;
+  $('#pend').innerHTML = (c
     ? `<div class="card pend"><h2>${esc(now)}</h2><div class="bar"><i style="width:${n ? Math.round(done / n * 100) : 60}%"></i></div></div>`
     : `<div class="card pend"><div class="top"><h2>有 ${pend.length} 份还没交上去</h2><button class="btn pri" data-a="go">接着传</button></div>`
-      + pend.map(x => `<div class="li"><div><b>${esc(title(x.item))}</b>${x.why ? `<p class="why">${esc(x.why)}</p>` : ''}</div><button class="link" data-a="drop" data-id="${esc(x.id)}">不要了</button></div>`).join('') + `</div>`;
+      + pend.map(x => `<div class="li"><div><b>${esc(title(x.item))}</b>${x.why ? `<p class="why">${esc(x.why)}</p>` : ''}</div><button class="link" data-a="drop" data-id="${esc(x.id)}">不要了</button></div>`).join('') + `</div>`) + draft;
 }
+
+/* ----- 加课文 ----- */
+const langOf = () => W.lang || (W.text.trim() ? DZ.detect(W.text) : '');
+const addHtml = () => `<div class="card" id="add"><p class="q"><label for="ttl">课文名字</label></p><input type="text" id="ttl" maxlength="${DZ.LIMIT.title}" autocomplete="off" value="${esc(W.title)}">
+  <p class="q"><label for="txt">课文</label> <small>粘贴进来，或者用 iPad 相机扫进来</small></p>
+  <p class="scan">点一下文字框，在弹出的菜单里选「扫描文本」，对准课本，点「插入」。</p>
+  <textarea id="txt" spellcheck="false" autocapitalize="off" autocorrect="off">${esc(W.text)}</textarea>
+  <p class="tip" id="cnt"></p><button class="btn pri big" data-a="next" id="next"></button></div>`;
+// 字数、认出来的语言单独画：正在打字的时候，整张表重画会把键盘收走
+function count() {
+  const c = $('#cnt'); if (!c) return;
+  const n = [...W.text.trim()].length, l = langOf(), over = n > DZ.LIMIT.text;
+  c.innerHTML = over ? `太长了，最多 ${DZ.LIMIT.text} 字，现在有 ${n} 字` : !l ? '' : `认出来是${l === 'zh' ? '中文' : '英文'}，${n} 个字。<button class="link" data-a="lang" data-v="${l === 'zh' ? 'en' : 'zh'}">不对，是${l === 'zh' ? '英文' : '中文'}</button>`;
+  c.classList.toggle('bad', over);
+  $('#next').textContent = l === 'zh' ? '下一步：校对拼音' : '存好';
+}
+const sizeOf = a => (a.lang === 'zh' ? `中文 · ${DZ.countZh(a.text)} 个字` : `英文 · ${(a.text.match(/[A-Za-z0-9']+/g) || []).length} 个词`);
+// 存好以后能马上去练的按钮。中文：打字、听写（先点词）；英文：打字、句子（先看一眼拆好的句子）
+const goBtns = (a, pri) => `<div class="acts"><a class="btn sm${pri ? ' pri' : ''}" href="dazi.html#go=${esc(a.id)}">⌨️ 打字练习</a>`
+  + (a.lang === 'zh' ? `<button class="btn sm${pri ? ' pri' : ''}" data-a="words" data-id="${esc(a.id)}">✏️ 语文听写</button>` : `<button class="btn sm${pri ? ' pri' : ''}" data-a="sents" data-id="${esc(a.id)}">🔤 英语句子</button>`) + '</div>';
+const savedHtml = a => `<div class="card okc" id="saved"><h2>「${esc(a.title)}」存好了</h2><p class="tip" style="margin-top:4px">现在就能练：</p>${goBtns(a, true)}<button class="link" data-a="again" style="margin-top:10px;margin-left:-8px">再加一篇</button></div>`;
+function drawArts() {
+  const e = $('#arts'); if (!e) return;
+  if (!db.ok()) { e.innerHTML = '<p class="tip">这台设备上的课文读不出来，先不能加。到首页导入一份备份可以恢复。</p>'; return; }
+  e.innerHTML = db.st.arts.slice().reverse().map(a => {
+    const id = esc(a.id), n = a.lang === 'zh' ? (a.words || []).length : (a.sents || []).length;
+    return `<div class="card it${a.id === cur ? ' new' : ''}" data-id="${id}"><div class="top"><b>${esc(a.title)}</b><span class="tip">${sizeOf(a)}</span></div>${n ? `<p class="tip">${a.lang === 'zh' ? `听写选了 ${n} 个词` : `句库里放了 ${n} 句`}</p>` : ''}${goBtns(a)}
+      <div class="links">${a.lang === 'zh' ? `<button class="link" data-a="reproof" data-id="${id}">校对拼音</button>` : ''}<button class="link" data-a="rm" data-id="${id}">删除</button></div></div>`;
+  }).join('') || '<p class="tip">还没有加过课文。</p>';
+}
+/* 点词去听写。P = { id, toks 分好词注好音的, on 点中的, join 和前一个连成一个词的, lost 以前选的、课文里标不出来的 } */
+const picked = () => DZ.pickedWords(P.toks, P.on, P.join, P.lost);
+function wordsHtml() {
+  const a = art(P.id), R = DZ.runs(P.toks, P.on, P.join), glued = new Set(); R.forEach(r => { for (let i = r.from + 1; i <= r.to; i++) glued.add(i); });
+  const body = P.toks.map((t, i) => {
+    if (!t.py) return (t.w.replace(/\s/g, '') ? `<span class="p">${esc(t.w.replace(/\s/g, ''))}</span>` : '') + (t.w.includes('\n') ? '<span class="nl"></span>' : '');
+    const on = P.on.has(i), near = on && i > 0 && P.on.has(i - 1) && !!P.toks[i - 1].py, g = glued.has(i);
+    return (near ? `<button class="seam${g ? ' on' : ''}" data-a="join" data-i="${i}" aria-label="${g ? '分开成两个词' : '连成一个词'}" aria-pressed="${g}">${g ? '✂' : '＋'}</button>` : '')
+      + `<button class="wd${on ? ' on' : ''}" data-a="tog" data-i="${i}" aria-pressed="${on}">${[...t.w].map((c, k) => `<span><i>${esc(t.py[k])}</i><b>${esc(c)}</b></span>`).join('')}</button>`;
+  }).join(''), ws = picked();
+  return `<div class="card"><h2>「${esc(a.title)}」听写哪些词？</h2><p class="tip" style="margin-top:4px">点一下词就选上，再点一下去掉。挨着的两个都选了，中间会出来一个 ＋，点它连成一个词。</p></div>
+    <div class="card pickw" id="pickw">${body}</div>
+    <div class="foot"><span class="n" id="pn">${ws.length ? `选了 ${ws.length} 个：${esc(ws.map(x => x[0]).join('、'))}` : '还没有选'}</span><button class="btn pri" data-a="wordsOk">${ws.length ? '选好了，去听写' : '选好了'}</button></div>`;
+}
+/* 英文课文拆好的句子。E = { id, sents: [{ en, zh }] } */
+function sentsHtml() {
+  const a = art(E.id);
+  return `<div class="card"><h2>「${esc(a.title)}」拆成了 ${E.sents.length} 句</h2><p class="tip" style="margin-top:4px">会放进英语句子的句库，单独一组。中文意思可以不填。不要的句子点 × 去掉。</p></div>
+    <div class="card" id="sl">${E.sents.map((x, i) => `<div class="sen"><p class="en">${esc(x.en)}</p><input type="text" class="zh" data-i="${i}" maxlength="${DZ.LIMIT.zh}" placeholder="中文意思（可以不填）" autocomplete="off" aria-label="第 ${i + 1} 句的中文意思" value="${esc(x.zh)}"><button data-a="senDel" data-i="${i}" aria-label="去掉第 ${i + 1} 句">×</button></div>`).join('') || '<p class="tip">没有句子了。</p>'}</div>
+    <div class="foot"><button class="btn pri" data-a="sentsOk">${E.sents.length ? '存好，去练句子' : '存好'}</button></div>`;
+}
+
+/* ----- 拍照发过来、提意见 ----- */
 function drawForm() {
-  $('#tab').innerHTML = [['photo', '📷 拍照交内容'], ['idea', '💬 提意见']].map(([v, t]) => `<button data-a="tab" data-v="${v}" class="${tab === v ? 'on' : ''}" aria-pressed="${tab === v}">${t}</button>`).join('');
-  const it = form[tab].item;
+  const type = ft(), it = form[type].item;
   const opts = (k, list, cls) => `<div class="opts ${cls}">` + list.map(o => { const [v, e] = [].concat(o); return `<button data-a="pick" data-k="${k}" data-v="${esc(v)}" class="${it[k] === v ? 'on' : ''}" aria-pressed="${it[k] === v}">${e ? e + ' ' : ''}${esc(v)}</button>`; }).join('') + `</div>`;
   const pics = '<div class="pics" id="pics"></div>';
   const note = ph => `<textarea id="note" maxlength="500" placeholder="${ph}">${esc(it.note)}</textarea>`;
-  $('#form').innerHTML = (tab === 'photo'
+  $('#form').innerHTML = (type === 'photo'
     ? `<p class="q">这是什么</p>${opts('kind', KINDS.photo, 'four')}<p class="q">照片 <small>最多 9 张</small></p>${pics}<p class="q"><label for="note">说一句</label> <small>可以不写</small></p>${note('比如：第 9 单元的')}`
     : `<p class="q">哪个地方</p>${opts('module', KINDS.modules, 'three')}<p class="q">什么问题</p>${opts('kind', KINDS.problems, 'three')}<p class="q"><label for="note">写一写</label></p>${note('')}<p class="q">截图 <small>可以不放，最多 3 张</small></p>${pics}`
       + `<details><summary>会一起附上这台设备的信息</summary><p>${about().map(esc).join('<br>')}</p></details>`)
@@ -198,9 +311,10 @@ function drawForm() {
 }
 // 照片单独画：处理照片的时候可能正在写字，整张表重画会把键盘收走
 function drawPics() {
-  const f = form[tab], n = f.photos.length;
-  $('#pics').innerHTML = f.photos.map((p, i) => `<div class="pic"><img src="${urlOf(p)}" alt="第 ${i + 1} 张"><span>${i + 1}</span><button data-a="del" data-i="${i}" aria-label="去掉第 ${i + 1} 张"><i>×</i></button></div>`).join('')
-    + (adding ? `<div class="add">正在处理<br>还有 ${adding} 张</div>` : n < TOP[tab] ? `<label class="add"><b>＋</b>${tab === 'photo' ? '拍照或<br>选照片' : '放截图'}<input type="file" id="file" accept="image/*" multiple aria-label="拍照或选照片"></label>` : '');
+  const e = $('#pics'); if (!e) return;
+  const type = ft(), f = form[type], n = f.photos.length;
+  e.innerHTML = f.photos.map((p, i) => `<div class="pic"><img src="${urlOf(p)}" alt="第 ${i + 1} 张"><span>${i + 1}</span><button data-a="del" data-i="${i}" aria-label="去掉第 ${i + 1} 张"><i>×</i></button></div>`).join('')
+    + (adding ? `<div class="add">正在处理<br>还有 ${adding} 张</div>` : n < TOP[type] ? `<label class="add"><b>＋</b>${type === 'photo' ? '拍照或<br>选照片' : '放截图'}<input type="file" id="file" accept="image/*" multiple aria-label="拍照或选照片"></label>` : '');
   $('[data-a="submit"]').disabled = adding > 0;
 }
 function info() {
@@ -208,76 +322,169 @@ function info() {
   return { ver: document.querySelector('meta[name="ver"]').content, device: navigator.userAgent + (navigator.standalone ? '（主屏幕打开）' : ''), screen: `${innerWidth}×${innerHeight}（${screen.width}×${screen.height}）`, log: it.kind === '没声音' ? C.sounds(store) : [] };
 }
 const about = () => { const i = info(); return ['网页版本 ' + i.ver, i.device, '屏幕 ' + i.screen].concat(form.idea.item.kind === '没声音' ? ['最近的声音记录 ' + i.log.length + ' 条'] : [], i.log); };
+// 交过的：只有这台设备自己交的
 function drawList() {
-  const e = $('#list');
-  if (listWhy) { e.innerHTML = `<p class="tip">${esc(listWhy)}</p><button class="btn" data-a="again" style="margin-top:10px">再试一次</button>`; return; }
+  const e = $('#list'); if (!e) return;
+  if (listWhy) { e.innerHTML = `<p class="tip">${esc(listWhy)}</p><button class="btn" data-a="reload" style="margin-top:10px">再试一次</button>`; return; }
   if (!items) { e.innerHTML = '<p class="tip">正在打开…</p>'; return; }
-  e.innerHTML = (items.map(it => `<div class="card it${it.up > since && it.up > it.at ? ' new' : ''}"><div class="top"><b>${esc(title(it))}</b><span class="st ${esc(it.status)}">${esc(C.say(it.type, it.status))}</span></div><p class="tip">${md(it.at)}</p>${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}${it.reply ? `<p class="reply">${esc(it.reply)}</p>` : ''}</div>`).join('') || '<p class="tip">还没有交过。</p>')
-    + (more ? '<button class="btn" data-a="more">更早的</button>' : '');
+  e.innerHTML = items.map(it => `<div class="card it${it.up > since && it.up > it.at ? ' new' : ''}"><div class="top"><b>${esc(title(it))}</b><span class="st ${esc(it.status)}">${esc(C.say(it.type, it.status))}</span></div><p class="tip">${md(it.at)}</p>${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}${it.reply ? `<p class="reply">${esc(it.reply)}</p>` : ''}</div>`).join('') || '<p class="tip">这台设备还没有交过。</p>';
+  C.seen(store, C.newsOf(items));   // 看到了：首页的小红点灭掉。这次打开里，变过的几条还标着
 }
 
 /* ---------- 做 ---------- */
-async function load(before) {
-  if (!key) return;
-  try {
-    const o = await api.list(before); items = before ? items.concat(o.items) : o.items; more = o.more; listWhy = '';
-    if (!before) C.seen(store, o.news);   // 首页的小红点灭掉。这次打开里，变过的几条还标着
-  } catch (e) { if (e.code === 'key') { badKey = true; return draw(); } if (items) toast(e.msg); else listWhy = e.msg; }
-  drawList();
+async function load() {
+  try { const o = await api.mine(C.mine(store)); items = o.items.slice().sort((a, b) => b.at - a.at); listWhy = ''; }
+  catch (e) { if (items) { if (formOn()) toast(e.msg); } else listWhy = e.msg; }
+  drawList(); drawTabs();
 }
 let saving = 0;
-const keepForm = () => { clearTimeout(saving); const f = form[tab]; saving = setTimeout(() => { if (f.editing) box.put(f); }, 400); };
+const keepForm = () => { clearTimeout(saving); const f = form[ft()]; saving = setTimeout(() => { if (f.editing) box.put(f); }, 400); };
 async function submit() {
-  const f = form[tab], it = f.item, n = f.photos.length, note = it.note.trim();
+  const type = ft(), f = form[type], it = f.item, n = f.photos.length, note = it.note.trim();
   if (busy || adding) return n || note ? toast('上一份还在传，等一下再交') : undefined;
-  const why = tab === 'photo' ? (!it.kind ? '先选一下这是什么' : !n ? '还没有照片' : '') : !it.module ? '先选是哪个地方' : !it.kind ? '先选是什么问题' : !note && !n ? '写一写，或者放一张截图' : '';
+  const why = type === 'photo' ? (!it.kind ? '先选一下这是什么' : !n ? '还没有照片' : '') : !it.module ? '先选是哪个地方' : !it.kind ? '先选是什么问题' : !note && !n ? '写一写，或者放一张截图' : '';
   if (why) return toast(why);
   clearTimeout(saving);
-  f.item = { id: f.id, type: tab, kind: it.kind, module: it.module, n, note, ...(tab === 'idea' ? { info: info() } : {}) };
-  f.editing = false; f.at = Date.now(); form[tab] = blank(tab); pend.push(f);
+  f.item = { id: f.id, type, kind: it.kind, module: it.module, n, note, ...(type === 'idea' ? { info: info() } : {}) };
+  f.editing = false; f.at = Date.now(); form[type] = blank(type); pend.push(f);
+  C.remember(store, f.id);   // 这台设备记住编号：以后只凭它来取这一条的进度和回复
   await go(f);
 }
 async function go(first) {
   if (busy) return; busy = true; working(); let sent = 0, stop = '';
   if (first) await box.put(first);
   for (const x of pend.slice()) {
-    pend.sort((a, b) => (b === x) - (a === x)); x.why = ''; now = '正在交…'; done = 0; drawPend(); if (first) { drawForm(); scrollTo(0, 0); first = null; }
+    pend.sort((a, b) => (b === x) - (a === x)); x.why = ''; now = '正在交…'; done = 0; drawPend(); if (first) { if (formOn()) drawForm(); scrollTo(0, 0); first = null; }
     try {
       await C.send(x, { api, box, step: (i, n) => { now = `正在传第 ${i} / ${n} 张`; done = i - 1; drawPend(); } });
       x.photos.forEach(drop); pend = pend.filter(y => y !== x); sent++;
     } catch (e) {
       x.why = e.msg || '没交上去，再试一次'; stop = e.code;
-      if (stop === 'off' || stop === 'key' || stop === 'full') break;   // 后面的也传不了
+      if (['off', 'full', 'today', 'hour'].includes(stop)) break;   // 后面的也传不了：断网、满了、今天或这一个小时交得太多
     }
   }
   busy = false; working(); pend.sort((a, b) => a.at - b.at);
-  if (stop === 'key') { badKey = true; return draw(); }
   drawPend(); if (sent) toast(pend.length ? `交好了 ${sent} 份` : '交好了'); if (sent) load();
 }
 async function start() {
-  draw(); if (!key) return;
+  draw();
   const all = await box.all(); pend = all.filter(x => !x.editing);
-  for (const x of all) if (x.editing && form[x.item.type]) { if (form[x.item.type].photos.length || form[x.item.type].item.note) continue; form[x.item.type] = x; if (x.item.type === 'idea' && !all.some(y => y.editing && y.item.type === 'photo')) tab = 'idea'; }
+  pend.forEach(x => C.remember(store, x.id));   // 以前交到一半的：编号也记上，传完了才看得到
+  for (const x of all) if (x.editing && form[x.item.type]) { if (form[x.item.type].photos.length || form[x.item.type].item.note) continue; form[x.item.type] = x; }
   draw(); await load();
 }
-function useKey(k) { key = k; badKey = false; items = null; start(); }
+const saved = id => { W = { title: '', text: '', lang: '' }; cur = id; kv = 'saved'; draw(true); };
+const home = () => { kv = 'home'; P = E = null; KEWEN.closeModal(); draw(true); };
 
+// 校对拼音时点一个字、选一个读音（js/kewen.js）。它的 pick 和下面表里选选项的 pick 同名：有 data-k 的是选项，没有的是字
+const proof = KEWEN.acts(() => (tab === 'kewen' && kv === 'proof' ? W : null), toast);
 const A = {
-  tab(b) { tab = b.dataset.v; drawForm(); },
-  pick(b) { const it = form[tab].item, k = b.dataset.k; it[k] = b.dataset.v; keepForm(); drawForm(); },
-  del(b) { const f = form[tab]; f.photos.splice(+b.dataset.i, 1).forEach(drop); keepForm(); drawPics(); },
-  submit, go: () => go(), more: () => load(more), again() { listWhy = ''; items = null; drawList(); load(); },
+  tab(b) { tab = b.dataset.v; if (tab === 'kewen' && kv !== 'saved') kv = 'home'; draw(); },
+  pick(b) { if (!b.dataset.k) return proof.pick(b); const it = form[ft()].item, k = b.dataset.k; it[k] = b.dataset.v; keepForm(); drawForm(); },
+  usePy: proof.usePy,
+  del(b) { const f = form[ft()]; f.photos.splice(+b.dataset.i, 1).forEach(drop); keepForm(); drawPics(); },
+  submit, go: () => go(), reload() { listWhy = ''; items = null; drawList(); load(); },
   async drop(b) { const x = pend.find(p => p.id === b.dataset.id); if (!x || !await ask(`「${title(x.item)}」不交了？照片会从这台设备上去掉。`, '不要了', '留着')) return; x.photos.forEach(drop); pend = pend.filter(p => p !== x); await box.del(x.id); drawPend(); },
-  key() { const k = C.keyFromText($('#k').value, store, 'family'); if (!k) return toast('这个链接不对，看看有没有粘贴全'); useKey(k); }
+  photo() { tab = 'kewen'; kv = 'photo'; draw(true); },
+  async home() {
+    if (kv === 'words' && P.dirty && !(await ask('选的词还没存，不要了吗？', '不要了', '接着选'))) return;
+    if (kv === 'sents' && E.dirty && !(await ask('改过的句子还没存，不要了吗？', '不要了', '接着改'))) return;
+    home();
+  },
+  again() { cur = ''; home(); },
+
+  /* 加课文 */
+  lang(b) { W.lang = b.dataset.v; count(); },
+  async next(el) {
+    if (!db.ok()) return toast('这台设备上的课文读不出来，先不能加', 4000);
+    const l = langOf();
+    if (!W.title.trim()) { $('#ttl').focus(); return toast('先给课文起个名字'); }
+    if (!W.text.trim()) { $('#txt').focus(); return toast('把课文粘贴进来，或者扫进来'); }
+    if (l !== 'zh') { const r = db.addArticle({ title: W.title, lang: 'en', text: W.text, source: 'shouji' }); if (!r.ok) return toast(r.why, 4000); return saved(r.id); }
+    // 中文：先看长短行不行，再注音；真的保存在校对完拼音以后（和打字练习里加文章是同一套）
+    const text = DZ.normZh(W.text);
+    if ([...text].length > DZ.LIMIT.text) return toast(`太长了，最多 ${DZ.LIMIT.text} 字`, 4000); if (!DZ.countZh(text)) return toast('里面没有能打的字');
+    if (db.sync(), db.st.arts.length >= DZ.LIMIT.arts) return toast(`最多存 ${DZ.LIMIT.arts} 篇，先删掉几篇`, 4000);
+    el.textContent = '正在注音……'; el.disabled = true; const w = W;
+    try { const toks = await KEWEN.annotate(text); if (W !== w || kv !== 'home' || tab !== 'kewen') return; W.body = text; W.toks = toks; kv = 'proof'; draw(true); }
+    catch (e) { if (W === w && $('#next')) { $('#next').disabled = false; count(); toast(KEWEN.WHY, 4000); } }
+  },
+  async proofBack() {
+    if (W.dirty && !(await ask('改过的读音还没存，不要了吗？', '不要了', '接着改'))) return;
+    if (W.id) W = { title: '', text: '', lang: '' }; else { W.toks = null; W.dirty = false; }
+    home();
+  },
+  proofSave() {
+    const pinyin = KEWEN.pinyinOf(W, toast); if (!pinyin) return;
+    const r = W.id ? db.setPinyin(W.id, pinyin) : db.addArticle({ title: W.title, lang: 'zh', text: W.body, pinyin, source: 'shouji' });
+    if (!r.ok) return toast(r.why, 4000);
+    if (W.id) { W = { title: '', text: '', lang: '' }; cur = r.id; home(); return toast('存好了'); }
+    saved(r.id);
+  },
+  async reproof(b) {
+    db.sync(); const r = art(b.dataset.id); if (!r) return draw();
+    const w = { id: r.id, title: r.title, body: r.text, text: r.text, toks: DZ.tokens(r.text, r.pinyin) }, keep = W;
+    if (!w.toks) try { w.toks = await KEWEN.annotate(r.text); } catch (e) { return toast(KEWEN.WHY, 4000); }
+    if (W !== keep || kv === 'proof') return;
+    if ((W.title.trim() || W.text.trim()) && !(await ask('上面那篇还没存，不要了吗？', '不要了', '接着写'))) return;
+    W = w; kv = 'proof'; draw(true);
+  },
+  async rm(b) {
+    db.sync(); const r = art(b.dataset.id); if (!r) return draw();
+    if (!(await ask(KEWEN.delMsg(store, r), '删除', '不了'))) return;
+    if (!db.removeArticle(r.id)) return toast('没删掉，这台设备存不了东西');
+    if (cur === r.id) { cur = ''; if (kv === 'saved') kv = 'home'; }
+    draw(); toast('删掉了');
+  },
+  /* 语文听写：先点词 */
+  words(b) {
+    db.sync(); const r = art(b.dataset.id), toks = r && DZ.tokens(r.text, r.pinyin);
+    if (!toks) return toast('这篇的拼音和文字对不上，先点「校对拼音」', 4000);
+    P = Object.assign({ id: r.id, toks, dirty: false }, DZ.pickState(toks, r.words)); kv = 'words'; draw(true);
+  },
+  tog(b) { const i = +b.dataset.i; if (P.on.has(i)) { P.on.delete(i); P.join.delete(i); P.join.delete(i + 1); } else P.on.add(i); repick(); },
+  join(b) { const i = +b.dataset.i; if (P.join.has(i)) P.join.delete(i); else P.join.add(i); repick(); },
+  wordsOk() {
+    const ws = picked(), r = db.setWords(P.id, ws); if (!r.ok) return toast(r.why, 4000);
+    const id = P.id; cur = id;
+    if (!ws.length) { home(); return toast('这一篇不听写了'); }
+    P.dirty = false; location.href = 'yuwen.html#' + id;
+  },
+  /* 英语句子：先看一眼拆好的句子 */
+  sents(b) {
+    db.sync(); const r = art(b.dataset.id); if (!r) return draw();
+    const all = Array.isArray(r.sents) ? r.sents.map(x => ({ en: x.en, zh: x.zh || '' })) : JZ.splitText(r.text).slice(0, DZ.LIMIT.sents);
+    E = { id: r.id, sents: all, dirty: !Array.isArray(r.sents) && all.length > 0 }; kv = 'sents'; draw(true);
+  },
+  senDel(b) { E.sents.splice(+b.dataset.i, 1); E.dirty = true; draw(); },
+  sentsOk() {
+    const r = db.setSents(E.id, E.sents); if (!r.ok) return toast(r.why, 4000);
+    const id = E.id; cur = id;
+    if (!r.n) { home(); return toast('这一篇不放进句库了'); }
+    E.dirty = false; location.href = 'juzi.html#' + id;
+  }
 };
+// 点了词：只重画课文那一块，页面不跳
+function repick() { P.dirty = true; const y = scrollY; $('#view').innerHTML = `<button class="backb" data-a="home">‹ 回去</button>` + wordsHtml(); scrollTo(0, y); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b); });
-document.addEventListener('input', e => { if (e.target.id === 'note') { form[tab].item.note = e.target.value; keepForm(); } });
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'note') { form[ft()].item.note = t.value; keepForm(); }
+  else if (t.id === 'ttl') W.title = t.value;
+  else if (t.id === 'txt') { W.text = t.value; count(); }
+  else if (t.classList.contains('zh') && E && E.sents[+t.dataset.i]) { E.sents[+t.dataset.i].zh = t.value; E.dirty = true; }
+});
 document.addEventListener('change', e => { if (e.target.id === 'file' && e.target.files.length) add(e.target.files); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) $('#dlg-no').click(); });
-// 网页开着的时候又点了一次家里发的链接：只变了 # 后面，网页不会重新打开
-window.addEventListener('hashchange', () => { const k = C.keyFromUrl(location, history, store, 'family'); if (k && (k !== key || badKey)) useKey(k); });
-// 切出去之前把正在写的存好；回来看一眼有没有新回复
-document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const f of Object.values(form)) if (f.photos.length || f.item.note) box.put(f); } else if (key && !badKey && !busy && items) load(); });
+// 网页开着的时候又点了一次以前家里发的链接：只变了 # 后面，把它去掉就行
+window.addEventListener('hashchange', () => C.dropKey(location, history));
+// 切出去之前把正在写的存好；回来看一眼有没有新回复，课文在别的页面改过也跟上
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { for (const f of Object.values(form)) if (f.photos.length || f.item.note) box.put(f); return; }
+  if (!busy && items) load();
+  if (db.sync() && tab === 'kewen' && (kv === 'home' || kv === 'saved')) drawArts();
+});
+window.addEventListener('pageshow', e => { if (e.persisted && db.sync() && tab === 'kewen' && (kv === 'home' || kv === 'saved')) drawArts(); });
 since = C.seenAt(store);
 start();
 })();

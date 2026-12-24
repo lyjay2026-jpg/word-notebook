@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="028d7680">
+<meta name="ver" content="92865ecc">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -343,7 +343,7 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 <script src="js/cheer.js?v=0954f254"></script>
 <script src="js/sound.js?v=00484c7d"></script>
 <script src="js/voice.js?v=28bbb680"></script>
-<script src="js/shouji-core.js?v=41543f95"></script>
+<script src="js/shouji-core.js?v=d8dadc1a"></script>
 <script>
 (() => {
 'use strict';
@@ -535,7 +535,8 @@ function jisuanOk(d) {
 /* 英语句子（juzi.html）的进度：一样只管备份 */
 const JKEY = 'juzi-v1';
 function juziData() { try { return JSON.parse(localStorage.getItem(JKEY)) || null; } catch (e) { return null; } }
-/* 打字练习（dazi.html）的成绩和家长加的文章：一样只管备份。
+/* 打字练习（dazi.html）的成绩和家长加的文章：一样只管备份。收集箱「加课文」加的课文、点出来要听写的词、拆好的句子也都在这一份里
+   （语文听写、英语句子各自学到哪了，在它们自己那一份里），所以备份里都带着。
    打字页读到格式不对的也会停掉保存，所以导入前按 js/dazi-core.js 的 valid() 同样查一遍 */
 const DKEY = 'dazi-v1';
 function daziData() { try { return JSON.parse(localStorage.getItem(DKEY)) || null; } catch (e) { return null; } }
@@ -797,9 +798,9 @@ const yuwenLink = () => `<a class="card task ywl jz" href="juzi.html"><div class
   + `<a class="card task ywl" href="yuwen.html"><div class="ic">📝</div><div class="tx"><div class="t-title">语文听写</div><div class="t-sub">三年级上册词语表 · 听写 / 看拼音写词语</div></div><span class="ar">›</span></a>`
   + `<a class="card task ywl sx" href="jisuan.html"><div class="ic">🧮</div><div class="tx"><div class="t-title">数学 · 计算练习</div><div class="t-sub">每天 12 题 · 口算、竖式、两步计算和应用题</div></div><span class="ar">›</span></a>`
   + `<a class="card task ywl sx" href="shuxue.html"><div class="ic">📐</div><div class="tx"><div class="t-title">数学 · 周长</div><div class="t-sub">周长实验室：酷洛米飞一圈 · 周长练习</div></div><span class="ar">›</span></a>`;
-// 收集箱放在最后。有新进度、新回复时亮一个小红点（没存口令的设备不会去问；断网就当没有）
+// 收集箱放在最后。有新进度、新回复时亮一个小红点（这台设备没交过东西就不会去问；断网就当没有）
 let NEWS = false;
-const shoujiLink = () => `<a class="card task ywl sj" href="shouji.html"><div class="ic">📮${NEWS ? '<i class="dot" role="img" aria-label="有新回复"></i>' : ''}</div><div class="tx"><div class="t-title">收集箱</div><div class="t-sub">拍照交新内容 · 提意见</div></div><span class="ar">›</span></a>`;
+const shoujiLink = () => `<a class="card task ywl sj" href="shouji.html"><div class="ic">📮${NEWS ? '<i class="dot" role="img" aria-label="有新回复"></i>' : ''}</div><div class="tx"><div class="t-title">收集箱</div><div class="t-sub">加课文 · 提意见</div></div><span class="ar">›</span></a>`;
 async function loadNews() {
   try { const n = await SHOUJI.hasNews(localStorage, (u, o) => fetch(u, o)); if (n === NEWS) return; NEWS = n; const a = document.querySelector('.sj'); if (a) a.outerHTML = shoujiLink(); } catch (e) {}
 }

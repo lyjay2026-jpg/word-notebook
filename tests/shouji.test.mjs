@@ -15,18 +15,20 @@ const mem = (o = {}) => ({ o, getItem: k => (k in o ? o[k] : null), setItem: (k,
 const K = newKey(), A = newKey();
 const jpg = n => new Uint8Array([0xff, 0xd8, 0xff, n]).buffer;
 
-// 真的后端 + 假的存储。cut(方法, 第几次) 返回 'before' 是没传到，'after' 是传到了但回答没收到
+// 真的后端 + 假的存储。cut(方法, 第几次) 返回 'before' 是没传到，'after' 是传到了但回答没收到。
+// 家里交东西不带口令；K 是以前发给家里的口令（现在用不着了），A 是管理口令
 function world() {
-  const store = fakeBlob(), W = { store, t: Date.parse('2026-12-22T10:00:00+08:00'), calls: [], cut: () => '', disk: new Map() };
+  const store = fakeBlob(), W = { store, t: Date.parse('2026-12-22T10:00:00+08:00'), calls: [], cut: () => '', disk: new Map(), ip: '10.1.1.1', keys: [] };
   const back = makeInbox({ store: () => store, env: { FAMILY_KEY: K, ADMIN_KEY: A }, now: () => W.t, log() {} });
   W.fetch = async (url, o) => {
     W.calls.push(o.method + ' ' + url); const c = W.cut(o.method, W.calls.filter(x => x.startsWith(o.method)).length);
     if (c === 'before') throw new TypeError('Load failed');
-    const r = await (url.includes('/photo') ? back.photo : back.items)(new Request('https://x.test/' + url, o));
+    W.keys.push(new Headers(o.headers).get('X-Key'));
+    const r = await (url.includes('/photo') ? back.photo : back.items)(new Request('https://x.test/' + url, o), W.ip);
     if (c === 'after') throw new TypeError('Load failed');
     return r;
   };
-  W.api = S.makeApi({ fetch: W.fetch, key: () => K });
+  W.api = S.makeApi({ fetch: W.fetch });
   W.box = { put: async x => { W.disk.set(x.id, structuredClone(x)); }, del: async id => { W.disk.delete(id); }, all: async () => [...W.disk.values()].map(x => structuredClone(x)) };
   W.draft = async n => { const id = randomUUID(), x = { id, at: W.t, item: { id, type: 'photo', kind: '归纳纸', n, note: '' }, photos: Array.from({ length: n }, (_, i) => ({ buf: jpg(i + 1), ok: false })) }; await W.box.put(x); return x; };
   return W;
@@ -49,6 +51,40 @@ test('口令：粘贴口令或者整个链接都认；太短、乱写的不认',
   const A = K.slice(0, -3) + 'adm', two = `https://word-notebook-a1.edgeone.dev/shouji.html#k=${K} https://word-notebook-a1.edgeone.dev/shouji-admin.html#k=${A}`;
   for (const [who, k] of [['family', K], ['admin', A]]) { const s = mem(); assert.equal(S.keyFromText(two, s, who), k); assert.equal(s.getItem(S.KEY.family), K); assert.equal(s.getItem(S.KEY.admin), A); }
   const one = mem(); S.keyFromText('https://sandyisthebest.cn/shouji.html#k=' + K, one, 'family'); assert.ok(!one.getItem(S.KEY.admin), '家里的链接只存家里的口令');
+});
+
+test('以前家里发的链接（带 #k=口令）：照样打开，地址栏里的口令去掉，不存进设备；别的 # 不动', () => {
+  const H = { urls: [], replaceState(a, b, u) { this.urls.push(u); } };
+  assert.equal(S.dropKey({ hash: '#k=' + K, pathname: '/shouji.html', search: '' }, H), true); assert.deepEqual(H.urls, ['/shouji.html']);
+  assert.equal(S.dropKey({ hash: '#a=1&k=坏%', pathname: '/shouji.html', search: '?x=1' }, H), true); assert.equal(H.urls[1], '/shouji.html?x=1');
+  for (const hash of ['', '#', '#my-3', '#kk=1', '#back']) assert.equal(S.dropKey({ hash, pathname: '/shouji.html', search: '' }, H), false, hash);
+  assert.equal(H.urls.length, 2);
+  const page = readFileSync(join(root, 'shouji.html'), 'utf8');
+  assert.match(page, /C\.dropKey\(location, history\)/); assert.doesNotMatch(page, /keyFromUrl|keyFromText|KEY\.family|shouji-key-v1|X-Key|口令不对|链接打开一次/, '收集箱页面不再用口令');
+  assert.match(page, /makeApi\(\{ fetch: \(u, o\) => fetch\(u, o\) \}\)/, '交东西不带口令');
+});
+
+test('这台设备交过的：只记编号，最多 100 个，重复的不多记；存坏了、乱写的都当没有', () => {
+  const st = mem(), ids = Array.from({ length: 105 }, () => randomUUID());
+  assert.deepEqual(S.mine(st), []); assert.deepEqual(S.mine(null), []);
+  assert.equal(S.remember(st, ids[0]), true); S.remember(st, ids[0]); S.remember(st, ids[1]); assert.deepEqual(S.mine(st), [ids[0], ids[1]]);
+  S.remember(st, ids[0]); assert.deepEqual(S.mine(st), [ids[1], ids[0]], '又交了一次的排到后面');
+  for (const bad of ['', null, undefined, 'abc', '../x', ids[2] + 'x', ids[2].toUpperCase(), '<img src=x onerror=alert(1)>']) assert.equal(S.remember(st, bad), false, String(bad));
+  assert.deepEqual(S.mine(st), [ids[1], ids[0]]);
+  ids.forEach(id => S.remember(st, id)); assert.equal(S.mine(st).length, 100); assert.deepEqual(S.mine(st), ids.slice(5), '只留最近的 100 个');
+  for (const bad of ['', '{', '{}', 'null', '"x"', '[1,null,{"a":1},"<b>","../x"]']) assert.deepEqual(S.mine(mem({ [S.MINE]: bad })), [], bad);
+  assert.equal(S.MINE, 'shouji-mine-v1'); assert.equal(S.remember(null, ids[0]), false, '存不了也不出错');
+});
+
+test('交过的：不带口令，只用这台设备记的编号去取；一条都没交过就不去问', async () => {
+  const W = world(), a = await W.draft(1), b = await W.draft(2), st = mem(), other = mem();
+  assert.deepEqual(await W.api.mine(S.mine(st)), { items: [] }); assert.equal(W.calls.length, 0);
+  await S.send(a, { ...W }); S.remember(st, a.id); await S.send(b, { ...W }); S.remember(other, b.id);
+  assert.deepEqual((await W.api.mine(S.mine(st))).items.map(x => x.id), [a.id], '这台设备只看到自己交的');
+  assert.deepEqual((await W.api.mine(S.mine(other))).items.map(x => x.id), [b.id]);
+  assert.ok(W.keys.every(k => k === null), '一次都没带口令');
+  assert.ok(W.calls.filter(c => c.startsWith('GET')).every(c => /^GET api\/inbox\?ids=[0-9a-f-]{36}$/.test(c)), W.calls.join());
+  await assert.rejects(W.api.list(), e => e.code === 'key', '没有管理口令拿不到全部');
 });
 
 test('口令：不在首页导出的备份里，代码仓库里也没有', () => {
@@ -104,11 +140,19 @@ test('接着传：放了 8 天，服务器上那几张清掉了，自己补传',
   await S.send((await W.box.all())[0], { ...W }); assert.equal(W.store.keys('photos/').length, 3); assert.equal(W.store.keys('items/').length, 1);
 });
 
-test('交不上去时说得出原因：口令不对、今天的用完了、满了；照片都还在设备上', async () => {
-  const W = world(), x = await W.draft(1), wrong = S.makeApi({ fetch: W.fetch, key: () => 'x'.repeat(40) });
-  await assert.rejects(S.send(x, { ...W, api: wrong }), e => e.code === 'key');
+test('交不上去时说得出原因：今天的用完了、这一个小时交太多了；照片都还在设备上，过后还能接着交', async () => {
+  const W = world(), x = await W.draft(1);
   for (let i = 0; i < 40; i++) W.store.m.set(`quota/2026-12-22/photo/${randomUUID()}/1`, Buffer.from('1'));
-  await assert.rejects(S.send(x, { ...W }), e => e.code === 'today' && /今天/.test(e.msg)); assert.equal(W.disk.size, 1);
+  await assert.rejects(S.send(x, { ...W }), e => e.code === 'today' && /今天的 40 张照片用完了，明天再传/.test(e.msg)); assert.equal(W.disk.size, 1);
+  const V = world(), y = await V.draft(2), idea = () => ({ id: randomUUID(), type: 'idea', module: '其他', kind: '其他', n: 0, note: '一' });
+  for (let i = 0; i < 10; i++) await V.api.post(idea());
+  await assert.rejects(S.send(y, { ...V }), e => e.code === 'hour' && /这一个小时交了 10 条了，过一会儿再交/.test(e.msg));
+  assert.equal(V.disk.size, 1); assert.deepEqual((await V.box.all())[0].photos.map(p => p.ok), [true, true], '照片传上去了，只差交这一条');
+  V.t += 36e5 + 1; V.calls.length = 0; await S.send((await V.box.all())[0], { ...V });
+  assert.equal(V.calls.filter(c => c.startsWith('PUT')).length, 0, '照片不用重传'); assert.equal(V.disk.size, 0); assert.equal(V.store.keys('items/').length, 11);
+  for (let i = 0; i < 9; i++) await V.api.post(idea());   // 今天一共 20 条了
+  V.ip = '10.9.9.9'; await assert.rejects(V.api.post(idea()), e => e.code === 'today' && /今天交了 20 条了，明天再交/.test(e.msg));
+  const page = readFileSync(join(root, 'shouji.html'), 'utf8'); assert.match(page, /\['off', 'full', 'today', 'hour'\]\.includes\(stop\)/, '挡住以后不再接着试后面的');
 });
 
 test('照片缩小：长边 2200，小的不放大；太大就降画质，再不行缩小，都不行才放弃', async () => {
@@ -126,12 +170,14 @@ test('UUID：没有 randomUUID 的旧系统也能生成，后端认', () => {
   const id = S.uuid({ getRandomValues: a => webcrypto.getRandomValues(a) }); assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 });
 
-test('首页小红点：没口令不去问；有新进度才亮；看过就不亮；断网不亮也不报错', async () => {
-  const W = world(), st = mem(); assert.equal(await S.hasNews(st, W.fetch), false); assert.equal(W.calls.length, 0);
-  st.setItem(S.KEY.family, K); assert.equal(await S.hasNews(st, W.fetch), false);
-  const x = await W.draft(1); await S.send(x, { ...W }); const me = S.makeApi({ fetch: W.fetch, key: () => A }); await me.patch({ id: x.id, status: 'doing' });
+test('首页小红点：这台设备没交过就不去问；自己交的有新进度才亮；看过就不亮；别人的不亮；断网不亮也不报错', async () => {
+  const W = world(), st = mem(), other = mem(); assert.equal(await S.hasNews(st, W.fetch), false); assert.equal(W.calls.length, 0);
+  st.setItem(S.KEY.family, K); assert.equal(await S.hasNews(st, W.fetch), false); assert.equal(W.calls.length, 0, '存着以前的口令也不去问');
+  const x = await W.draft(1); await S.send(x, { ...W }); S.remember(st, x.id); assert.equal(await S.hasNews(st, W.fetch), false, '刚交上去不算新进度');
+  const me = S.makeApi({ fetch: W.fetch, key: () => A }); W.t += 1000; await me.patch({ id: x.id, status: 'doing' });
   assert.equal(await S.hasNews(st, W.fetch), true); S.seen(st, W.t); assert.equal(await S.hasNews(st, W.fetch), false);
   W.t += 1000; await me.patch({ id: x.id, reply: '好的' }); assert.equal(await S.hasNews(st, W.fetch), true);
+  const y = await W.draft(1); await S.send(y, { ...W }); S.remember(other, y.id); assert.equal(await S.hasNews(other, W.fetch), false, '别人那条有回复，这台不亮');
   W.cut = () => 'before'; assert.equal(await S.hasNews(st, W.fetch), false);
 });
 
@@ -146,8 +192,12 @@ test('进度的说法：内容是「已经放进去了」，意见是「改好�
   assert.deepEqual(['new', 'doing', 'done'].map(s => S.say('photo', s)), ['交上去了', '在做了', '已经放进去了']); assert.equal(S.say('idea', 'done'), '改好了'); assert.equal(S.say('photo', '<b>'), '');
 });
 
-test('看过列表：列表带着最新进度的时间，记下它红点就灭；旧的时间不会把它改回去', async () => {
-  const w = world(), id = randomUUID(), P = (k, m, body, q = '') => w.fetch('api/inbox' + q, { method: m, headers: { 'X-Key': k }, body: body && JSON.stringify(body) });
-  await P(K, 'POST', { id, type: 'idea', module: '其他', kind: '其他', n: 0, note: '一' }); w.t += 1000; await P(A, 'PATCH', { id, reply: '好' });
-  const o = await (await P(K, 'GET')).json(); assert.equal(o.news, w.t); const st = mem({ [S.KEY.family]: K }); assert.equal(await S.hasNews(st, w.fetch), true); S.seen(st, o.news); assert.equal(await S.hasNews(st, w.fetch), false); S.seen(st, 5); assert.equal(S.seenAt(st), o.news);
+test('看过列表：记下自己那几条里最新进度的时间，红点就灭；旧的时间不会把它改回去', async () => {
+  const w = world(), st = mem(), api = S.makeApi({ fetch: w.fetch }), me = S.makeApi({ fetch: w.fetch, key: () => A }), id = randomUUID();
+  await api.post({ id, type: 'idea', module: '其他', kind: '其他', n: 0, note: '一' }); S.remember(st, id);
+  assert.equal(S.newsOf((await api.mine(S.mine(st))).items), 0, '只是交上去，没有新进度');
+  w.t += 1000; await me.patch({ id, reply: '好' });
+  const items = (await api.mine(S.mine(st))).items, at = S.newsOf(items); assert.equal(at, w.t);
+  assert.equal(await S.hasNews(st, w.fetch), true); S.seen(st, at); assert.equal(await S.hasNews(st, w.fetch), false); S.seen(st, 5); assert.equal(S.seenAt(st), at);
+  assert.equal(S.newsOf([]), 0); assert.equal(S.newsOf(null), 0); assert.equal(S.newsOf([null, {}, { at: 5, up: 5 }, { at: 5, up: 9 }, { at: 1, up: 7 }]), 9);
 });

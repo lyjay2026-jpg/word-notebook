@@ -85,6 +85,52 @@
   }
   const pinyinOf = toks => toks.filter(t => t.py).map(t => t.py.join(' ')).join('|');
 
+  /* ---------- 从课文里点词去听写（收集箱页面用） ----------
+     toks 是上面 tokens() 分好的。on：点中了哪几个（第几个 token）；join：哪几个要和前一个连成一个词。
+     点一个就是一个词；分词分碎了的（「荡秋千」分成「荡」「秋千」），两个都点上再连起来。一个词最长 WORD 个字。
+     返回 [{ w, py: 'dàng qiū qiān', from, to }]，按课文里的顺序 */
+  const WORD = 8;
+  function runs(toks, on, join) {
+    const out = []; let cur = null;
+    toks.forEach((t, i) => {
+      if (!t.py || !on.has(i)) { cur = null; return; }
+      const n = [...t.w].length;
+      if (!cur || !join.has(i) || cur.n + n > WORD) out.push(cur = { w: '', py: [], n: 0, from: i, to: i });
+      cur.w += t.w; cur.py.push(...t.py); cur.n += n; cur.to = i;
+    });
+    return out.map(r => ({ w: r.w, py: r.py.join(' '), from: r.from, to: r.to }));
+  }
+  // 存下来的样子：[[词, 拼音], …]，同一个词只留第一次。keep：以前选的、现在课文里标不出来的，照样留着
+  function pickedWords(toks, on, join, keep) { const seen = new Set(); return runs(toks, on, join).map(r => [r.w, r.py]).concat(keep || []).filter(x => !seen.has(x[0]) && seen.add(x[0])); }
+  // 以前选好的词，再打开时标回课文上：每个词找第一处还没被占的地方。标不出来的放在 lost 里
+  function pickState(toks, words) {
+    const on = new Set(), join = new Set(), lost = [];
+    for (const x of words || []) {
+      const w = x[0]; let hit = false;
+      for (let i = 0; i < toks.length && !hit; i++) {
+        if (!toks[i].py || on.has(i)) continue;
+        let j = i, s = ''; while (j < toks.length && toks[j].py && !on.has(j) && s.length < w.length && w.startsWith(s + toks[j].w)) s += toks[j++].w;
+        if (s !== w) continue;
+        for (let k = i; k < j; k++) { on.add(k); if (k > i) join.add(k); }
+        hit = true;
+      }
+      if (!hit) lost.push(x);
+    }
+    return { on, join, lost };
+  }
+  // 重新校对过拼音：选好的词跟着改。课文里还有读音一样的那一处就不动，没有了就照第一处的读
+  function repin(text, pinyin, words) {
+    const toks = tokens(text, pinyin); if (!toks || !Array.isArray(words)) return words;
+    let hz = ''; const py = [];
+    toks.forEach(t => { if (t.py) { [...t.w].forEach((c, k) => { hz += c; py.push(t.py[k]); }); } else { hz += '\n'; py.push(''); } });
+    const cs = [...hz];
+    return words.map(([w, p]) => {
+      const n = [...w].length, found = [];
+      for (let i = 0; i + n <= cs.length; i++) if (cs.slice(i, i + n).join('') === w) found.push(py.slice(i, i + n).join(' '));
+      return [w, !found.length || found.includes(p) ? p : found[0]];
+    });
+  }
+
   /* 注音：整句一起注，关掉变调（「一只」是 yī zhī，跟课本一致），再补「地」「得」的规则。
      lib.pinyin 是 pinyin-pro 的，lib.segment 把一句话分成词。注不出来的字写 ?，要人自己填。 */
   const POLY = '地得着长朝还重行乐觉数发干为只种处空落背倒教兴相都没和间假调转传弹当分冲结了钻扎撒曲露缝铺盛累旋切夹泊系';   // 校对时标黄，请家长看一眼
@@ -214,8 +260,12 @@
 
   /* ---------- 保存 ----------
      dazi-v1：设置、每篇每节的最好成绩、家长加的文章。dazi-v1-run：打到一半的，每篇各记各的。
-     dazi-v1 读出来不对，就一个字都不写，免得把原来的盖掉 */
-  const KEY = 'dazi-v1', RKEY = 'dazi-v1-run', LIMIT = { text: 3000, arts: 50, title: 40 };
+     dazi-v1 读出来不对，就一个字都不写，免得把原来的盖掉。
+     arts 里一篇：{ id: 'my-3', title, lang, text, source, at, pinyin（中文）,
+                    words: [[词, 拼音], …]（中文，家长点出来要听写的，语文听写页自己来拿）,
+                    sents: [{ en, zh }, …]（英文，按句子拆好的，英语句子页自己来拿） }
+     收集箱的「加课文」和打字练习的「我的文章」是同一份，都只从这里改 */
+  const KEY = 'dazi-v1', RKEY = 'dazi-v1-run', LIMIT = { text: 3000, arts: 50, title: 40, words: 60, sents: 80, sent: 160, zh: 100 };
   const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   function valid(d) {
     return isObj(d) && d.v === 1 && isObj(d.best) && Object.values(d.best).every(isObj) && (d.settings === undefined || isObj(d.settings)) && Array.isArray(d.arts)
@@ -224,23 +274,41 @@
   const sigOf = s => { if (s.sig) return s.sig; let h = 5381; for (const c of keyString(s.blocks)) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return (s.sig = h.toString(36)); };
   function open(storage) {
     const DEF = () => ({ v: 1, settings: { sfx: true, shift: false }, seq: 1, arts: [], best: {} });
-    let good = true, st = DEF(), runs = {};
-    try {
-      const raw = storage.getItem(KEY);
-      if (raw) { const d = JSON.parse(raw); if (valid(d)) st = Object.assign(DEF(), d, { settings: Object.assign(DEF().settings, d.settings) }); else good = false; }
-    } catch (e) { good = false; }
+    let good = true, st = DEF(), runs = {}, last;   // last：上次读到、写下的原文
+    /* 两个页面（打字练习、收集箱）改的是同一份，可能同时开着：每次要改之前先看一眼，别人改过就先读进来，不拿旧的盖掉新的 */
+    const sync = () => {
+      let raw; try { raw = storage.getItem(KEY); } catch (e) { good = false; return false; }
+      if (raw === last) return false; last = raw;
+      if (!raw) { st = DEF(); good = true; return true; }
+      try { const d = JSON.parse(raw); if (valid(d)) { st = Object.assign(DEF(), d, { settings: Object.assign(DEF().settings, d.settings) }); good = true; } else good = false; } catch (e) { good = false; }
+      return true;
+    };
+    sync();
     try { const r = JSON.parse(storage.getItem(RKEY)); if (isObj(r) && r.v === 1 && isObj(r.runs)) runs = r.runs; } catch (e) {}
-    const write = (k, v) => { if (!good) return false; try { storage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+    const write = (k, v) => { if (!good) return false; try { const t = JSON.stringify(v); storage.setItem(k, t); if (k === KEY) last = t; return true; } catch (e) { return false; } };
     const save = () => write(KEY, st), saveRuns = () => write(RKEY, { v: 1, runs });
     const no = why => ({ ok: false, why }), find = id => st.arts.find(a => a.id === id), FULL = '这台设备存不下了，删掉几篇再加';
     // 存不下就退回原样
     const commit = (undo, r) => { if (save()) return r; undo(); return no(good ? FULL : '以前存的内容读不出来，先不能加'); };
     const okPinyin = (text, py) => { const t = tokens(text, py); return !!t && t.every(x => !x.py || x.py.every(toPinyin)); };
     const titleOf = t => [...String(t || '').replace(/\s+/g, ' ').trim()].slice(0, LIMIT.title).join('');
+    // 要听写的词：每个都是汉字，拼音一个字一个音节；重复的只留一个
+    const okWords = list => {
+      const seen = new Set(), out = [];
+      for (const x of Array.isArray(list) ? list : []) {
+        const w = Array.isArray(x) && typeof x[0] === 'string' ? x[0] : '', py = Array.isArray(x) && typeof x[1] === 'string' ? x[1].trim().split(/\s+/) : [], cs = [...w];
+        if (!cs.length || cs.length > WORD * 2 || !cs.every(isHan) || py.length !== cs.length || !py.every(toPinyin) || seen.has(w)) continue;
+        seen.add(w); out.push([w, py.join(' ')]);
+      }
+      return out;
+    };
+    const okSents = list => (Array.isArray(list) ? list : []).filter(x => isObj(x) && typeof x.en === 'string' && x.en.trim() && x.en.length <= LIMIT.sent)
+      .map(x => ({ en: x.en.trim(), zh: [...String(typeof x.zh === 'string' ? x.zh : '').replace(/\s+/g, ' ').trim()].slice(0, LIMIT.zh).join('') }));
     return {
-      get st() { return st; }, ok: () => good, save,
+      get st() { return st; }, ok: () => good, save, sync,
       best: id => st.best[id] || {},
-      setBest(id, i, r) { const b = st.best[id] || (st.best[id] = {}); if (!b[i] || r.acc > b[i].a) b[i] = { a: r.acc, s: r.stars }; return save(); },
+      setBest(id, i, r) { sync(); const b = st.best[id] || (st.best[id] = {}); if (!b[i] || r.acc > b[i].a) b[i] = { a: r.acc, s: r.stars }; return save(); },
+      setOpt(k, v) { sync(); st.settings[k] = v; return save(); },
       run(a) {
         const r = runs[a.id], s = isObj(r) && a.secs[r.sec]; if (!s) return null;
         const int = x => Number.isInteger(x) && x >= 0;
@@ -252,6 +320,7 @@
       /* 加文章都走这里：粘贴、以后的「拍照加内容」也是。
          中文要带校对过的 pinyin（格式见上面「中文文章」）。返回 { ok, id } 或 { ok: false, why } */
       addArticle({ title, lang, text, pinyin, source }) {
+        sync();
         if (lang !== 'zh' && lang !== 'en') return no('只能加中文或者英文');
         const name = titleOf(title), body = (lang === 'en' ? normEn : normZh)(text || '');
         if (!name) return no('给文章起个名字'); if (!body) return no('还没有文字');
@@ -264,11 +333,27 @@
         st.arts.push(a); st.seq++;
         return commit(() => { st.arts.pop(); st.seq--; }, { ok: true, id });
       },
-      rename(id, title) { const a = find(id), t = titleOf(title), old = a && a.title; if (!a || !t) return no('给文章起个名字'); a.title = t; return commit(() => { a.title = old; }, { ok: true, id }); },
-      setPinyin(id, py) { const a = find(id), old = a && a.pinyin; if (!a || a.lang !== 'zh' || !okPinyin(a.text, py)) return no('拼音和文字对不上，再校对一次'); a.pinyin = py; return commit(() => { a.pinyin = old; }, { ok: true, id }); },
-      removeArticle(id) { st.arts = st.arts.filter(a => a.id !== id); delete st.best[id]; this.clearRun(id); return save(); }
+      rename(id, title) { sync(); const a = find(id), t = titleOf(title), old = a && a.title; if (!a || !t) return no('给文章起个名字'); a.title = t; return commit(() => { a.title = old; }, { ok: true, id }); },
+      setPinyin(id, py) {
+        sync(); const a = find(id), old = a && a.pinyin, oldW = a && a.words; if (!a || a.lang !== 'zh' || !okPinyin(a.text, py)) return no('拼音和文字对不上，再校对一次');
+        a.pinyin = py; if (oldW) a.words = repin(a.text, py, oldW);
+        return commit(() => { a.pinyin = old; if (oldW) a.words = oldW; }, { ok: true, id });
+      },
+      /* 要听写的词（中文）、拆好的句子（英文）。这里只记在这一篇上；语文听写、英语句子打开时自己来拿，各存各的进度。
+         给空的就是不练了：还没学的会从那边撤掉，学过的记录留着 */
+      setWords(id, words) {
+        sync(); const a = find(id); if (!a || a.lang !== 'zh') return no('这篇课文找不到了');
+        const w = okWords(words), old = a.words; if (w.length > LIMIT.words) return no(`最多选 ${LIMIT.words} 个词，现在有 ${w.length} 个`);
+        a.words = w; return commit(() => { if (old === undefined) delete a.words; else a.words = old; }, { ok: true, id, n: w.length });
+      },
+      setSents(id, sents) {
+        sync(); const a = find(id); if (!a || a.lang !== 'en') return no('这篇课文找不到了');
+        const s = okSents(sents).slice(0, LIMIT.sents), old = a.sents;
+        a.sents = s; return commit(() => { if (old === undefined) delete a.sents; else a.sents = old; }, { ok: true, id, n: s.length });
+      },
+      removeArticle(id) { sync(); st.arts = st.arts.filter(a => a.id !== id); delete st.best[id]; this.clearRun(id); return save(); }
     };
   }
 
-  return { isHan, splitPinyin, enCell, zhWords, zhBlocks, enPieces, cellsOf, keyString, tokens, pinyinOf, annotate, toPinyin, POLY, countZh, countEn, splitZh, splitEn, builtin, article, normEn, normZh, detect, FINGER, keyOf, result, open, valid, sigOf, KEY, RKEY, LIMIT };
+  return { isHan, splitPinyin, enCell, zhWords, zhBlocks, enPieces, cellsOf, keyString, tokens, pinyinOf, runs, pickedWords, pickState, repin, WORD, annotate, toPinyin, POLY, countZh, countEn, splitZh, splitEn, builtin, article, normEn, normZh, detect, FINGER, keyOf, result, open, valid, sigOf, KEY, RKEY, LIMIT };
 });

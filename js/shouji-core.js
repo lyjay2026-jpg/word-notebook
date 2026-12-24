@@ -1,12 +1,14 @@
 /* 收集箱（shouji.html、shouji-admin.html）和首页小红点共用的东西，不碰页面。
-   - 口令：从链接的 #k= 里拿出来存进这台设备，马上从地址栏去掉；不进首页的备份
+   - 家里人不用口令。这台设备交过哪几条，只记编号（猜不到的随机串），凭编号取回进度和回复；不进首页的备份
+   - 管理页的口令：从链接的 #k= 里拿出来存进这台设备，马上从地址栏去掉；不进首页的备份
    - 要交的照片：先整份存进 IndexedDB，全部交好才删；断了下次接着传，传好的不重传 */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api; else root.SHOUJI = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const KEY = { family: 'shouji-key-v1', admin: 'shouji-admin-key-v1' }, SEEN = 'shouji-seen-v1';
+  const KEY = { family: 'shouji-key-v1', admin: 'shouji-admin-key-v1' }, SEEN = 'shouji-seen-v1', MINE = 'shouji-mine-v1';   // family：以前发给家里的口令，现在不用了，存着的也不删
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, TOP = 100;   // 最多记 100 条，和后端一次能问的一样多
   const LONG = 2200, QUALITY = .82, BIG = 1200000;   // 长边、画质、每张最多多少字节（服务器收到 1.2MB，这里留一点余地）
   const okKey = k => /^[A-Za-z0-9_-]{32,200}$/.test(k || '');
 
@@ -29,6 +31,13 @@
     if (f && a && okKey(f[1]) && okKey(a[1])) { put(store, KEY.family, f[1]); put(store, KEY.admin, a[1]); return (who === 'admin' ? a : f)[1]; }
     if (!okKey(k)) return ''; put(store, KEY[who], k); return k;
   }
+  // 家里以前收到的链接带着 #k=口令：现在用不着了，照样能打开，只把它从地址栏去掉
+  function dropKey(loc, history) { if (!/[#&]k=/.test(loc.hash || '')) return false; history.replaceState(null, '', loc.pathname + loc.search); return true; }
+
+  /* ---------- 这台设备交过的 ---------- */
+  function mine(store) { let a = []; try { a = JSON.parse(get(store, MINE)); } catch (e) {} return (Array.isArray(a) ? a : []).filter(x => typeof x === 'string' && UUID.test(x)).slice(-TOP); }
+  // 点「交上去」的时候就记：就算回答没收到，下次也找得到这一条
+  function remember(store, id) { if (!UUID.test(id || '')) return false; return put(store, MINE, JSON.stringify(mine(store).filter(x => x !== id).concat(id).slice(-TOP))); }
 
   /* ---------- 和服务器说话 ---------- */
   // 出错都变成 { code, msg }：off 没连上；其他照服务器说的
@@ -38,7 +47,8 @@
       const c = new AbortController(), t = setTimeout(() => c.abort(), wait);
       let r, o = null;
       try {
-        r = await env.fetch(base + path, { method, headers: { 'X-Key': env.key(), ...(type ? { 'Content-Type': type } : {}) }, body, cache: 'no-store', signal: c.signal });
+        const k = env.key ? env.key() : '';   // 只有管理页带口令
+        r = await env.fetch(base + path, { method, headers: { ...(k ? { 'X-Key': k } : {}), ...(type ? { 'Content-Type': type } : {}) }, body, cache: 'no-store', signal: c.signal });
         if (r.ok && /^image\//.test(r.headers.get('content-type') || '')) return await r.blob();
         o = await r.json().catch(() => null);
       } catch (e) { throw { code: 'off', msg: '网断了，等一会儿再试' }; } finally { clearTimeout(t); }
@@ -51,6 +61,7 @@
       look: (id, n) => call('GET', `/photo?id=${id}&n=${n}`),
       post: item => call('POST', '', JSON.stringify(item), J),
       list: before => call('GET', before ? '?before=' + before : ''),
+      mine: ids => (ids.length ? call('GET', '?ids=' + ids.join(',')) : Promise.resolve({ items: [] })),   // 凭编号拿自己交的那几条
       news: () => call('GET', '?news=1').then(o => +o.news || 0),
       patch: o => call('PATCH', '', JSON.stringify(o), J),
       remove: id => call('DELETE', '?id=' + id)
@@ -106,10 +117,12 @@
   const uuid = c => { if (c.randomUUID) return c.randomUUID(); const b = c.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; const h = Array.from(b, x => (x + 256).toString(16).slice(1)).join(''); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); };
   const dayOf = t => new Date(t + 8 * 36e5).toISOString().slice(0, 10);   // 上海的日期：我在伦敦下载，文件名也和家里交的那天一样
   const fileName = (it, n) => `${dayOf(it.at)}_${it.kind}_${n}.jpg`;
-  // 首页小红点：有口令、连得上、上次打开收集箱以后有新进度或新回复，才亮
+  // 这几条里最新的进度或回复是什么时候（刚交上去的不算）
+  const newsOf = items => (items || []).reduce((m, it) => (it && it.up > it.at && it.up > m ? it.up : m), 0);
+  // 首页小红点：这台设备交过东西、连得上、上次打开收集箱以后有新进度或新回复，才亮
   async function hasNews(store, fetch) {
-    const k = get(store, KEY.family); if (!okKey(k)) return false;
-    try { const n = await makeApi({ fetch, key: () => k, wait: 15000 }).news(); return n > seenAt(store); } catch (e) { return false; }
+    const ids = mine(store); if (!ids.length) return false;
+    try { return newsOf((await makeApi({ fetch, wait: 15000 }).mine(ids)).items) > seenAt(store); } catch (e) { return false; }
   }
   const seenAt = store => +get(store, SEEN) || 0;
   const seen = (store, t) => { if (t > seenAt(store)) put(store, SEEN, String(t)); };
@@ -124,5 +137,5 @@
     return (Array.isArray(a) ? a : []).slice(-20).map(x => { const d = new Date(+(x && x.t) || 0); return x && [`${d.getMonth() + 1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`, x.p, x.w, x.k, x.ok ? '有声' : '没声', (+x.ms || 0) + ' 毫秒', x.c && '通道 ' + x.c, x.err].filter(Boolean).join(' · ').slice(0, 300); }).filter(Boolean);
   }
 
-  return { say, esc, sounds, seenAt, KEY, SEEN, LONG, QUALITY, BIG, okKey, keyFromUrl, keyFromText, makeApi, makeBox, send, fit, squeeze, uuid, dayOf, fileName, hasNews, seen };
+  return { say, esc, sounds, seenAt, KEY, SEEN, MINE, LONG, QUALITY, BIG, okKey, keyFromUrl, keyFromText, dropKey, mine, remember, newsOf, makeApi, makeBox, send, fit, squeeze, uuid, dayOf, fileName, hasNews, seen };
 });

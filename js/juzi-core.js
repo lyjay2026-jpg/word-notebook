@@ -98,5 +98,59 @@
     return { out, bad };
   }
 
-  return { sections, allItems, audioFile, zhAudioFile, checkData, norm, bare, judge, namesIn, digitsIn, parseLines, NAMES };
+  /* ---------- 我的课文：家长在收集箱里加的英文课文 ----------
+     课文和拆好的句子存在打字练习那一份里（dazi-v1 的 arts，格式见 js/dazi-core.js）。这里只来拿，不改那边。 */
+  // 一篇课文拆成一句一句：在 . ! ? 和换行的地方断开；句子里只留默写时打得出来的字符（和句子表一样），太长的在逗号处再分
+  const MAXLEN = 160, keyOf = w => bare(w).toLowerCase();
+  function splitText(text) {
+    const out = [], seen = new Set();
+    const tidy = s => norm(s).replace(/(\d):(?=\d)/g, '$1.').replace(/["“”„()\[\]{}<>«»*_#~^|\\/]+/g, ' ').replace(/[;:]/g, ',').replace(/[^A-Za-z0-9 ,.'?!\-]/g, ' ').replace(/\s+/g, ' ').replace(/\s+([,.?!])/g, '$1').replace(/^[\s,.\-]+/, '').replace(/[\s,\-]+$/, '').trim();
+    const push = s => { const en = tidy(s); if (!/[A-Za-z]/.test(en)) return; const k = keyOf(en); if (!k || seen.has(k)) return; seen.add(k); out.push({ en, zh: '' }); };
+    String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach(line => {
+      // 一行里按句号、问号、感叹号断开；Mr. Mrs. Ms. Dr. 后面不算一句完，No.1、3.5 中间也不断
+      const parts = []; let from = 0; const re = /[.!?…]+["”')\]]*\s+/g; let m;
+      while ((m = re.exec(line))) { if (/(?:^|\s)(?:Mr|Mrs|Ms|Dr|St)\.\s+$/.test(line.slice(0, m.index + m[0].length))) continue; parts.push(line.slice(from, m.index + m[0].length)); from = m.index + m[0].length; }
+      parts.push(line.slice(from));
+      parts.forEach(p => {
+        if (tidy(p).length <= MAXLEN) return push(p);
+        let cur = ''; p.split(/(?<=[,;:])\s+/).forEach(c => { if (cur && tidy(cur + ' ' + c).length > MAXLEN) { push(cur); cur = c; } else cur = cur ? cur + ' ' + c : c; });
+        tidy(cur).length <= MAXLEN ? push(cur) : (tidy(cur).match(/.{1,150}(?:\s|$)/g) || []).forEach(push);
+      });
+    });
+    return out;
+  }
+  /* 英语句子页打开时来拿：每篇课文的句子在句库里单独成一组，名字是课文名，排到待学的最前面，学完到日子复习，和课本句子一样。
+     st.my = { 'my-3': { name, ks: [句子的 key…] } }：这篇的哪些句子放进来过（家长在句库里删掉的，不会自己又回来）。
+     课文删了、句子不要了：还没学的从待学里撤掉，学过的留着。arts 不是数组（那一份读不出来）就什么都不动。
+     match(英文) 找课本里一样的句子（有录音）。返回 { queue, my, sents, seq, added, changed } */
+  function syncMy(st, arts, match) {
+    const my0 = st.my && typeof st.my === 'object' && !Array.isArray(st.my) ? st.my : {};
+    if (!Array.isArray(arts)) return { queue: st.queue, my: my0, sents: st.sents, seq: st.seq, added: 0, changed: false };
+    const before = JSON.stringify([st.queue, my0, st.sents]);
+    let queue = st.queue.map(q => Object.assign({}, q)), seq = st.seq || 1; const my = {}, sents = {}, front = [];
+    Object.keys(st.sents).forEach(id => { sents[id] = Object.assign({}, st.sents[id]); });
+    const have = new Set(queue.map(q => keyOf(q.w))); Object.values(sents).forEach(w => have.add(keyOf(w.w)));
+    const want = new Map(); arts.forEach(a => { if (a && a.lang === 'en' && /^my-\d+$/.test(a.id) && Array.isArray(a.sents)) want.set(a.id, a); });
+    // 课文没了的：还没学的撤掉
+    queue = queue.filter(q => !q.kw || want.has(q.kw));
+    want.forEach((a, id) => {
+      const title = String(a.title || ''), u = /^Unit \d+/i.test(title) ? '我的 ' + title : title, was = my0[id] && Array.isArray(my0[id].ks) ? my0[id].ks : [];
+      const list = a.sents.filter(x => x && typeof x.en === 'string' && OK_CHARS.test(x.en) && /[A-Za-z]/.test(x.en) && x.en.length <= MAXLEN), zh = new Map(list.map(x => [keyOf(x.en), typeof x.zh === 'string' ? x.zh : '']));
+      queue = queue.filter(q => q.kw !== id || zh.has(keyOf(q.w)));   // 这一句不要了
+      queue.forEach(q => { if (q.kw === id) { q.u = u; if (!q.sid) q.m = zh.get(keyOf(q.w)); } });
+      Object.values(sents).forEach(w => { if (w.kw === id && !w.sid && zh.get(keyOf(w.w))) w.m = zh.get(keyOf(w.w)); });
+      const ks = was.filter(k => zh.has(k));
+      list.forEach(x => {
+        const k = keyOf(x.en); if (ks.includes(k)) return; ks.push(k);
+        if (have.has(k)) return; have.add(k);
+        const b = match ? match(x.en) : null;
+        front.push(Object.assign({ id: 's' + (seq++), w: b ? b.w : x.en, m: b ? b.m : zh.get(k) }, b ? { sid: b.sid } : {}, { u, kw: id }));
+      });
+      my[id] = { name: title, ks };
+    });
+    queue = front.concat(queue);
+    return { queue, my, sents, seq, added: front.length, changed: JSON.stringify([queue, my, sents]) !== before };
+  }
+
+  return { sections, allItems, audioFile, zhAudioFile, checkData, norm, bare, judge, namesIn, digitsIn, parseLines, NAMES, OK_CHARS, splitText, syncMy };
 });

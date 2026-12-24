@@ -17,7 +17,7 @@ export async function apiHandle(inbox, q, r) {
   const url = new URL(q.url, 'http://localhost'), run = { '/api/inbox': inbox.items, '/api/inbox/photo': inbox.photo }[url.pathname];
   if (!run) { r.writeHead(404); return r.end(); }
   const parts = []; for await (const c of q) parts.push(c);
-  const body = Buffer.concat(parts), res = await run(new Request(url, { method: q.method, headers: new Headers(Object.entries(q.headers).filter(([, v]) => typeof v === 'string')), body: ['GET', 'HEAD'].includes(q.method) || !body.length ? undefined : body }));
+  const body = Buffer.concat(parts), res = await run(new Request(url, { method: q.method, headers: new Headers(Object.entries(q.headers).filter(([, v]) => typeof v === 'string')), body: ['GET', 'HEAD'].includes(q.method) || !body.length ? undefined : body }), q.socket.remoteAddress);
   res.headers.forEach((v, k) => r.setHeader(k, v));
   r.writeHead(res.status); r.end(Buffer.from(await res.arrayBuffer()));
 }

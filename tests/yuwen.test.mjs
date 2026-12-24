@@ -248,3 +248,91 @@ test('确认框画在页面里：三个页面都不用浏览器自带的 confirm
   const en = readFileSync(join(root, 'index.html'), 'utf8');
   assert.match(en, /\.x\{width:44px;height:44px;/, '左上角的 ✕ 够大，好点');
 });
+
+/* ---------- 我的课文：家长在收集箱里加的课文、点出来要听写的词 ---------- */
+const MINI = { lessons: [{ id: '1', name: '第一课', words: [['山坡', 'shān pō'], ['学校', 'xué xiào']] }, { id: '2', name: '第二课', words: [['早晨', 'zǎo chén']] }] };
+const fresh = () => ({ queue: [], groups: [], err: {}, sel: [], log: [], seq: 1, settings: { perDay: 10, intervals: YW.OFF.slice() } });
+const QIU = { id: 'my-1', lang: 'zh', title: '秋天的雨', text: '…', pinyin: '…', words: [['清凉', 'qīng liáng'], ['温柔', 'wēn róu'], ['钥匙', 'yào shi']] };
+const sync = (st, arts, book = MINI) => { const r = YW.syncMy(st, arts, book); st.my = r.my; st.queue = r.queue; return r; };
+
+test('我的课文：选好的词单独成一课，名字是「我的课文 · 课文名」，排在待学的最前面，照每天几个来安排', () => {
+  const st = fresh(); st.queue = [{ w: '山坡', l: '1' }, { w: '学校', l: '1' }];
+  const r = sync(st, [QIU, { id: 'my-2', lang: 'en', title: 'E', text: 'Hi.', sents: [] }]);
+  assert.equal(r.added, 3); assert.equal(r.changed, true);
+  assert.deepEqual(st.queue.map(x => [x.w, x.l]), [['清凉', 'my-1'], ['温柔', 'my-1'], ['钥匙', 'my-1'], ['山坡', '1'], ['学校', '1']]);
+  assert.deepEqual(st.my, [{ id: 'my-1', name: '秋天的雨', words: QIU.words }]);
+  const data = YW.withMy(MINI, st.my), mine = data.lessons[2];
+  assert.equal(mine.name, '我的课文 · 秋天的雨'); assert.equal(YW.myName('秋天的雨'), '我的课文 · 秋天的雨'); assert.equal(mine.id, 'my-1'); assert.equal(mine.my, true); assert.deepEqual(mine.words, QIU.words);
+  assert.equal(MINI.lessons.length, 2, '课本的词语表不动');
+  st.settings.perDay = 2; const T = YW.tasks(st, data, '2026-12-24');
+  assert.deepEqual(T.fresh.map(x => x.w), ['清凉', '温柔'], '今天的新词就是它们'); assert.deepEqual(YW.plan(st).map(c => c.ls), [['my-1'], ['my-1', '1'], ['1']]);
+  assert.equal(sync(st, [QIU]).changed, false, '再来拿一次，什么都不变');
+});
+
+test('我的课文：学完变成一组，第二天回来复习，和课本的词一样；写错的进错词本', () => {
+  const st = fresh(); sync(st, [QIU]);
+  const data = YW.withMy(MINI, st.my), res = [{ w: '清凉', l: 'my-1', ok: true }, { w: '温柔', l: 'my-1', ok: false }, { w: '钥匙', l: 'my-1', ok: true }];
+  const f = YW.finishGroup(st, { kind: 'new' }, res, '2026-12-24'); Object.assign(st, { queue: f.queue, groups: f.groups, seq: f.seq });
+  assert.deepEqual(st.queue, []); assert.deepEqual(f.g.ws, ['清凉', '温柔', '钥匙']); assert.deepEqual(f.g.ls, ['my-1']); assert.equal(f.g.due, '2026-12-25');
+  assert.equal(YW.tasks(st, data, '2026-12-24').due.length, 0); assert.deepEqual(YW.tasks(st, data, '2026-12-25').due.map(g => g.id), [f.g.id]);
+  st.err = { 温柔: { l: 'my-1', at: '2026-12-24', ok: 0 } }; assert.deepEqual(YW.errWords(data, st.err).map(x => [x.w, x.py]), [['温柔', 'wēn róu']]);
+  const again = sync(st, [QIU]); assert.equal(again.added, 0, '学过的不会再排一次'); assert.equal(again.changed, false);
+});
+
+test('我的课文：又多选了几个词，只把新的排进去；去掉的词，还没学的撤掉，学过的留着照样复习', () => {
+  const st = fresh(); sync(st, [QIU]);
+  const f = YW.finishGroup(st, { kind: 'new' }, [{ w: '清凉', l: 'my-1', ok: true }], '2026-12-24'); Object.assign(st, { queue: f.queue, groups: f.groups, seq: f.seq });
+  const r = sync(st, [{ ...QIU, words: [['温柔', 'wēn róu'], ['气味', 'qì wèi']] }]);   // 去掉了「清凉」（学过）、「钥匙」（没学），加了「气味」
+  assert.equal(r.added, 1); assert.deepEqual(st.queue.map(x => x.w), ['气味', '温柔']);
+  assert.deepEqual(st.my[0].words.map(x => x[0]), ['温柔', '气味', '清凉'], '学过的「清凉」留着拼音');
+  assert.deepEqual(st.groups[0].ws, ['清凉']);
+  // 家长在词表里把「温柔」从待学里拿掉了：不会自己又回来
+  st.queue = st.queue.filter(x => x.w !== '温柔'); sync(st, [{ ...QIU, words: [['温柔', 'wēn róu'], ['气味', 'qì wèi']] }]); assert.deepEqual(st.queue.map(x => x.w), ['气味']);
+});
+
+test('我的课文：课文删了，还没学的词撤掉；学过的词、它们的拼音和这一课的名字都还在', () => {
+  const st = fresh(); st.queue = [{ w: '山坡', l: '1' }]; sync(st, [QIU]);
+  const f = YW.finishGroup(st, { kind: 'new' }, [{ w: '清凉', l: 'my-1', ok: true }, { w: '温柔', l: 'my-1', ok: false }], '2026-12-24'); Object.assign(st, { queue: f.queue, groups: f.groups, seq: f.seq }); st.err = { 温柔: { l: 'my-1', at: '2026-12-24', ok: 0 } };
+  const r = sync(st, []);   // 那一份里没有这篇了
+  assert.equal(r.changed, true); assert.deepEqual(st.queue, [{ w: '山坡', l: '1' }]); assert.deepEqual(st.my, [{ id: 'my-1', name: '秋天的雨', words: [['清凉', 'qīng liáng'], ['温柔', 'wēn róu']] }]);
+  assert.equal(st.groups.length, 1, '学过的记录不删'); const data = YW.withMy(MINI, st.my); assert.equal(data.lessons[2].name, '我的课文 · 秋天的雨');
+  assert.deepEqual(YW.tasks(st, data, '2026-12-25').due[0].ws, ['清凉', '温柔']);
+  // 一个都没学就删：这一课整个没了
+  const st2 = fresh(); sync(st2, [QIU]); sync(st2, []); assert.deepEqual([st2.my, st2.queue], [[], []]);
+});
+
+test('我的课文：那一份读不出来就什么都不动；乱写的词、拼音对不上的不要', () => {
+  const st = fresh(); sync(st, [QIU]); const before = JSON.stringify(st);
+  for (const bad of [null, undefined, 'x', {}, 5]) { const r = YW.syncMy(st, bad, MINI); assert.equal(r.changed, false); assert.equal(r.queue, st.queue); }
+  assert.equal(JSON.stringify(st), before);
+  const st2 = fresh(), r = sync(st2, [{ id: 'my-3', lang: 'zh', title: '<img src=x onerror=alert(1)>', words: [['雨', 'yǔ'], ['雨', 'yǔ'], ['abc', 'a b c'], ['雨水', 'yǔ'], '雨', null, ['<b>', 'x']] }, { id: '../x', lang: 'zh', title: 'x', words: [['风', 'fēng']] }, null, { id: 'my-4', lang: 'zh', title: '没选词' }]);
+  assert.deepEqual(st2.queue, [{ w: '雨', l: 'my-3' }]); assert.equal(r.added, 1); assert.equal(st2.my[0].name, '<img src=x onerror=alert(1)>', '名字原样存着，显示的时候再转');
+});
+
+test('我的课文：选的词课本里也有，算课本那一课的，只是提到最前面；两篇课文选了同一个词，只听写一次', () => {
+  const st = fresh(); st.queue = [{ w: '山坡', l: '1' }, { w: '学校', l: '1' }, { w: '早晨', l: '2' }];
+  sync(st, [{ ...QIU, words: [['早晨', 'zǎo chén'], ['清凉', 'qīng liáng']] }, { id: 'my-2', lang: 'zh', title: '二', words: [['清凉', 'qīng liáng'], ['大地', 'dà dì']] }]);
+  assert.deepEqual(st.queue.map(x => [x.w, x.l]), [['早晨', '2'], ['清凉', 'my-1'], ['大地', 'my-2'], ['山坡', '1'], ['学校', '1']]);
+  const data = YW.withMy(MINI, st.my), all = YW.allWords(data).map(x => x.w); assert.equal(new Set(all).size, all.length, '词语表里一个词只出现一次');
+  assert.deepEqual(data.lessons.slice(2).map(l => l.words.map(x => x[0])), [['清凉'], ['大地']]);
+});
+
+test('我的课文：课本里也有的词是因为课文才排进来的，课文删了或者不选它了，还没学就跟着撤掉；本来就在排队的不动', () => {
+  const art = ws => [{ ...QIU, words: ws }], st = fresh(); st.queue = [{ w: '山坡', l: '1' }];
+  sync(st, art([['早晨', 'zǎo chén'], ['山坡', 'shān pō'], ['清凉', 'qīng liáng']]));
+  assert.deepEqual(st.queue, [{ w: '早晨', l: '2', by: 'my-1' }, { w: '山坡', l: '1' }, { w: '清凉', l: 'my-1' }]);
+  sync(st, art([['山坡', 'shān pō'], ['清凉', 'qīng liáng']])); assert.deepEqual(st.queue, [{ w: '山坡', l: '1' }, { w: '清凉', l: 'my-1' }], '不选「早晨」了');
+  sync(st, art([['早晨', 'zǎo chén'], ['山坡', 'shān pō'], ['清凉', 'qīng liáng']])); assert.deepEqual(st.queue[0], { w: '早晨', l: '2', by: 'my-1' });
+  sync(st, []); assert.deepEqual(st.queue, [{ w: '山坡', l: '1' }], '课文删了：它排进来的都撤掉，本来就在排队的「山坡」还在'); assert.deepEqual(st.my, []);
+  // 学过的不撤，照样复习
+  const two = fresh(); sync(two, art([['早晨', 'zǎo chén']])); two.groups = [{ id: 'g1', date: '2026-12-23', l: '2', ls: ['2'], ws: ['早晨'], stage: 0, last: '2026-12-23', due: '2026-12-24', hist: [] }]; two.queue = [];
+  sync(two, []); assert.deepEqual(two.groups[0].ws, ['早晨']); assert.deepEqual(two.my.map(l => l.words.map(x => x[0])), [['早晨']]);
+});
+
+test('我的课文：页面上接好了——只来拿不改那一份；没有录音用设备自带的中文读；屏幕上写不了的字改成写在本子上', () => {
+  const h = readFileSync(join(root, 'yuwen.html'), 'utf8');
+  assert.match(h, /YW\.syncMy\(st, myArts\(\), BOOK\)/); assert.match(h, /localStorage\.getItem\('dazi-v1'\)/); assert.doesNotMatch(h, /setItem\('dazi-v1'/);
+  assert.match(h, /if \(!WORDSET\.has\(w\) && CAN_TTS\) return \{ w, srcs: \[\], tts \}/); assert.match(h, /lang: 'zh-CN'/);
+  assert.match(h, /noStroke \? 'paper' : s\.write/); assert.match(h, /\/\^#\(my-\\d\+\)\$\/\.exec\(location\.hash\)/);
+  assert.match(h, /if \(!S\) \{ loadMan\(\); syncMy\(\);/, '从收集箱回来就拿一次');
+});

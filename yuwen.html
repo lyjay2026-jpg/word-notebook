@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="38380b0a">
+<meta name="ver" content="35a86f16">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -266,7 +266,7 @@ details.grp[open] summary{margin-bottom:4px}
 
 <script src="js/fresh.js?v=35dfe996"></script>
 <script src="vendor/hanzi-writer.min.js?v=17b11a1e"></script>
-<script src="js/yuwen-core.js?v=b72038c2"></script>
+<script src="js/yuwen-core.js?v=836c6cce"></script>
 <script src="js/cheer.js?v=0954f254"></script>
 <script src="js/sound.js?v=00484c7d"></script>
 <script src="js/voice.js?v=28bbb680"></script>
@@ -332,8 +332,23 @@ const dayZh = d => d ? Number(d.slice(5, 7)) + '月' + Number(d.slice(8, 10)) + 
 const FROM_ZH = { new: '新词 · ', rev: '复习 · ', err: '错词 · ', sel: '' };
 const runLabel = o => `${FROM_ZH[o.from]}${o.mode === 'listen' ? '听写' : '看拼音写词语'} · ${o.write === 'paper' ? '本子上' : '屏幕田字格'} · ${o.phase === 'check' ? `写完了，还没对答案` : o.phase === 'look' ? '还没开始写' : `写到第 ${o.i + 1}/${o.list.length} 个`}`;
 
-let DATA = null, LES = {};
+let DATA = null, LES = {}, BOOK = null;   // BOOK：课本的词语表；DATA：后面接上了「我的课文」（家长在收集箱里加的课文、点出来的词）
 const lesName = id => (LES[id] ? LES[id].name : '');
+/* 我的课文：课文和选的词存在打字练习那一份里（dazi-v1），这里只来拿（规矩在 js/yuwen-core.js 的 syncMy）。
+   打开页面、从别的页面回来时各拿一次：新选的词排到待学最前面，课文删了的，还没学的撤掉 */
+const myArts = () => { try { const d = JSON.parse(localStorage.getItem('dazi-v1')); return d == null ? [] : Array.isArray(d.arts) ? d.arts : null; } catch (e) { return null; } };
+function useData() {
+  DATA = YW.withMy(BOOK, st.my); LES = {}; DATA.lessons.forEach(l => { LES[l.id] = l; });
+  const all = new Set(YW.allWords(DATA).map(x => x.w));
+  st.sel = st.sel.filter(id => LES[id]);
+  st.queue = st.queue.filter(x => x && all.has(x.w) && LES[x.l]);
+}
+function syncMy() {
+  if (!BOOK) return 0;
+  const r = YW.syncMy(st, myArts(), BOOK);
+  if (r.changed) { st.my = r.my; st.queue = r.queue; useData(); save(); }
+  return r.added;
+}
 
 /* ================= 朗读 =================
    默认：audio/ 里提前生成好的音频（腾讯云语音合成「智兰」按课本拼音读的女声，前后留了空白；怎么生成的见 tools/voice/README.md），
@@ -370,11 +385,13 @@ const recs = w => (WORDSET.has(w) ? YW.recSrcs(MAN, w).map(x => ({ ...x, pre: tr
 const recUrl = w => (recs(w)[0] || { url: '' }).url;
 // 这个词先放哪个、放不出来换哪个
 function sayItem(w) {
+  const tts = { text: w, lang: 'zh-CN', rate: .7, voice: zhVoice };
+  if (!WORDSET.has(w) && CAN_TTS) return { w, srcs: [], tts };   // 我的课文里的词：没有录音，用设备自带的中文读
   const rec = recs(w);
   const yd = { k: '有道', url: 'https://dict.youdao.com/dictvoice?le=zh&audio=' + encodeURIComponent(w),
     done: ok => { if (ok) { ydFail = 0; return; } ydBad.add(w); if (++ydFail >= 3) ydOffUntil = Date.now() + 3e4; } };   // 有道连着失败几次，多半是网不好，歇 30 秒再试
   const rest = (rec.length || CAN_TTS) && (ydBad.has(w) || Date.now() < ydOffUntil);
-  return { w, srcs: (st.settings.voice === 'yd' ? [rest ? null : yd, ...rec] : rec.length ? rec : [rest ? null : yd]).filter(Boolean), tts: { text: w, lang: 'zh-CN', rate: .7, voice: zhVoice } };
+  return { w, srcs: (st.settings.voice === 'yd' ? [rest ? null : yd, ...rec] : rec.length ? rec : [rest ? null : yd]).filter(Boolean), tts };
 }
 function speaking(on) { document.querySelectorAll('.spk').forEach(b => b.classList.toggle('on', on)); }
 function stopSpeak() { speaking(false); if (self.VOICE) VOICE.stop(); }
@@ -441,7 +458,7 @@ function vHome() {
   if (!canSave) h += `<div class="warn">这个浏览器现在存不了进度（可能开了无痕模式）。换成普通模式再用，不然关掉就没了。</div>`;
   if (run) h += `<div class="card resume"><div class="task"><div class="ic">📌</div><div class="tx"><div class="t-title">上次没写完</div><div class="t-sub">${esc(runLabel(run))}${run.day && run.day !== today() ? '（' + dayZh(run.day) + '）' : ''}</div></div></div><div class="row" style="margin-top:12px"><button class="btn pri" style="flex:1" data-a="resume">接着写</button><button class="btn sm" data-a="dropRun">不要了</button></div></div>`;
   if (has) h += todayHtml(YW.tasks(st, DATA, today()), !!run);
-  if (!st.queue.length && (!has || YW.unlearned(DATA, st).length)) h += setupHtml(has);   // 第一次打开，或者待学的空了
+  if (!st.queue.length && (!has || YW.unlearned(BOOK, st).length)) h += setupHtml(has);   // 第一次打开，或者待学的空了
   h += `<div class="card"><h3>怎么写</h3>
     <div class="ol">方式</div><div class="seg">${segBtn('mode', 'listen', '🔊 听写')}${segBtn('mode', 'pinyin', '🔤 看拼音写词语')}</div>
     <div class="ol">写在哪</div><div class="seg">${segBtn('write', 'paper', '✏️ 本子上')}${segBtn('write', 'screen', '👆 屏幕田字格')}</div>
@@ -453,21 +470,22 @@ function vHome() {
 
 /* 第一次打开、待学的空了：家长选一下从第几课开始，后面的课就全部按课本顺序排好 */
 let from0 = '';
-const fromId = () => from0 || YW.nextLesson(DATA, st) || DATA.lessons[0].id;
-const noNew = () => YW.unlearned(DATA, st).length > 0 && !YW.setup(DATA, st, fromId(), today()).queue.length;   // 从这一课往后没有新词了：不让点
+const fromId = () => from0 || YW.nextLesson(BOOK, st) || BOOK.lessons[0].id;   // 这里只排课本的课；我的课文选好词就自己排在最前面了
+const noNew = () => YW.unlearned(BOOK, st).length > 0 && YW.setup(BOOK, st, fromId(), today()).queue.length === st.queue.length;   // 从这一课往后没有新词了：不让点
 function fromTip() {
-  const r = YW.setup(DATA, st, fromId(), today()), n = r.queue.length, old = r.groups.slice(st.groups.length).reduce((k, g) => k + g.ws.length, 0), days = Math.ceil(n / st.settings.perDay) - (YW.learnedOn(st, today()) ? 0 : 1);   // days：最后一组在几天后；今天学过新词的，从明天起
+  const r = YW.setup(BOOK, st, fromId(), today()), n = r.queue.length, old = r.groups.slice(st.groups.length).reduce((k, g) => k + g.ws.length, 0), days = Math.ceil(n / st.settings.perDay) - (YW.learnedOn(st, today()) ? 0 : 1);   // days：最后一组在几天后；今天学过新词的，从明天起
   if (noNew()) return '从这一课往后都学过了，选前面一点的课。';
-  return `一共 ${n} 个新词，每天 ${st.settings.perDay} 个，${Math.ceil(n / st.settings.perDay)} 天学完（${dayZh(YW.addDays(today(), days))}）。${n >= YW.unlearned(DATA, st).length ? '' : '前面的课不排，想补可以到「词表」里加。'}${old ? `错词本里的 ${old} 个词练过了，不算新词，明天起直接进复习。` : ''}`;
+  return `一共 ${n} 个新词，每天 ${st.settings.perDay} 个，${Math.ceil(n / st.settings.perDay)} 天学完（${dayZh(YW.addDays(today(), days))}）。${n >= YW.unlearned(BOOK, st).length ? '' : '前面的课不排，想补可以到「词表」里加。'}${old ? `错词本里的 ${old} 个词练过了，不算新词，明天起直接进复习。` : ''}`;
 }
 function setupHtml(more) {
-  return `<div class="card ob"><h3>${more ? '新词用完了，接着排' : '每天自动安排'}</h3><p class="tip">每天自动发 ${st.settings.perDay} 个新词，学过的词到日子自动回来复习。</p><label class="ol" for="from">按课本顺序，从哪一课开始</label><select id="from">${DATA.lessons.map(l => `<option value="${esc(l.id)}"${l.id === fromId() ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select><p class="tip" id="fromtip" style="margin:8px 0 14px">${fromTip()}</p><div class="row"><button class="btn big pri" data-a="setup"${noNew() ? ' disabled' : ''}>确认，全部排好</button></div></div>`;
+  return `<div class="card ob"><h3>${more ? '新词用完了，接着排' : '每天自动安排'}</h3><p class="tip">每天自动发 ${st.settings.perDay} 个新词，学过的词到日子自动回来复习。</p><label class="ol" for="from">按课本顺序，从哪一课开始</label><select id="from">${BOOK.lessons.map(l => `<option value="${esc(l.id)}"${l.id === fromId() ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select><p class="tip" id="fromtip" style="margin:8px 0 14px">${fromTip()}</p><div class="row"><button class="btn big pri" data-a="setup"${noNew() ? ' disabled' : ''}>确认，全部排好</button></div></div>`;
 }
 
 /* 每天的安排：该复习的组、该加练的错词、今天的新词（规则在 js/yuwen-core.js，和背单词一样）。
    一个「开始」按顺序做下去，做完一项，结果页上直接接下一项 */
 const hasPlan = () => st.queue.length > 0 || st.groups.length > 0;
-const lesLabel = ls => ls.map(id => (id[0] === 'y' ? '语文园地' : `第 ${id} 课`)).join('、');
+const isMy = id => /^my-/.test(id);
+const lesLabel = ls => ls.map(id => (isMy(id) ? lesName(id) || '我的课文' : id[0] === 'y' ? '语文园地' : `第 ${id} 课`)).join('、');
 const cShort = c => lesLabel(c.ls);
 const grpName = g => (g.old ? '以前练过的词' : lesLabel(YW.lesOf(g)));
 const stepZh = x => x.k === 'rev' ? `复习 ${x.n} 个` : x.k === 'err' ? `错词加练 ${x.n} 个` : `今天的新词 ${x.n} 个`;
@@ -546,15 +564,15 @@ function vErr() {
 
 /* 家长试听：按课听一遍，读音不对的记下来，复制成一张清单 */
 const badBtn = w => { const on = st.badSnd.includes(w); return `<button class="mk ${on ? 'bad' : ''}" data-a="badSnd" data-w="${esc(w)}" aria-pressed="${on}">${on ? '✗ 读音不对' : '读音不对'}</button>`; };
-const sndText = () => YW.sndReport(DATA, st.badSnd, st.settings.voice === 'yd' ? '有道' : '标准女声', today());
+const sndText = () => YW.sndReport(BOOK, st.badSnd, st.settings.voice === 'yd' ? '有道' : '标准女声', today());
 const sndTop = () => (st.badSnd.length ? `<div class="lh"><h3>记下了 ${st.badSnd.length} 个</h3><button class="btn ghost sm" data-a="clearSnd">清空</button></div><div class="row" style="margin-top:10px"><button class="btn pri" data-a="copySnd">复制清单</button></div><textarea id="sndtxt" readonly hidden rows="5" aria-label="读音不对的清单"></textarea>` : '<p class="tip">听到不对的，点一下旁边的「读音不对」。听完在这里复制清单。</p>');
 const sndN = l => { const n = l.words.filter(([w]) => st.badSnd.includes(w)).length; return n ? `<span class="no">✗ ${n}</span>` : ''; };
 function vSnd() {
-  return `<button class="back" data-a="tab" data-v="set">‹ 设置</button><h2 class="pg" style="margin-top:8px">试听全部词语</h2><div class="card" id="sndtop">${sndTop()}</div>` + DATA.lessons.map(l =>
+  return `<button class="back" data-a="tab" data-v="set">‹ 设置</button><h2 class="pg" style="margin-top:8px">试听全部词语</h2><div class="card" id="sndtop">${sndTop()}</div>` + BOOK.lessons.map(l =>
     `<details class="card grp" data-l="snd-${esc(l.id)}"${openL.has('snd-' + l.id) ? ' open' : ''}><summary><b>${esc(l.name)}</b><span class="m">${l.words.length} 个词</span><span class="sp"></span><span data-sn="${esc(l.id)}">${sndN(l)}</span></summary>${l.words.map(([w, py]) =>
       `<div class="wrow"><button class="say" data-a="say" data-w="${esc(w)}" aria-label="读 ${esc(w)}">${SPK}</button><div class="zw"><b>${esc(w)}</b><span class="m">${esc(py)}</span></div>${badBtn(w)}</div>`).join('')}</details>`).join('');
 }
-const paintSndList = () => { $('#sndtop').innerHTML = sndTop(); DATA.lessons.forEach(l => { const e = document.querySelector(`[data-sn="${l.id}"]`); if (e) e.innerHTML = sndN(l); }); };
+const paintSndList = () => { $('#sndtop').innerHTML = sndTop(); BOOK.lessons.forEach(l => { const e = document.querySelector(`[data-sn="${l.id}"]`); if (e) e.innerHTML = sndN(l); }); };
 
 function vList() {
   const inQ = new Set(st.queue.map(x => x.w)), old = new Set(st.groups.flatMap(g => g.ws)), total = YW.allWords(DATA).length, days = YW.plan(st).length;
@@ -563,6 +581,7 @@ function vList() {
   const n = selWords().length, all = DATA.lessons.length === st.sel.length;
   h += `<details class="card grp free" data-l="free"${openL.has('free') ? ' open' : ''}><summary><b>自己选课听写</b><span class="m">不影响每天的安排</span></summary><div class="lh" style="margin-top:8px"><span class="m">可以多选</span><button class="btn sm" data-a="selAll">${all ? '全不选' : '全选'}</button></div><div class="lgrid">${DATA.lessons.map(l => {
     const on = st.sel.includes(l.id), y = l.id[0] === 'y';
+    if (l.my) return `<button class="les ${on ? 'on' : ''}" data-a="les" data-id="${esc(l.id)}" aria-pressed="${on}"><b>${esc(l.name.replace('我的课文 · ', ''))}</b><span>我的课文 · ${l.words.length} 个</span></button>`;
     return `<button class="les ${on ? 'on' : ''}" data-a="les" data-id="${esc(l.id)}" aria-pressed="${on}"><b>${y ? '语文园地' : '第 ' + esc(l.id) + ' 课'}</b><span>${y ? esc(l.id.slice(1)) + '课后 · ' + l.words.length + '个' : l.words.length + ' 个词'}</span></button>`;
   }).join('')}</div><div class="row" style="margin-top:14px"><button class="btn big pri" data-a="go" ${n ? '' : 'disabled'}>${n ? `开始${st.settings.mode === 'listen' ? '听写' : '默写'}（${n} 个词）` : '先在上面选课'}</button></div></details>`;
   h += DATA.lessons.map(l => {
@@ -604,17 +623,29 @@ function vSet() {
 }
 
 /* ================= 听写 ================= */
-let S = null, writer = null;
+let S = null, writer = null, STROKE = new Set();   // STROKE：有笔顺文件的字（课本词语表里的字）
 const chars = x => YW.charsIn(x.w);
+/* 收集箱里点「语文听写」过来的：yuwen.html#my-3。先问一句（iPad 要点一下屏幕才准出声），再把这篇课文选的词当新词学：
+   先看一遍、听写、对答案，然后排进复习。一次最多学「每天新词」那么多，剩下的照每天的安排来 */
+async function openMy(id) {
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+  const l = (st.my || []).find(x => x.id === id);
+  if (!l) return toast('这篇课文还没有选要听写的词');
+  const inQ = new Set(st.queue.map(q => q.w)), list = wordsOf(l.words.map(x => x[0])).filter(x => inQ.has(x.w)), now = list.slice(0, st.settings.perDay);
+  if (!now.length) return toast('这篇课文的词都学过了，到日子会自己回来复习');
+  if (!(await ask(`「${YW.myName(l.name)}」有 ${list.length} 个新词${list.length > now.length ? `，先学前 ${now.length} 个，剩下的每天自动安排` : ''}。现在开始吗？`, '开始', '先不'))) return;
+  startRun(now, 'new', { phase: 'look' });
+}
 
 async function startRun(list, from, extra) {
   if (!list.length) return toast('没有要写的词');
   const old = loadRun();
   if (old && !(await ask(`上次还有一轮没写完（${runLabel(old)}）。不要那一轮了，开始新的吗？`, '开始新的', '先不'))) return;
   clearRun();
-  const s = st.settings;
-  S = Object.assign({ list: list.slice(), i: 0, from, mode: s.mode, write: s.write, res: [], phase: 'q', tok: 0, day: today() }, extra);
+  const s = st.settings, noStroke = s.write === 'screen' && list.some(x => chars(x).some(c => !STROKE.has(c)));   // 我的课文里的字，有的没有笔顺：这一轮写在本子上
+  S = Object.assign({ list: list.slice(), i: 0, from, mode: s.mode, write: noStroke ? 'paper' : s.write, res: [], phase: 'q', tok: 0, day: today() }, extra);
   openSes();
+  if (noStroke) toast('这几个词里有屏幕上还写不了的字，这一轮写在本子上');
   if (S.phase === 'look') return renderLook();
   mixUp(); prep(showWord);
 }
@@ -904,7 +935,7 @@ const A = {
   },
   nextStep() { closeSes(true); A.goDay(); },   // 接着用同一条返回记录
   setup() {
-    const r = YW.setup(DATA, st, fromId(), today());
+    const r = YW.setup(BOOK, st, fromId(), today());
     st.queue = r.queue; st.groups = r.groups; st.seq = r.seq; from0 = ''; save(); render(true);
   },
   lookOk() { stopSpeak(); S.phase = 'q'; mixUp(); prep(showWord); },
@@ -935,7 +966,7 @@ const A = {
   },
   async reset() {
     if (!(await ask('清空语文听写的安排、错词本、星星和记录？背单词不受影响。这个操作不能恢复。', '清空', '不了', true))) return;
-    const keep = st.settings; st = DEF(); st.settings = keep; save(); clearRun(); render(true); toast('已清空');
+    const keep = st.settings; st = DEF(); st.settings = keep; save(); clearRun(); useData(); syncMy(); render(true); toast('已清空');
   },
   // 听写界面
   replay() { stopAuto(); if (S.mute) S.paused = false; sayThen(S.list[S.i].w, 1); },   // 再听一遍：倒数重新开始
@@ -984,7 +1015,7 @@ document.addEventListener('keydown', e => {
   const b = $('#ses .s-primary'); if (b) { e.preventDefault(); b.click(); }
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { if (!S) { loadMan(); if (view !== 'set') render(); } return; }   // 隔天再打开：换成今天的任务；录音换了新的，也跟着换
+  if (!document.hidden) { if (!S) { loadMan(); syncMy(); if (view !== 'set') render(); } return; }   // 隔天再打开：换成今天的任务；录音换了新的，也跟着换；收集箱里新选的词也拿过来
   stopSpeak();
   if (!S || S.phase !== 'q' || S.prep) return;
   if (autoOn()) { S.cut = S.cut || !!S.reading; S.paused = true; S.reading = false; stopAuto(); paintAuto(); }   // 切出去或锁屏：倒数停住，回来点「接着」；正读着的词（cut）会重读一遍
@@ -1018,15 +1049,14 @@ if (typeof HanziWriter === 'undefined' || typeof YW === 'undefined' || typeof VO
   // 等一下录音清单，最多 3 秒；拿不到也照样用，按老办法用文件名
   const man = Promise.race([loadMan(), new Promise(r => setTimeout(r, 3000))]);
   fetch('data/yuwen-g3-shang-ciyu.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => man.then(() => d)).then(d => {
-    DATA = d; LES = {}; d.lessons.forEach(l => { LES[l.id] = l; });
-    WORDSET = new Set(YW.allWords(d).map(x => x.w));
+    BOOK = d; WORDSET = new Set(YW.allWords(d).map(x => x.w)); STROKE = new Set(YW.charsOf(d));
     if (!['tt', 'yd'].includes(st.settings.voice)) st.settings.voice = 'tt';   // 以前选了「手机自带」的，换回录音
     st.badSnd = Array.isArray(st.badSnd) ? st.badSnd.filter(w => WORDSET.has(w)) : [];
-    st.sel = st.sel.filter(id => LES[id]);
-    st.queue = st.queue.filter(x => x && WORDSET.has(x.w) && LES[x.l]);
+    useData(); syncMy();
     st.settings.perDay = YW.numIn(st.settings.perDay, YW.PER[0], YW.PER[1]) || 10;
     if (!(st.settings.intervals = YW.parseIntervals(st.settings.intervals)).length) st.settings.intervals = YW.OFF.slice();
     render();
+    const go = /^#(my-\d+)$/.exec(location.hash); if (go) openMy(go[1]);
   }).catch(() => {
     $('#app').innerHTML = '<div class="warn">词语表没打开。检查一下网络再刷新。（直接双击打开文件也不行，要用网址打开。）</div>';
   });

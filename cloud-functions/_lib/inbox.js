@@ -1,28 +1,31 @@
-/* 收集箱的后端。家里交照片、提意见（FAMILY_KEY），我看照片、改进度、回复、删除（ADMIN_KEY）。
+/* 收集箱的后端。家里交照片、提意见不用口令，交过的只能凭那一条的编号（猜不到的随机串）取回进度和回复；
+   看全部、看照片、改进度、回复、删除都要 ADMIN_KEY。
    Blob 里放的东西：
      photos/{id}/{n}.jpg            照片
      items/{日期}/{id}.json         一条记录（照片都传齐了才写）
      quota/{日期}/photo/{id}/{n}    哪天传了哪张：数每天的限量，也用来找传到一半没交的照片
      quota/{日期}/item/{id}         哪天交了哪条
+     rate/{网络地址的哈希}/{时刻}-{id}  这个网络地址什么时候交了哪条：数每小时的限量（不存地址本身）
      meta/news.json、meta/clean.json  上次有新进度的时间、上次自动清理的日期
    Blob 没有「不存在才写」（SDK 注明 onlyIfNew 不起作用），所以不用计数器：
    先记一笔再数笔数，超了就撤掉，同时传也不会超。日期都按上海时间，用服务器的钟。 */
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-export const MAX = { bytes: 1258291, body: 65536, text: 500, perItem: { photo: 9, idea: 3 }, photosDay: 40, itemsDay: 20, photos: 500, page: 50, log: 20 };   // bytes 是 1.2MB
+export const MAX = { bytes: 1258291, body: 65536, text: 500, perItem: { photo: 9, idea: 3 }, photosDay: 40, itemsDay: 20, ipHour: 10, ids: 100, photos: 500, page: 50, log: 20 };   // bytes 是 1.2MB
 export const KINDS = {
   photo: ['归纳纸', '语文课文', '单词、词语', '其他'],
   modules: ['背单词', '英语句子', '语文听写', '计算练习', '周长', '打字练习', '其他'],
   problems: ['没声音', '读得不对', '内容有错', '打不开', '想加东西', '其他']
 };
 export const STATUS = ['new', 'doing', 'done'];
-const DAY = 864e5, KEEP_DONE = 30, KEEP_HALF = 7;
+const DAY = 864e5, HOUR = 36e5, KEEP_DONE = 30, KEEP_HALF = 7;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, DATE = /^\d{4}-\d\d-\d\d$/;
 
 export const dayOf = t => new Date(t + 8 * 36e5).toISOString().slice(0, 10);
 class Stop extends Error { constructor(status, error, msg, more) { super(error); Object.assign(this, { status, out: { error, msg, ...more } }); } }
 const J = (status, o) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const bad = msg => new Stop(400, 'bad', msg || '内容不对');
+const NOKEY = () => J(401, { error: 'key', msg: '口令不对' });
 const sha = s => createHash('sha256').update(String(s)).digest();
 const str = (v, max) => { if (typeof v !== 'string' || v.length > max) throw bad('文字最多 ' + max + ' 个字'); return v; };
 const cut = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -31,19 +34,18 @@ async function each(list, f, n = 10) { const todo = [...list]; await Promise.all
 const posting = new Map();   // 同一条同时交好几次，排着队来
 
 export function makeInbox({ store, env = {}, now = Date.now, log = console.error, fetch: send = fetch }) {
-  // 没填、太短、两个口令一样，都当没有：宁可谁都进不来
-  function roleOf(req) {
-    const got = sha(req.headers.get('X-Key') || ''), F = env.FAMILY_KEY || '', A = env.ADMIN_KEY || '';
-    const f = timingSafeEqual(got, sha(F)), a = timingSafeEqual(got, sha(A));
-    if (F === A) return '';
-    return a && A.length >= 32 ? 'admin' : f && F.length >= 32 ? 'family' : '';
+  // 只认 ADMIN_KEY。没填、太短，或者和以前发给家里的口令一样，都当没有：宁可我自己也进不来
+  function isAdmin(req) {
+    const A = env.ADMIN_KEY || '', a = timingSafeEqual(sha(req.headers.get('X-Key') || ''), sha(A));
+    return a && A.length >= 32 && A !== env.FAMILY_KEY;
   }
-  const wrap = allow => async req => {
+  // allow[方法] = [要不要 ADMIN_KEY, 做什么]。ip：来访者的网络地址，平台给的（EdgeOne 的 context.clientIp）
+  const wrap = allow => async (req, ip) => {
     try {
-      const who = roleOf(req), m = req.method, [need, run] = allow[m] || [];
-      if (!who || (need && !need.includes(who))) return J(401, { error: 'key', msg: '口令不对' });
-      if (!run) return J(405, { error: 'method', msg: '不能这样用' });
-      return await run(req, new URL(req.url).searchParams, who, store());
+      const who = isAdmin(req) ? 'admin' : '', [admin, run] = allow[req.method] || [];
+      if (!run) return who ? J(405, { error: 'method', msg: '不能这样用' }) : NOKEY();
+      if (admin && !who) return NOKEY();
+      return await run(req, new URL(req.url).searchParams, who, store(), String(ip || ''));
     } catch (e) {
       if (e instanceof Stop) return J(e.status, e.out);
       if (e && e.code === 'QUOTA_EXCEEDED') return J(507, { error: 'full', msg: '收集箱满了' });
@@ -69,6 +71,16 @@ export function makeInbox({ store, env = {}, now = Date.now, log = console.error
     await st.set(p + key, '1');
     if ((await keys(st, p)).length <= max) return;
     await st.delete(p + key); throw new Stop(429, 'today', msg);
+  }
+
+  // 同一个网络地址一小时里最多交 MAX.ipHour 条。也是先记一笔再数；拿不到地址的都算在一起
+  async function takeIp(st, ip, id) {
+    const t = now(), p = `rate/${sha(ip).toString('hex').slice(0, 24)}/`, key = p + String(t).padStart(15, '0') + '-' + id;
+    await st.set(key, '1');
+    const mine = await keys(st, p), fresh = mine.filter(k => +k.slice(p.length, p.length + 15) > t - HOUR);
+    await each(mine.filter(k => !fresh.includes(k)), k => st.delete(k));
+    if (fresh.length <= MAX.ipHour) return key;
+    await st.delete(key); throw new Stop(429, 'hour', `这一个小时交了 ${MAX.ipHour} 条了，过一会儿再交`);
   }
 
   async function putPhoto(req, q, who, st) {
@@ -103,18 +115,19 @@ export function makeInbox({ store, env = {}, now = Date.now, log = console.error
     }
     return it;
   }
-  async function post(req, q, who, st) {
+  async function post(req, q, who, st, ip) {
     const it = check(await json(req)), before = posting.get(it.id);
-    const job = (async () => { await (before || Promise.resolve()).catch(() => {}); return save(st, it); })();
+    const job = (async () => { await (before || Promise.resolve()).catch(() => {}); return save(st, it, ip); })();
     posting.set(it.id, job);
     try { return await job; } finally { if (posting.get(it.id) === job) posting.delete(it.id); }
   }
-  async function save(st, it) {
+  async function save(st, it, ip) {
     if ((await find(st, it.id)).length) return J(200, { ok: true });   // 交过了：不写第二条，也不盖掉改过的进度
     const have = new Set(await keys(st, `photos/${it.id}/`)), missing = [];
     for (let n = 1; n <= it.n; n++) if (!have.has(`photos/${it.id}/${n}.jpg`)) missing.push(n);
     if (missing.length) throw new Stop(409, 'missing', '还有照片没传好', { missing });
-    await take(st, 'item', it.id, MAX.itemsDay, `今天交了 ${MAX.itemsDay} 条了，明天再交`);
+    const mark = await takeIp(st, ip, it.id);
+    try { await take(st, 'item', it.id, MAX.itemsDay, `今天交了 ${MAX.itemsDay} 条了，明天再交`); } catch (e) { await st.delete(mark); throw e; }   // 没交成的不占这一小时的名额
     const t = now();
     await st.setJSON(`items/${dayOf(t)}/${it.id}.json`, { ...it, status: 'new', reply: '', at: t, up: t });
     await notify(it.type === 'photo' ? `收到 ${it.n} 张${it.kind}` : '收到 1 条意见');
@@ -129,7 +142,18 @@ export function makeInbox({ store, env = {}, now = Date.now, log = console.error
     } catch (e) { log('inbox notify', (e && e.name) || 'Error'); }
   }
 
+  const show = who => ({ id, type, kind, module, n, note, status, reply, at, up, ...mine }) => ({ id, type, kind, module, n, note, status, reply, at, up, ...(who === 'admin' ? { info: mine.info, gone: mine.gone } : {}) });
+  /* 看列表。没有 ADMIN_KEY 只能带着编号来（?ids=a,b,c），拿回这几条自己交的；编号不对的就是没有，不说为什么。
+     全部列表、?news 只有 ADMIN_KEY 能看 */
   async function list(req, q, who, st) {
+    if (q.has('ids')) {
+      const ids = q.get('ids').split(',').filter(Boolean); if (!ids.length || ids.length > MAX.ids) throw bad(); ids.forEach(idOf);
+      const want = new Set(ids), seen = new Set(), got = [];
+      await clean(st).catch(e => log('inbox clean', (e && (e.code || e.name)) || 'Error'));
+      await each((await keys(st, 'items/')).sort().filter(k => { const id = idIn(k); if (!want.has(id) || seen.has(id)) return false; seen.add(id); return true; }), async k => { const it = await read(st, k); if (it) got.push(it); });
+      return J(200, { items: got.sort((a, b) => b.at - a.at).map(show(who)) });
+    }
+    if (!who) return NOKEY();
     const news = async () => ((await st.get('meta/news.json', { type: 'json' })) || {}).at || 0;
     if (q.has('news')) return J(200, { news: await news() });
     const before = q.get('before'); if (before !== null && !DATE.test(before)) throw bad();
@@ -142,8 +166,7 @@ export function makeInbox({ store, env = {}, now = Date.now, log = console.error
     const got = [];
     await each(pick, async k => { const it = await read(st, k); if (it) got.push(it); });
     got.sort((a, b) => b.at - a.at);
-    const show = ({ id, type, kind, module, n, note, status, reply, at, up, ...mine }) => ({ id, type, kind, module, n, note, status, reply, at, up, ...(who === 'admin' ? { info: mine.info, gone: mine.gone } : {}) });
-    return J(200, { items: got.map(show), more: todo.length ? last : null, news: await news() });
+    return J(200, { items: got.map(show(who)), more: todo.length ? last : null, news: await news() });
   }
   const read = async (st, k) => { try { const it = await st.get(k, { type: 'json' }); return it && it.id === idIn(k) ? it : null; } catch (e) { if (e instanceof SyntaxError) return null; throw e; } };
 
@@ -179,6 +202,7 @@ export function makeInbox({ store, env = {}, now = Date.now, log = console.error
       if (kind === 'photo' && !items.has(id) && !(await find(st, id)).length) await st.delete(`photos/${id}/${n}.jpg`);
       await st.delete(k);
     });
+    await each((await keys(st, 'rate/')).filter(k => +k.split('/')[2].slice(0, 15) < now() - DAY), k => st.delete(k));
     const photos = new Map(); for (const k of await keys(st, 'photos/')) { const id = k.split('/')[1]; photos.set(id, (photos.get(id) || []).concat(k)); }
     await each([...photos.keys()].filter(id => items.has(id)), async id => {
       const k = items.get(id), it = await read(st, k);
@@ -189,7 +213,7 @@ export function makeInbox({ store, env = {}, now = Date.now, log = console.error
   }
 
   return {
-    items: wrap({ GET: [['family', 'admin'], list], POST: [['family'], post], PATCH: [['admin'], patch], DELETE: [['admin'], remove] }),
-    photo: wrap({ PUT: [['family'], putPhoto], GET: [['admin'], getPhoto] })
+    items: wrap({ GET: [false, list], POST: [false, post], PATCH: [true, patch], DELETE: [true, remove] }),
+    photo: wrap({ PUT: [false, putPhoto], GET: [true, getPhoto] })
   };
 }

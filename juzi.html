@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="031466e6">
+<meta name="ver" content="96a99f5f">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -302,7 +302,7 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 <div id="toast" hidden></div>
 
 <script src="js/fresh.js?v=35dfe996"></script>
-<script src="js/juzi-core.js?v=bcf0170c"></script>
+<script src="js/juzi-core.js?v=3f491cbc"></script>
 <script src="js/cheer.js?v=0954f254"></script>
 <script src="js/sound.js?v=00484c7d"></script>
 <script src="js/voice.js?v=28bbb680"></script>
@@ -768,12 +768,32 @@ function syncBook() {
   st.queue.concat(Object.values(st.sents)).forEach(x => { const b = x.sid && BY[x.sid]; if (b && (x.w !== b.w || x.m !== b.m)) { x.w = b.w; x.m = b.m; n++; } });
   if (n) save();
 }
+/* 我的课文：家长在收集箱里加的英文课文。课文和拆好的句子存在打字练习那一份里（dazi-v1），这里只来拿（规矩在 js/juzi-core.js 的 syncMy）。
+   句子表加载好以后、从别的页面回来时各拿一次：每篇单独成一组排到待学最前面；课文删了的，还没学的撤掉 */
+let booked = false;   // 句子表有结果了（加载好了，或者没加载出来）：这以后才拿，课本里有的句子才配得上录音
+const myArts = () => { try { const d = JSON.parse(localStorage.getItem('dazi-v1')); return d == null ? [] : Array.isArray(d.arts) ? d.arts : null; } catch (e) { return null; } };
+function syncMy() {
+  if (!booked) return 0;
+  const r = JZ.syncMy(st, myArts(), BOOK.length ? bookMatch : null);
+  if (r.changed) { st.queue = r.queue; st.my = r.my; st.sents = r.sents; st.seq = r.seq; save(); }
+  return r.added;
+}
+/* 收集箱里点「英语句子」过来的：juzi.html#my-3。先问一句（iPad 要点一下屏幕才准出声），再学这篇课文的第一组新句子 */
+async function openMy(id) {
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+  const c = plan().find(x => st.queue[x.s].kw === id), all = st.queue.filter(q => q.kw === id).length;
+  if (!c) return toast(st.my && st.my[id] ? '这篇课文的句子都学过了，到日子会自己回来复习' : '这篇课文还没有放进句库');
+  if (!(await ask(`「${c.u}」有 ${all} 句新句子${all > c.n ? `，先学前 ${c.n} 句，剩下的每天自动安排` : ''}。现在开始吗？`, '开始', '先不'))) return;
+  begin({ kind: 'new', items: st.queue.slice(c.s, c.s + c.n).map(pick) });
+}
+let goMy = (/^#(my-\d+)$/.exec(location.hash) || [])[1];
 function loadBook() {
   bookErr = false;
+  const done = () => { booked = true; syncMy(); if (!S) render(); if (goMy && !S) { const id = goMy; goMy = ''; openMy(id); } };
   fetch('data/english-3a-juzi.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     BOOK = JZ.sections(d); BY = {}; BOOK.forEach(b => b.list.forEach(x => { BY[x.sid] = x; }));
-    syncBook(); if (!S) render();
-  }).catch(() => { bookErr = true; if (!S) render(); });
+    syncBook();
+  }).catch(() => { bookErr = true; }).then(done);
 }
 
 /* ================= 默写 / 学习流程 ================= */
@@ -825,7 +845,7 @@ window.addEventListener('popstate', () => {
   pushSesState();   // 先留在原地，等回答
   askQuit();
 });
-const pick = x => Object.assign({ id: x.id, w: x.w, m: x.m }, x.sid ? { sid: x.sid } : {}, x.u ? { u: x.u } : {});
+const pick = x => Object.assign({ id: x.id, w: x.w, m: x.m }, x.sid ? { sid: x.sid } : {}, x.u ? { u: x.u } : {}, x.kw ? { kw: x.kw } : {});   // kw：是哪篇「我的课文」里的
 function startNew() { const c = plan()[0]; if (!c) return; begin({ kind: 'new', items: st.queue.slice(c.s, c.s + c.n).map(pick) }); }
 function startReview(gid) {
   const g = st.groups.find(x => x.id === gid); if (!g) return;
@@ -844,8 +864,8 @@ function showLearn() { S.phase = 'learn'; S.cur = S.li; S.typed = ''; S.shift = 
 function learnNext() { S.li++; if (S.li >= S.items.length) { S.phase = 'ready'; drawSes(); } else showLearn(); }
 function initTest() {
   const idx = S.items.map((_, i) => i);
-  // 范文的句子按原来的顺序默，连起来就是一段话；别的打乱顺序
-  S.q = S.items.every(x => / 范文$/.test(x.u || '')) ? idx : shuffle(idx);
+  // 范文、我的课文的句子按原来的顺序默，连起来就是一段话；别的打乱顺序
+  S.q = S.items.every(x => / 范文$/.test(x.u || '') || x.kw) ? idx : shuffle(idx);
   if (S.mode === 'paper') { S.phase = 'paper'; S.pi = 0; drawSes(); paperSay(); }
   else { S.phase = 'test'; nextQ(); }
 }
@@ -913,7 +933,7 @@ function finish() {
     const u = S.items[0].u && S.items.every(x => x.u === S.items[0].u) ? S.items[0].u : '';
     g = { id: 'g' + (st.seq++), date: t, wids: S.items.map(x => x.id), stage: 0, last: t, due: null, hist: [{ d: t, r: right, n: total }], u };
     g.due = nextDue(g); st.groups.push(g);
-    S.items.forEach(it => { st.sents[it.id] = Object.assign({ w: it.w, m: it.m, gid: g.id, right: 0, wrong: 0, err: null, last: t, u: it.u || '' }, it.sid ? { sid: it.sid } : {}); });
+    S.items.forEach(it => { st.sents[it.id] = Object.assign({ w: it.w, m: it.m, gid: g.id, right: 0, wrong: 0, err: null, last: t, u: it.u || '' }, it.sid ? { sid: it.sid } : {}, it.kw ? { kw: it.kw } : {}); });
   } else if (S.kind === 'review') {
     g = st.groups.find(x => x.id === S.gid);
     if (g) { g.hist.push({ d: t, r: right, n: total }); g.stage++; g.last = t; g.due = nextDue(g); }
@@ -1185,7 +1205,7 @@ document.addEventListener('visibilitychange', () => {
     else if (self.VOICE && VOICE.lost()) { S.cut = true; S.reading = false; }   // 不自动报的：回来显示「再读一遍」
     S.load = false; paintSnd(); return;
   }
-  if (!S) render();
+  if (!S) { syncMy(); render(); }   // 收集箱里新加的课文也拿过来
 });
 
 render();
