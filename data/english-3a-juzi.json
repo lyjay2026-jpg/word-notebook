@@ -35,8 +35,8 @@
         { "en": "I'm good at English.", "zh": "我擅长英语。", "core": true, "alt": ["I am good at English."] },
         { "en": "You are good at running.", "zh": "你擅长跑步。", "core": true },
         { "en": "You are good at helping your classmates.", "zh": "你很会帮助同学。", "core": true },
-        { "en": "He is good at running.", "zh": "他擅长跑步。", "core": true },
-        { "en": "She is good at telling stories.", "zh": "她擅长讲故事。", "core": true },
+        { "en": "He is good at running.", "zh": "他擅长跑步。", "who": "男孩", "core": true },
+        { "en": "She is good at telling stories.", "zh": "她擅长讲故事。", "who": "女孩", "core": true },
         { "en": "What's wrong?", "zh": "怎么了？", "core": true },
         { "en": "It doesn't matter.", "zh": "没关系。", "core": true },
         { "en": "It's cool!", "zh": "真酷！", "core": true },
@@ -46,7 +46,7 @@
         { "en": "Hello! I'm Shenshen.", "zh": "你好！我是 Shenshen。" },
         { "en": "I'm good at telling stories.", "zh": "我擅长讲故事。" },
         { "en": "My friend Xiaopu is good at playing football.", "zh": "我的朋友 Xiaopu 擅长踢足球。" },
-        { "en": "He is good at singing too.", "zh": "他也擅长唱歌。" },
+        { "en": "He is good at singing too.", "zh": "他也擅长唱歌。", "who": "男孩" },
         { "en": "I'm proud of Xiaopu.", "zh": "我为 Xiaopu 骄傲。" },
         { "en": "I'm proud of myself.", "zh": "我为自己骄傲。" }
       ]
@@ -161,11 +161,11 @@
       ],
       "essay": [
         { "en": "In my group, Xiaopu likes playing football.", "zh": "在我们小组里，Xiaopu 喜欢踢足球。" },
-        { "en": "His dream job is a football player.", "zh": "他梦想当一名足球运动员。" },
+        { "en": "His dream job is a football player.", "zh": "他梦想当一名足球运动员。", "who": "男孩" },
         { "en": "Yaoyao likes singing.", "zh": "Yaoyao 喜欢唱歌。" },
-        { "en": "Her dream job is a singer.", "zh": "她梦想当一名歌手。" },
+        { "en": "Her dream job is a singer.", "zh": "她梦想当一名歌手。", "who": "女孩" },
         { "en": "Minmin likes cooking.", "zh": "Minmin 喜欢做饭。" },
-        { "en": "His dream job is a chef.", "zh": "他梦想当一名厨师。" }
+        { "en": "His dream job is a chef.", "zh": "他梦想当一名厨师。", "who": "男孩" }
       ]
     },
     {
@@ -180,7 +180,7 @@
         { "en": "Excuse me, how can you get to the library?", "zh": "请问，去图书馆怎么走？", "core": true },
         { "en": "Here we are.", "zh": "我们到了。", "core": true },
         { "en": "We are lost.", "zh": "我们迷路了。", "core": true },
-        { "en": "Let me call her.", "zh": "我来给她打电话。", "core": true },
+        { "en": "Let me call her.", "zh": "我来给她打电话。", "who": "女孩", "core": true },
         { "en": "Let's ask the man over there for help.", "zh": "我们请那边那位先生帮忙吧。" },
         { "en": "Let's just stay here and wait for Mum.", "zh": "我们就待在这里等妈妈吧。", "tip": "这里的 Mum 当称呼用，M 大写" },
         { "en": "Would you please call our mum?", "zh": "您能给我们的妈妈打个电话吗？", "core": true, "tip": "our mum 前面有 our，mum 小写" }

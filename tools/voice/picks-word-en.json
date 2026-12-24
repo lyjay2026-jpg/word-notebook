@@ -1,0 +1,2530 @@
+{
+ "p1-1": {
+  "say": "a new start",
+  "voice": "jenny",
+  "slow": 2.3,
+  "sec": 1.41,
+  "heard": "a new start",
+  "sure": -0.33
+ },
+ "p1-2": {
+  "say": "make a goal leaf",
+  "voice": "jenny",
+  "slow": 2.4,
+  "sec": 1.82,
+  "heard": "Make a goal leaf.",
+  "sure": -0.32
+ },
+ "p1-3": {
+  "say": "my goal",
+  "voice": "cori",
+  "slow": 1.81,
+  "sec": 0.95,
+  "heard": "My goal.",
+  "sure": -0.33
+ },
+ "p1-4": {
+  "say": "Minmin's goal",
+  "voice": "bf_vale",
+  "slow": 1.5,
+  "sec": 1.33,
+  "heard": "Min-min's goal.",
+  "sure": -0.48
+ },
+ "p1-5": {
+  "say": "want to",
+  "voice": "cori",
+  "slow": 1.73,
+  "sec": 1.08,
+  "heard": "Want to.",
+  "sure": -0.44
+ },
+ "p1-6": {
+  "say": "time for",
+  "voice": "jenny",
+  "slow": 2.33,
+  "sec": 1.03,
+  "heard": "Time for...",
+  "sure": -0.16
+ },
+ "p1-7": {
+  "say": "study hard",
+  "voice": "jenny",
+  "slow": 1.4,
+  "sec": 1.08,
+  "heard": "study hard",
+  "sure": -0.13
+ },
+ "p1-8": {
+  "say": "play hard",
+  "voice": "jenny",
+  "slow": 1.69,
+  "sec": 0.97,
+  "heard": "play hard",
+  "sure": -0.27
+ },
+ "p1-9": {
+  "say": "meet my classmates and teachers",
+  "voice": "jenny",
+  "slow": 1.54,
+  "sec": 2.5,
+  "heard": "Meet my classmates and teachers.",
+  "sure": -0.08
+ },
+ "p1-10": {
+  "say": "set a goal",
+  "voice": "cori",
+  "slow": 2.15,
+  "sec": 1.36,
+  "heard": "set a goal",
+  "sure": -0.26
+ },
+ "p1-11": {
+  "say": "be a good football player",
+  "voice": "jenny",
+  "slow": 2.03,
+  "sec": 2.29,
+  "heard": "Be a good football player.",
+  "sure": -0.2
+ },
+ "p1-12": {
+  "say": "try to meet it",
+  "voice": "af_sol",
+  "slow": 1.9,
+  "sec": 1.92,
+  "heard": "Try to meet it.",
+  "sure": -0.25
+ },
+ "p1-13": {
+  "say": "make a plan and follow it",
+  "voice": "jenny",
+  "slow": 2.33,
+  "sec": 2.79,
+  "heard": "Make a plan and follow it.",
+  "sure": -0.04
+ },
+ "p1-14": {
+  "say": "play well",
+  "voice": "cori",
+  "slow": 1.53,
+  "sec": 0.9,
+  "heard": "Play well.",
+  "sure": -0.16
+ },
+ "p2-1": {
+  "say": "be proud of",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 1.38,
+  "heard": "Be proud of.",
+  "sure": -0.16
+ },
+ "p2-2": {
+  "say": "be good at",
+  "voice": "cori",
+  "slow": 2.8,
+  "sec": 1.43,
+  "heard": "Be good at.",
+  "sure": -0.16
+ },
+ "p2-3": {
+  "say": "be good at running",
+  "voice": "isabella",
+  "slow": 1.68,
+  "sec": 2.21,
+  "heard": "Be good at running.",
+  "sure": -0.12
+ },
+ "p2-4": {
+  "say": "can run fast",
+  "voice": "jenny",
+  "slow": 1.84,
+  "sec": 1.5,
+  "heard": "can run fast",
+  "sure": -0.19
+ },
+ "p2-5": {
+  "say": "tell a story",
+  "voice": "jenny",
+  "slow": 2.14,
+  "sec": 1.4,
+  "heard": "Tell a story",
+  "sure": -0.27
+ },
+ "p2-6": {
+  "say": "use the computer",
+  "voice": "jenny",
+  "slow": 1.81,
+  "sec": 1.43,
+  "heard": "use the computer",
+  "sure": -0.15
+ },
+ "p2-8": {
+  "say": "lost the game",
+  "voice": "jenny",
+  "slow": 1.93,
+  "sec": 1.48,
+  "heard": "lost the game",
+  "sure": -0.11
+ },
+ "p2-10": {
+  "say": "need an umbrella",
+  "voice": "jenny",
+  "slow": 1.77,
+  "sec": 1.35,
+  "heard": "need an umbrella",
+  "sure": -0.19
+ },
+ "p3-1": {
+  "say": "an orange tree",
+  "voice": "jenny",
+  "slow": 1.7,
+  "sec": 1.45,
+  "heard": "An orange tree.",
+  "sure": -0.17
+ },
+ "p3-2": {
+  "say": "some orange trees",
+  "voice": "jenny",
+  "slow": 1.56,
+  "sec": 1.35,
+  "heard": "Some orange trees.",
+  "sure": -0.18
+ },
+ "p3-3": {
+  "say": "in our school garden",
+  "voice": "jenny",
+  "slow": 2.18,
+  "sec": 1.82,
+  "heard": "In our school garden,",
+  "sure": -0.32
+ },
+ "p3-4": {
+  "say": "at nine o'clock",
+  "voice": "jenny",
+  "slow": 1.95,
+  "sec": 1.42,
+  "heard": "At nine o'clock.",
+  "sure": -0.09
+ },
+ "p3-5": {
+  "say": "in the morning",
+  "voice": "cori",
+  "slow": 2.18,
+  "sec": 1.41,
+  "heard": "in the morning",
+  "sure": -0.1
+ },
+ "p3-6": {
+  "say": "in the afternoon",
+  "voice": "jenny",
+  "slow": 1.89,
+  "sec": 1.37,
+  "heard": "In the afternoon,",
+  "sure": -0.29
+ },
+ "p3-7": {
+  "say": "have a look",
+  "voice": "lily",
+  "slow": 1.5,
+  "sec": 1.53,
+  "heard": "Have a look.",
+  "sure": -0.16
+ },
+ "p3-8": {
+  "say": "come and have fun",
+  "voice": "jenny",
+  "slow": 2.31,
+  "sec": 1.82,
+  "heard": "Come and have fun!",
+  "sure": -0.16
+ },
+ "p3-9": {
+  "say": "a beautiful school garden",
+  "voice": "jenny",
+  "slow": 1.74,
+  "sec": 1.82,
+  "heard": "A beautiful school garden.",
+  "sure": -0.19
+ },
+ "p3-10": {
+  "say": "a carrot plant",
+  "voice": "jenny",
+  "slow": 1.94,
+  "sec": 1.4,
+  "heard": "A carrot plant.",
+  "sure": -0.21
+ },
+ "p3-11": {
+  "say": "help the plants",
+  "voice": "jenny",
+  "slow": 1.95,
+  "sec": 1.49,
+  "heard": "help the plants",
+  "sure": -0.25
+ },
+ "p3-12": {
+  "say": "water the plants",
+  "voice": "jenny",
+  "slow": 1.93,
+  "sec": 1.38,
+  "heard": "Water the plants.",
+  "sure": -0.13
+ },
+ "p3-15": {
+  "say": "lots of",
+  "voice": "jenny",
+  "slow": 1.61,
+  "sec": 0.99,
+  "heard": "lots of",
+  "sure": -0.26
+ },
+ "p3-16": {
+  "say": "grow, for",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 1.15,
+  "heard": "grow for",
+  "sure": -0.6
+ },
+ "p3-17": {
+  "say": "tea leaves",
+  "voice": "jenny",
+  "slow": 1.63,
+  "sec": 0.93,
+  "heard": "tea leaves",
+  "sure": -0.23
+ },
+ "p3-18": {
+  "say": "my school garden report",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 1.96,
+  "heard": "My school garden report.",
+  "sure": -0.17
+ },
+ "p4-1": {
+  "say": "find me",
+  "voice": "cori",
+  "slow": 1.96,
+  "sec": 0.97,
+  "heard": "Find me.",
+  "sure": -0.22
+ },
+ "p4-2": {
+  "say": "meet friends from rivers",
+  "voice": "jenny",
+  "slow": 1.79,
+  "sec": 2.0,
+  "heard": "meet friends from rivers",
+  "sure": -0.25
+ },
+ "p4-4": {
+  "say": "in rivers, lakes and seas",
+  "voice": "jenny",
+  "slow": 1.72,
+  "sec": 2.33,
+  "heard": "in rivers, lakes and seas.",
+  "sure": -0.26
+ },
+ "p4-5": {
+  "say": "little by little",
+  "voice": "cori",
+  "slow": 1.8,
+  "sec": 1.35,
+  "heard": "Little by little,",
+  "sure": -0.15
+ },
+ "p4-6": {
+  "say": "in the air",
+  "voice": "jenny",
+  "slow": 2.59,
+  "sec": 1.51,
+  "heard": "in the air",
+  "sure": -0.1
+ },
+ "p4-7": {
+  "say": "make plants grow",
+  "voice": "jenny",
+  "slow": 1.79,
+  "sec": 1.41,
+  "heard": "Make plants grow.",
+  "sure": -0.22
+ },
+ "p4-8": {
+  "say": "keep food nice",
+  "voice": "jenny",
+  "slow": 1.92,
+  "sec": 1.54,
+  "heard": "keep food nice.",
+  "sure": -0.21
+ },
+ "p4-9": {
+  "say": "some water drops",
+  "voice": "jenny",
+  "slow": 1.62,
+  "sec": 1.41,
+  "heard": "Some water drops.",
+  "sure": -0.17
+ },
+ "p4-11": {
+  "say": "go up",
+  "voice": "lily",
+  "slow": 1.31,
+  "sec": 1.01,
+  "heard": "Go up.",
+  "sure": -0.21
+ },
+ "p4-13": {
+  "say": "in the sky",
+  "voice": "cori",
+  "slow": 1.92,
+  "sec": 1.37,
+  "heard": "in the sky",
+  "sure": -0.27
+ },
+ "p4-14": {
+  "say": "come from",
+  "voice": "jenny",
+  "slow": 2.29,
+  "sec": 0.92,
+  "heard": "come from",
+  "sure": -0.32
+ },
+ "p5-1": {
+  "say": "be a good helper",
+  "voice": "jenny",
+  "slow": 2.34,
+  "sec": 1.91,
+  "heard": "be a good helper",
+  "sure": -0.22
+ },
+ "p5-2": {
+  "say": "walk the dog",
+  "voice": "cori",
+  "slow": 2.06,
+  "sec": 1.35,
+  "heard": "Walk the dog",
+  "sure": -0.52
+ },
+ "p5-3": {
+  "say": "clean the table",
+  "voice": "jenny",
+  "slow": 2.33,
+  "sec": 1.41,
+  "heard": "clean the table",
+  "sure": -0.1
+ },
+ "p5-4": {
+  "say": "do the dishes",
+  "voice": "cori",
+  "slow": 2.06,
+  "sec": 1.42,
+  "heard": "Do the dishes...",
+  "sure": -0.35
+ },
+ "p5-5": {
+  "say": "give your seat",
+  "voice": "jenny",
+  "slow": 2.24,
+  "sec": 1.46,
+  "heard": "Give your seat.",
+  "sure": -0.19
+ },
+ "p5-6": {
+  "say": "ready to help",
+  "voice": "cori",
+  "slow": 1.95,
+  "sec": 1.45,
+  "heard": "Ready to help.",
+  "sure": -0.18
+ },
+ "p5-7": {
+  "say": "help with cooking",
+  "voice": "jenny",
+  "slow": 2.36,
+  "sec": 1.35,
+  "heard": "help with cooking",
+  "sure": -0.21
+ },
+ "p5-8": {
+  "say": "help with family chores",
+  "voice": "jenny",
+  "slow": 1.8,
+  "sec": 1.95,
+  "heard": "Help with family chores.",
+  "sure": -0.14
+ },
+ "p5-9": {
+  "say": "young and small",
+  "voice": "jenny",
+  "slow": 1.82,
+  "sec": 1.45,
+  "heard": "Young and small",
+  "sure": -0.3
+ },
+ "p5-11": {
+  "say": "take my seat",
+  "voice": "cori",
+  "slow": 2.0,
+  "sec": 1.41,
+  "heard": "Take my seat.",
+  "sure": -0.12
+ },
+ "p5-12": {
+  "say": "give her seat to a woman on the bus",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 4.14,
+  "heard": "Give her seat to a woman on the bus.",
+  "sure": -0.08
+ },
+ "p5-13": {
+  "say": "over there",
+  "voice": "jenny",
+  "slow": 2.01,
+  "sec": 0.95,
+  "heard": "over there",
+  "sure": -0.24
+ },
+ "p5-14": {
+  "say": "help an old man find Shanghai Number One School",
+  "voice": "jenny",
+  "slow": 2.21,
+  "sec": 4.09,
+  "heard": "help an old man find shanghai number one school",
+  "sure": -0.12
+ },
+ "p5-15": {
+  "say": "give my old clothes to people in need",
+  "voice": "jenny",
+  "slow": 2.2,
+  "sec": 3.65,
+  "heard": "Give my old clothes to people in need.",
+  "sure": -0.06
+ },
+ "p5-16": {
+  "say": "help people",
+  "voice": "cori",
+  "slow": 1.45,
+  "sec": 0.94,
+  "heard": "help people",
+  "sure": -0.24
+ },
+ "p5-17": {
+  "say": "give them my old toys",
+  "voice": "jenny",
+  "slow": 2.11,
+  "sec": 2.3,
+  "heard": "Give them my old toys",
+  "sure": -0.15
+ },
+ "p5-18": {
+  "say": "give my old toys to them",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 2.71,
+  "heard": "Give my old toys to them.",
+  "sure": -0.11
+ },
+ "p5-20": {
+  "say": "drink water from the river",
+  "voice": "jenny",
+  "slow": 2.24,
+  "sec": 2.4,
+  "heard": "Drink water from the river.",
+  "sure": -0.07
+ },
+ "p5-21": {
+  "say": "fall into it",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 1.47,
+  "heard": "fall into it.",
+  "sure": -0.19
+ },
+ "p5-22": {
+  "say": "see him",
+  "voice": "jenny",
+  "slow": 2.37,
+  "sec": 1.01,
+  "heard": "see him",
+  "sure": -0.32
+ },
+ "p5-23": {
+  "say": "drop a leaf into the river",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 2.71,
+  "heard": "Drop a leaf into the river.",
+  "sure": -0.09
+ },
+ "p5-24": {
+  "say": "want to eat the bird",
+  "voice": "cori",
+  "slow": 2.2,
+  "sec": 2.6,
+  "heard": "Want to eat the bird",
+  "sure": -0.5
+ },
+ "p5-25": {
+  "say": "bite the fox",
+  "voice": "jenny",
+  "slow": 1.93,
+  "sec": 1.45,
+  "heard": "Bite the fox",
+  "sure": -0.33
+ },
+ "p6-2": {
+  "say": "feel good",
+  "voice": "jenny",
+  "slow": 1.93,
+  "sec": 0.93,
+  "heard": "feel good",
+  "sure": -0.23
+ },
+ "p6-3": {
+  "say": "feel bad",
+  "voice": "jenny",
+  "slow": 1.93,
+  "sec": 0.9,
+  "heard": "Feel bad.",
+  "sure": -0.2
+ },
+ "p6-4": {
+  "say": "get excited",
+  "voice": "cori",
+  "slow": 1.4,
+  "sec": 1.03,
+  "heard": "Get excited.",
+  "sure": -0.38
+ },
+ "p6-5": {
+  "say": "try the big wheel",
+  "voice": "jenny",
+  "slow": 2.9,
+  "sec": 1.81,
+  "heard": "Try the big wheel.",
+  "sure": -0.13
+ },
+ "p6-6": {
+  "say": "out of service",
+  "voice": "jenny",
+  "slow": 1.86,
+  "sec": 1.35,
+  "heard": "Out of service.",
+  "sure": -0.21
+ },
+ "p6-7": {
+  "say": "tired but happy",
+  "voice": "jenny",
+  "slow": 1.97,
+  "sec": 1.51,
+  "heard": "Tired but happy.",
+  "sure": -0.23
+ },
+ "p6-8": {
+  "say": "answer this question",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 1.48,
+  "heard": "Answer this question.",
+  "sure": -0.07
+ },
+ "p6-9": {
+  "say": "feel much better",
+  "voice": "jenny",
+  "slow": 2.1,
+  "sec": 1.4,
+  "heard": "feel much better",
+  "sure": -0.18
+ },
+ "p6-10": {
+  "say": "take a walk",
+  "voice": "bf_vale",
+  "slow": 1.27,
+  "sec": 1.45,
+  "heard": "Take a walk.",
+  "sure": -0.21
+ },
+ "p6-11": {
+  "say": "you're",
+  "voice": "jenny",
+  "slow": 2.57,
+  "sec": 0.62,
+  "heard": "your",
+  "sure": -0.55
+ },
+ "p7-3": {
+  "say": "a careful driver",
+  "voice": "jenny",
+  "slow": 1.78,
+  "sec": 1.5,
+  "heard": "a careful driver.",
+  "sure": -0.17
+ },
+ "p7-4": {
+  "say": "a brave police officer",
+  "voice": "jenny",
+  "slow": 1.65,
+  "sec": 1.8,
+  "heard": "A brave police officer.",
+  "sure": -0.1
+ },
+ "p7-5": {
+  "say": "a good teacher",
+  "voice": "jenny",
+  "slow": 2.55,
+  "sec": 1.42,
+  "heard": "a good teacher",
+  "sure": -0.34
+ },
+ "p7-6": {
+  "say": "grow up",
+  "voice": "cori",
+  "slow": 1.68,
+  "sec": 0.94,
+  "heard": "Grow up.",
+  "sure": -0.21
+ },
+ "p7-7": {
+  "say": "big and tall",
+  "voice": "lily",
+  "slow": 1.25,
+  "sec": 1.47,
+  "heard": "Big and tall.",
+  "sure": -0.25
+ },
+ "p7-8": {
+  "say": "dream job",
+  "voice": "jenny",
+  "slow": 1.96,
+  "sec": 0.97,
+  "heard": "Dream job.",
+  "sure": -0.41
+ },
+ "p7-9": {
+  "say": "fly into space",
+  "voice": "jenny",
+  "slow": 1.55,
+  "sec": 1.5,
+  "heard": "fly into space",
+  "sure": -0.18
+ },
+ "p7-10": {
+  "say": "in a spaceship",
+  "voice": "jenny",
+  "slow": 2.23,
+  "sec": 1.43,
+  "heard": "In a spaceship",
+  "sure": -0.2
+ },
+ "p7-11": {
+  "say": "on a space station",
+  "voice": "jenny",
+  "slow": 2.31,
+  "sec": 1.82,
+  "heard": "on a space station",
+  "sure": -0.07
+ },
+ "p7-12": {
+  "say": "work hard",
+  "voice": "jenny",
+  "slow": 1.63,
+  "sec": 0.96,
+  "heard": "work hard",
+  "sure": -0.27
+ },
+ "p7-13": {
+  "say": "my group interview",
+  "voice": "jenny",
+  "slow": 1.58,
+  "sec": 1.39,
+  "heard": "my group interview",
+  "sure": -0.14
+ },
+ "p8-1": {
+  "say": "go to the library",
+  "voice": "lily",
+  "slow": 1.25,
+  "sec": 2.14,
+  "heard": "Go to the library.",
+  "sure": -0.07
+ },
+ "p8-2": {
+  "say": "get to the library from school",
+  "voice": "lily",
+  "slow": 1.53,
+  "sec": 3.18,
+  "heard": "Get to the library from school.",
+  "sure": -0.05
+ },
+ "p8-5": {
+  "say": "turn right",
+  "voice": "jenny",
+  "slow": 1.87,
+  "sec": 0.94,
+  "heard": "turn right",
+  "sure": -0.46
+ },
+ "p8-6": {
+  "say": "meet your classmates at school",
+  "voice": "jenny",
+  "slow": 1.94,
+  "sec": 2.33,
+  "heard": "Meet your classmates at school.",
+  "sure": -0.1
+ },
+ "p8-7": {
+  "say": "walk along",
+  "voice": "jenny",
+  "slow": 1.4,
+  "sec": 1.01,
+  "heard": "Walk along.",
+  "sure": -0.24
+ },
+ "p8-8": {
+  "say": "ask one parent to go with you",
+  "voice": "lily",
+  "slow": 1.72,
+  "sec": 3.8,
+  "heard": "Ask one parent to go with you.",
+  "sure": -0.06
+ },
+ "p8-9": {
+  "say": "on your left",
+  "voice": "jenny",
+  "slow": 2.48,
+  "sec": 1.42,
+  "heard": "On your left.",
+  "sure": -0.2
+ },
+ "p8-10": {
+  "say": "on your right",
+  "voice": "cori",
+  "slow": 2.2,
+  "sec": 1.36,
+  "heard": "On your right.",
+  "sure": -0.27
+ },
+ "p8-11": {
+  "say": "at Garden Road",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 1.37,
+  "heard": "at Garden Road",
+  "sure": -0.25
+ },
+ "p8-12": {
+  "say": "find the way to the library",
+  "voice": "cori",
+  "slow": 2.36,
+  "sec": 2.98,
+  "heard": "Find the way to the library",
+  "sure": -0.18
+ },
+ "p8-13": {
+  "say": "be lost",
+  "voice": "jenny",
+  "slow": 1.79,
+  "sec": 0.95,
+  "heard": "Be lost.",
+  "sure": -0.12
+ },
+ "p8-15": {
+  "say": "wait for Mum",
+  "voice": "jenny",
+  "slow": 2.51,
+  "sec": 1.36,
+  "heard": "wait for mom",
+  "sure": -0.21
+ },
+ "p8-16": {
+  "say": "ask the police officer for help",
+  "voice": "jenny",
+  "slow": 2.05,
+  "sec": 3.02,
+  "heard": "Ask the police officer for help.",
+  "sure": -0.05
+ },
+ "p8-17": {
+  "say": "at the museum",
+  "voice": "jenny",
+  "slow": 2.35,
+  "sec": 1.38,
+  "heard": "at the museum",
+  "sure": -0.14
+ },
+ "p8-18": {
+  "say": "calm down",
+  "voice": "cori",
+  "slow": 1.4,
+  "sec": 0.98,
+  "heard": "Calm down.",
+  "sure": -0.1
+ },
+ "p8-19": {
+  "say": "stay here",
+  "voice": "jenny",
+  "slow": 2.1,
+  "sec": 0.95,
+  "heard": "Stay here.",
+  "sure": -0.17
+ },
+ "p8-20": {
+  "say": "call our mum",
+  "voice": "jenny",
+  "slow": 2.18,
+  "sec": 1.36,
+  "heard": "call our mom",
+  "sure": -0.34
+ },
+ "p8-21": {
+  "say": "the man over there",
+  "voice": "jenny",
+  "slow": 2.18,
+  "sec": 1.83,
+  "heard": "the man over there",
+  "sure": -0.23
+ },
+ "p9-1": {
+  "say": "special days",
+  "voice": "jenny",
+  "slow": 1.55,
+  "sec": 1.06,
+  "heard": "special days",
+  "sure": -0.17
+ },
+ "p9-3": {
+  "say": "Chinese New Year",
+  "voice": "jenny",
+  "slow": 2.27,
+  "sec": 1.35,
+  "heard": "Chinese New Year",
+  "sure": -0.11
+ },
+ "p9-6": {
+  "say": "a phone call",
+  "voice": "jenny",
+  "slow": 2.17,
+  "sec": 1.43,
+  "heard": "a phone call",
+  "sure": -0.2
+ },
+ "p9-7": {
+  "say": "miss you so much",
+  "voice": "lily",
+  "slow": 1.33,
+  "sec": 2.07,
+  "heard": "Miss you so much.",
+  "sure": -0.07
+ },
+ "p9-10": {
+  "say": "this year",
+  "voice": "jenny",
+  "slow": 2.1,
+  "sec": 0.95,
+  "heard": "This year,",
+  "sure": -0.27
+ },
+ "p9-11": {
+  "say": "make a Chongyang cake",
+  "voice": "bf_vale",
+  "slow": 1.33,
+  "sec": 2.02,
+  "heard": "Make a chongjiang cake.",
+  "sure": -0.37
+ },
+ "p9-12": {
+  "say": "get some zhuyu",
+  "voice": "bf_vale",
+  "slow": 1.48,
+  "sec": 1.82,
+  "heard": "Get some choux here.",
+  "sure": -0.77
+ },
+ "p9-13": {
+  "say": "climb the mountain",
+  "voice": "cori",
+  "slow": 1.58,
+  "sec": 1.55,
+  "heard": "CLIMB THE MOUNTAIN",
+  "sure": -0.19
+ },
+ "p9-14": {
+  "say": "during the Double Ninth Festival",
+  "voice": "jenny",
+  "slow": 2.06,
+  "sec": 2.26,
+  "heard": "During the Double Ninth Festival,",
+  "sure": -0.31
+ },
+ "p9-17": {
+  "say": "put up red paper cuttings",
+  "voice": "jenny",
+  "slow": 1.9,
+  "sec": 2.38,
+  "heard": "Put up red paper cuttings.",
+  "sure": -0.09
+ },
+ "p9-18": {
+  "say": "on New Year's Eve",
+  "voice": "jenny",
+  "slow": 2.49,
+  "sec": 1.86,
+  "heard": "On New Year's Eve,",
+  "sure": -0.22
+ },
+ "p9-19": {
+  "say": "get together for a big dinner",
+  "voice": "jenny",
+  "slow": 2.03,
+  "sec": 2.73,
+  "heard": "Get together for a big dinner.",
+  "sure": -0.11
+ },
+ "p9-20": {
+  "say": "on New Year's Day",
+  "voice": "cori",
+  "slow": 2.2,
+  "sec": 1.89,
+  "heard": "On New Year's Day",
+  "sure": -0.25
+ },
+ "p9-21": {
+  "say": "visit each other",
+  "voice": "jenny",
+  "slow": 2.1,
+  "sec": 1.35,
+  "heard": "visit each other",
+  "sure": -0.18
+ },
+ "p9-23": {
+  "say": "the end of the holiday",
+  "voice": "cori",
+  "slow": 2.18,
+  "sec": 2.26,
+  "heard": "The End of the Holiday",
+  "sure": -0.22
+ },
+ "p9-24": {
+  "say": "watch dragon dances and lantern shows",
+  "voice": "jenny",
+  "slow": 1.54,
+  "sec": 2.87,
+  "heard": "Watch dragon dances and lantern shows.",
+  "sure": -0.11
+ },
+ "w-air": {
+  "say": "air",
+  "voice": "cori",
+  "slow": 1.83,
+  "sec": 0.71,
+  "heard": "Air",
+  "sure": -0.61
+ },
+ "w-ask-for-help": {
+  "say": "ask, for help",
+  "voice": "jenny",
+  "slow": 2.1,
+  "sec": 1.48,
+  "heard": "Ask for help.",
+  "sure": -0.09
+ },
+ "w-astronaut": {
+  "say": "astronaut",
+  "voice": "jenny",
+  "slow": 1.3,
+  "sec": 0.77,
+  "heard": "Astronaut.",
+  "sure": -0.32
+ },
+ "w-bad": {
+  "say": "bad",
+  "voice": "jenny",
+  "slow": 1.96,
+  "sec": 0.64,
+  "heard": "Bad",
+  "sure": -0.92
+ },
+ "w-beautiful": {
+  "say": "beautiful",
+  "voice": "jenny",
+  "slow": 1.76,
+  "sec": 0.64,
+  "heard": "Beautiful.",
+  "sure": -0.25
+ },
+ "w-become": {
+  "say": "become",
+  "voice": "jenny",
+  "slow": 2.03,
+  "sec": 0.71,
+  "heard": "become",
+  "sure": -0.18
+ },
+ "w-bee": {
+  "say": "bee",
+  "voice": "cori",
+  "slow": 2.06,
+  "sec": 0.6,
+  "heard": "B",
+  "sure": -0.56
+ },
+ "w-beef": {
+  "say": "beef",
+  "voice": "jenny",
+  "slow": 2.57,
+  "sec": 0.72,
+  "heard": "Beef.",
+  "sure": -0.31
+ },
+ "w-book": {
+  "say": "book",
+  "voice": "isabella",
+  "slow": 1.53,
+  "sec": 0.76,
+  "heard": "Book",
+  "sure": -0.57
+ },
+ "w-brave": {
+  "say": "brave",
+  "voice": "jenny",
+  "slow": 1.88,
+  "sec": 0.62,
+  "heard": "Brave.",
+  "sure": -0.21
+ },
+ "w-bread": {
+  "say": "bread",
+  "voice": "jenny",
+  "slow": 2.12,
+  "sec": 0.7,
+  "heard": "bread",
+  "sure": -0.35
+ },
+ "w-bring": {
+  "say": "bring",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.61,
+  "heard": "bring",
+  "sure": -0.09
+ },
+ "w-busy": {
+  "say": "busy",
+  "voice": "jenny",
+  "slow": 2.43,
+  "sec": 0.62,
+  "heard": "busy",
+  "sure": -0.17
+ },
+ "w-but": {
+  "say": "but",
+  "voice": "jenny",
+  "slow": 2.37,
+  "sec": 0.65,
+  "heard": "But...",
+  "sure": -0.15
+ },
+ "w-cake": {
+  "say": "cake",
+  "voice": "cori",
+  "slow": 1.81,
+  "sec": 0.69,
+  "heard": "cake",
+  "sure": -0.05
+ },
+ "w-call": {
+  "say": "call",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.7,
+  "heard": "Call",
+  "sure": -0.88
+ },
+ "w-car": {
+  "say": "car",
+  "voice": "jenny",
+  "slow": 2.55,
+  "sec": 0.68,
+  "heard": "car",
+  "sure": -0.02
+ },
+ "w-careful": {
+  "say": "careful",
+  "voice": "jenny",
+  "slow": 1.85,
+  "sec": 0.62,
+  "heard": "careful",
+  "sure": -0.42
+ },
+ "w-carrot": {
+  "say": "carrot",
+  "voice": "jenny",
+  "slow": 1.51,
+  "sec": 0.63,
+  "heard": "Carrot",
+  "sure": -0.44
+ },
+ "w-celebrate": {
+  "say": "celebrate",
+  "voice": "jenny",
+  "slow": 1.38,
+  "sec": 0.64,
+  "heard": "Celebrate.",
+  "sure": -0.1
+ },
+ "w-chef": {
+  "say": "chef",
+  "voice": "jenny",
+  "slow": 1.85,
+  "sec": 0.7,
+  "heard": "chef",
+  "sure": -0.37
+ },
+ "w-chore": {
+  "say": "chore",
+  "voice": "cori",
+  "slow": 1.94,
+  "sec": 0.78,
+  "heard": "Chore.",
+  "sure": -0.54
+ },
+ "w-classmate": {
+  "say": "classmate",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 0.74,
+  "heard": "Classmate",
+  "sure": -0.43
+ },
+ "w-close": {
+  "say": "close",
+  "voice": "jenny",
+  "slow": 2.08,
+  "sec": 0.68,
+  "heard": "close",
+  "sure": -0.66
+ },
+ "w-clothes": {
+  "say": "clothes",
+  "voice": "cori",
+  "slow": 1.2,
+  "sec": 0.71,
+  "heard": "clothes",
+  "sure": -0.16
+ },
+ "w-cloud": {
+  "say": "cloud",
+  "voice": "lily",
+  "slow": 1.15,
+  "sec": 0.82,
+  "heard": "Cloud.",
+  "sure": -0.36
+ },
+ "w-cold": {
+  "say": "cold",
+  "voice": "jenny",
+  "slow": 1.92,
+  "sec": 0.69,
+  "heard": "Cold.",
+  "sure": -0.39
+ },
+ "w-computer": {
+  "say": "computer",
+  "voice": "jenny",
+  "slow": 1.7,
+  "sec": 0.7,
+  "heard": "computer",
+  "sure": -0.14
+ },
+ "w-cook": {
+  "say": "cook",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.64,
+  "heard": "Cook.",
+  "sure": -0.27
+ },
+ "w-cool": {
+  "say": "cool",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.67,
+  "heard": "Cool.",
+  "sure": -0.31
+ },
+ "w-dance": {
+  "say": "dance",
+  "voice": "cori",
+  "slow": 1.2,
+  "sec": 0.68,
+  "heard": "dance",
+  "sure": -0.31
+ },
+ "w-dancing": {
+  "say": "dancing",
+  "voice": "jenny",
+  "slow": 1.73,
+  "sec": 0.72,
+  "heard": "dancing",
+  "sure": -0.28
+ },
+ "w-different": {
+  "say": "different",
+  "voice": "jenny",
+  "slow": 1.73,
+  "sec": 0.68,
+  "heard": "different",
+  "sure": -0.16
+ },
+ "w-difficult": {
+  "say": "difficult",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 0.71,
+  "heard": "Difficult.",
+  "sure": -0.17
+ },
+ "w-dish": {
+  "say": "dish",
+  "voice": "jenny",
+  "slow": 2.12,
+  "sec": 0.74,
+  "heard": "dish",
+  "sure": -0.53
+ },
+ "w-dishes": {
+  "say": "dishes",
+  "voice": "jenny",
+  "slow": 1.67,
+  "sec": 0.69,
+  "heard": "Dishes",
+  "sure": -0.6
+ },
+ "w-doctor": {
+  "say": "doctor",
+  "voice": "jenny",
+  "slow": 1.7,
+  "sec": 0.68,
+  "heard": "doctor",
+  "sure": -0.44
+ },
+ "w-dragon-dance": {
+  "say": "dragon dance",
+  "voice": "jenny",
+  "slow": 1.4,
+  "sec": 1.11,
+  "heard": "Dragon Dance",
+  "sure": -0.31
+ },
+ "w-draw": {
+  "say": "draw",
+  "voice": "jenny",
+  "slow": 2.44,
+  "sec": 0.64,
+  "heard": "Draw.",
+  "sure": -0.37
+ },
+ "w-drawing": {
+  "say": "drawing",
+  "voice": "jenny",
+  "slow": 1.73,
+  "sec": 0.71,
+  "heard": "Drawing",
+  "sure": -0.25
+ },
+ "w-dream": {
+  "say": "dream",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.73,
+  "heard": "Dream.",
+  "sure": -0.41
+ },
+ "w-drink-water": {
+  "say": "drink water",
+  "voice": "jenny",
+  "slow": 1.68,
+  "sec": 0.91,
+  "heard": "Drink water.",
+  "sure": -0.06
+ },
+ "w-driver": {
+  "say": "driver",
+  "voice": "jenny",
+  "slow": 1.7,
+  "sec": 0.67,
+  "heard": "driver",
+  "sure": -0.17
+ },
+ "w-drop": {
+  "say": "drop",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.63,
+  "heard": "drop",
+  "sure": -0.12
+ },
+ "w-engineer": {
+  "say": "engineer",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 0.7,
+  "heard": "engineer",
+  "sure": -0.38
+ },
+ "w-excited": {
+  "say": "excited",
+  "voice": "jenny",
+  "slow": 1.4,
+  "sec": 0.78,
+  "heard": "Excited.",
+  "sure": -0.28
+ },
+ "w-fall": {
+  "say": "fall",
+  "voice": "alba",
+  "slow": 2.4,
+  "sec": 0.66,
+  "heard": "Fall",
+  "sure": -0.7
+ },
+ "w-famous": {
+  "say": "famous",
+  "voice": "jenny",
+  "slow": 1.77,
+  "sec": 0.66,
+  "heard": "famous",
+  "sure": -0.11
+ },
+ "w-feel": {
+  "say": "feel",
+  "voice": "cori",
+  "slow": 1.83,
+  "sec": 0.73,
+  "heard": "feel",
+  "sure": -0.05
+ },
+ "w-feeling": {
+  "say": "feeling",
+  "voice": "jenny",
+  "slow": 2.49,
+  "sec": 0.61,
+  "heard": "Feeling",
+  "sure": -0.41
+ },
+ "w-festival": {
+  "say": "festival",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 0.65,
+  "heard": "festival",
+  "sure": -0.08
+ },
+ "w-find": {
+  "say": "find",
+  "voice": "jenny",
+  "slow": 2.01,
+  "sec": 0.71,
+  "heard": "find",
+  "sure": -0.42
+ },
+ "w-find-the-way": {
+  "say": "find the way",
+  "voice": "jenny",
+  "slow": 2.48,
+  "sec": 1.42,
+  "heard": "find the way",
+  "sure": -0.22
+ },
+ "w-first": {
+  "say": "first",
+  "voice": "jenny",
+  "slow": 1.88,
+  "sec": 0.63,
+  "heard": "First",
+  "sure": -0.5
+ },
+ "w-fish-and-chips": {
+  "say": "fish and chips",
+  "voice": "jenny",
+  "slow": 2.31,
+  "sec": 1.54,
+  "heard": "fish and chips",
+  "sure": -0.1
+ },
+ "w-flour": {
+  "say": "flour",
+  "voice": "jenny",
+  "slow": 2.49,
+  "sec": 0.65,
+  "heard": "flower",
+  "sure": -0.43
+ },
+ "w-flower": {
+  "say": "flower",
+  "voice": "jenny",
+  "slow": 2.46,
+  "sec": 0.63,
+  "heard": "flower",
+  "sure": -0.42
+ },
+ "w-fly": {
+  "say": "fly",
+  "voice": "jenny",
+  "slow": 2.17,
+  "sec": 0.66,
+  "heard": "fly",
+  "sure": -0.45
+ },
+ "w-flying": {
+  "say": "flying",
+  "voice": "jenny",
+  "slow": 1.67,
+  "sec": 0.63,
+  "heard": "Flying.",
+  "sure": -0.33
+ },
+ "w-follow": {
+  "say": "follow",
+  "voice": "cori",
+  "slow": 1.58,
+  "sec": 0.66,
+  "heard": "Follow.",
+  "sure": -0.21
+ },
+ "w-food": {
+  "say": "food",
+  "voice": "jenny",
+  "slow": 2.0,
+  "sec": 0.64,
+  "heard": "food",
+  "sure": -0.24
+ },
+ "w-friend": {
+  "say": "friend",
+  "voice": "cori",
+  "slow": 1.51,
+  "sec": 0.69,
+  "heard": "Friend.",
+  "sure": -0.39
+ },
+ "w-from": {
+  "say": "from",
+  "voice": "lily",
+  "slow": 1.15,
+  "sec": 0.7,
+  "heard": "From...",
+  "sure": -0.48
+ },
+ "w-garden": {
+  "say": "garden",
+  "voice": "jenny",
+  "slow": 1.8,
+  "sec": 0.67,
+  "heard": "garden",
+  "sure": -0.28
+ },
+ "w-get-to": {
+  "say": "get to",
+  "voice": "jenny",
+  "slow": 2.59,
+  "sec": 0.91,
+  "heard": "Get to.",
+  "sure": -0.46
+ },
+ "w-get-together": {
+  "say": "get together",
+  "voice": "jenny",
+  "slow": 1.79,
+  "sec": 1.05,
+  "heard": "get together",
+  "sure": -0.26
+ },
+ "w-goal": {
+  "say": "goal",
+  "voice": "cori",
+  "slow": 1.83,
+  "sec": 0.65,
+  "heard": "goal",
+  "sure": -0.11
+ },
+ "w-good": {
+  "say": "good",
+  "voice": "lily",
+  "slow": 1.15,
+  "sec": 0.76,
+  "heard": "Good.",
+  "sure": -0.13
+ },
+ "w-grandma": {
+  "say": "grandma",
+  "voice": "jenny",
+  "slow": 1.59,
+  "sec": 0.67,
+  "heard": "grandma",
+  "sure": -0.78
+ },
+ "w-grandpa": {
+  "say": "grandpa",
+  "voice": "jenny",
+  "slow": 1.42,
+  "sec": 0.63,
+  "heard": "Grandpa.",
+  "sure": -0.41
+ },
+ "w-group": {
+  "say": "group",
+  "voice": "cori",
+  "slow": 1.67,
+  "sec": 0.67,
+  "heard": "Group",
+  "sure": -0.9
+ },
+ "w-grow": {
+  "say": "grow",
+  "voice": "alba",
+  "slow": 2.38,
+  "sec": 0.64,
+  "heard": "Grow.",
+  "sure": -0.13
+ },
+ "w-happy": {
+  "say": "happy",
+  "voice": "jenny",
+  "slow": 2.27,
+  "sec": 0.64,
+  "heard": "Happy.",
+  "sure": -0.19
+ },
+ "w-hard": {
+  "say": "hard",
+  "voice": "jenny",
+  "slow": 1.64,
+  "sec": 0.64,
+  "heard": "hard",
+  "sure": -0.49
+ },
+ "w-help": {
+  "say": "help",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.63,
+  "heard": "help",
+  "sure": -0.45
+ },
+ "w-helper": {
+  "say": "helper",
+  "voice": "cori",
+  "slow": 1.51,
+  "sec": 0.64,
+  "heard": "helper",
+  "sure": -0.43
+ },
+ "w-her": {
+  "say": "her",
+  "voice": "alba",
+  "slow": 1.4,
+  "sec": 0.89,
+  "heard": "Her.",
+  "sure": -0.46
+ },
+ "w-here-we-are": {
+  "say": "Here we are.",
+  "voice": "cori",
+  "slow": 1.48,
+  "sec": 1.49,
+  "heard": "Here we are.",
+  "sure": -0.12
+ },
+ "w-herself": {
+  "say": "herself",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 0.75,
+  "heard": "herself.",
+  "sure": -0.25
+ },
+ "w-his": {
+  "say": "his",
+  "voice": "jenny",
+  "slow": 2.08,
+  "sec": 0.7,
+  "heard": "his",
+  "sure": -0.25
+ },
+ "w-holiday": {
+  "say": "holiday",
+  "voice": "jenny",
+  "slow": 1.77,
+  "sec": 0.79,
+  "heard": "Holiday",
+  "sure": -0.48
+ },
+ "w-hot": {
+  "say": "hot",
+  "voice": "jenny",
+  "slow": 2.08,
+  "sec": 0.63,
+  "heard": "Hot.",
+  "sure": -0.32
+ },
+ "w-hot-dog": {
+  "say": "hot dog",
+  "voice": "cori",
+  "slow": 1.54,
+  "sec": 0.97,
+  "heard": "hot dog",
+  "sure": -0.26
+ },
+ "w-i-m": {
+  "say": "I'm",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.77,
+  "heard": "I'm...",
+  "sure": -0.11
+ },
+ "w-ice": {
+  "say": "ice",
+  "voice": "jenny",
+  "slow": 1.88,
+  "sec": 0.71,
+  "heard": "ice",
+  "sure": -0.24
+ },
+ "w-interview": {
+  "say": "interview",
+  "voice": "jenny",
+  "slow": 1.52,
+  "sec": 0.68,
+  "heard": "interview",
+  "sure": -0.23
+ },
+ "w-it-doesn-t-matter": {
+  "say": "It doesn't matter.",
+  "voice": "cori",
+  "slow": 1.65,
+  "sec": 1.38,
+  "heard": "It doesn't matter.",
+  "sure": -0.06
+ },
+ "w-it-s-great-to-see-you-again": {
+  "say": "It's great to see you again.",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 2.76,
+  "heard": "It's great to see you again.",
+  "sure": -0.03
+ },
+ "w-job": {
+  "say": "job",
+  "voice": "lily",
+  "slow": 1.15,
+  "sec": 0.68,
+  "heard": "Job.",
+  "sure": -0.45
+ },
+ "w-jump": {
+  "say": "jump",
+  "voice": "lily",
+  "slow": 1.15,
+  "sec": 0.73,
+  "heard": "Jump.",
+  "sure": -0.66
+ },
+ "w-jumping": {
+  "say": "jumping",
+  "voice": "jenny",
+  "slow": 1.77,
+  "sec": 0.65,
+  "heard": "Jumping.",
+  "sure": -0.25
+ },
+ "w-know": {
+  "say": "know",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.63,
+  "heard": "No.",
+  "sure": -0.34
+ },
+ "w-lake": {
+  "say": "lake",
+  "voice": "jenny",
+  "slow": 2.22,
+  "sec": 0.66,
+  "heard": "lake",
+  "sure": -0.22
+ },
+ "w-leaf": {
+  "say": "leaf",
+  "voice": "jenny",
+  "slow": 1.83,
+  "sec": 0.68,
+  "heard": "LEAF",
+  "sure": -0.44
+ },
+ "w-learn": {
+  "say": "learn",
+  "voice": "jenny",
+  "slow": 2.12,
+  "sec": 0.68,
+  "heard": "Learn",
+  "sure": -0.6
+ },
+ "w-leaves": {
+  "say": "leaves",
+  "voice": "jenny",
+  "slow": 1.62,
+  "sec": 0.63,
+  "heard": "LEAVES",
+  "sure": -0.24
+ },
+ "w-left": {
+  "say": "left",
+  "voice": "jenny",
+  "slow": 1.89,
+  "sec": 0.72,
+  "heard": "left",
+  "sure": -0.17
+ },
+ "w-let-s": {
+  "say": "let's",
+  "voice": "jenny",
+  "slow": 1.88,
+  "sec": 0.68,
+  "heard": "Let's.",
+  "sure": -0.2
+ },
+ "w-library": {
+  "say": "library",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 0.73,
+  "heard": "library",
+  "sure": -0.27
+ },
+ "w-live": {
+  "say": "live",
+  "voice": "jenny",
+  "slow": 1.85,
+  "sec": 0.68,
+  "heard": "Live.",
+  "sure": -0.37
+ },
+ "w-long": {
+  "say": "long",
+  "voice": "jenny",
+  "slow": 1.92,
+  "sec": 0.66,
+  "heard": "long",
+  "sure": -0.33
+ },
+ "w-long-time-no-see": {
+  "say": "Long time no see.",
+  "voice": "jenny",
+  "slow": 2.06,
+  "sec": 1.91,
+  "heard": "Long time no see.",
+  "sure": -0.14
+ },
+ "w-lost": {
+  "say": "lost",
+  "voice": "jenny",
+  "slow": 1.4,
+  "sec": 0.67,
+  "heard": "lost",
+  "sure": -0.47
+ },
+ "w-miss": {
+  "say": "miss",
+  "voice": "jenny",
+  "slow": 2.32,
+  "sec": 0.72,
+  "heard": "miss",
+  "sure": -0.17
+ },
+ "w-mum": {
+  "say": "mum",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.63,
+  "heard": "mom",
+  "sure": -0.24
+ },
+ "w-museum": {
+  "say": "museum",
+  "voice": "jenny",
+  "slow": 1.4,
+  "sec": 0.68,
+  "heard": "museum",
+  "sure": -0.25
+ },
+ "w-myself": {
+  "say": "myself",
+  "voice": "jenny",
+  "slow": 1.3,
+  "sec": 0.74,
+  "heard": "myself.",
+  "sure": -0.3
+ },
+ "w-new": {
+  "say": "new",
+  "voice": "cori",
+  "slow": 1.51,
+  "sec": 0.65,
+  "heard": "new",
+  "sure": -0.41
+ },
+ "w-noodle": {
+  "say": "noodle",
+  "voice": "cori",
+  "slow": 1.73,
+  "sec": 0.7,
+  "heard": "Noodle",
+  "sure": -0.33
+ },
+ "w-notice": {
+  "say": "notice",
+  "voice": "jenny",
+  "slow": 1.4,
+  "sec": 0.68,
+  "heard": "notice",
+  "sure": -0.38
+ },
+ "w-old": {
+  "say": "old",
+  "voice": "jenny",
+  "slow": 1.79,
+  "sec": 0.6,
+  "heard": "old",
+  "sure": -0.27
+ },
+ "w-open": {
+  "say": "open",
+  "voice": "jenny",
+  "slow": 2.17,
+  "sec": 0.61,
+  "heard": "Open.",
+  "sure": -0.34
+ },
+ "w-orange-tree": {
+  "say": "orange tree",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 0.98,
+  "heard": "orange tree",
+  "sure": -0.18
+ },
+ "w-parent": {
+  "say": "parent",
+  "voice": "cori",
+  "slow": 1.4,
+  "sec": 0.68,
+  "heard": "parent",
+  "sure": -0.4
+ },
+ "w-phone": {
+  "say": "phone",
+  "voice": "jenny",
+  "slow": 2.57,
+  "sec": 0.65,
+  "heard": "Phone.",
+  "sure": -0.4
+ },
+ "w-pizza": {
+  "say": "pizza",
+  "voice": "jenny",
+  "slow": 2.21,
+  "sec": 0.65,
+  "heard": "pizza",
+  "sure": -0.23
+ },
+ "w-place": {
+  "say": "place",
+  "voice": "jenny",
+  "slow": 1.83,
+  "sec": 0.66,
+  "heard": "place",
+  "sure": -0.17
+ },
+ "w-plan": {
+  "say": "plan",
+  "voice": "jenny",
+  "slow": 2.55,
+  "sec": 0.68,
+  "heard": "Plan.",
+  "sure": -0.41
+ },
+ "w-plant": {
+  "say": "plant",
+  "voice": "cori",
+  "slow": 1.4,
+  "sec": 0.68,
+  "heard": "plant",
+  "sure": -0.24
+ },
+ "w-play-sports": {
+  "say": "play sports",
+  "voice": "jenny",
+  "slow": 1.72,
+  "sec": 0.91,
+  "heard": "Play sports.",
+  "sure": -0.3
+ },
+ "w-player": {
+  "say": "player",
+  "voice": "cori",
+  "slow": 1.54,
+  "sec": 0.71,
+  "heard": "player",
+  "sure": -0.13
+ },
+ "w-police-officer": {
+  "say": "police officer",
+  "voice": "jenny",
+  "slow": 1.33,
+  "sec": 1.01,
+  "heard": "Police officer.",
+  "sure": -0.36
+ },
+ "w-proud": {
+  "say": "proud",
+  "voice": "cori",
+  "slow": 1.74,
+  "sec": 0.78,
+  "heard": "Proud.",
+  "sure": -0.37
+ },
+ "w-rabbit": {
+  "say": "rabbit",
+  "voice": "cori",
+  "slow": 1.4,
+  "sec": 0.73,
+  "heard": "Rabbit",
+  "sure": -0.31
+ },
+ "w-rain": {
+  "say": "rain",
+  "voice": "jenny",
+  "slow": 1.96,
+  "sec": 0.68,
+  "heard": "RAIN",
+  "sure": -0.35
+ },
+ "w-read": {
+  "say": "read",
+  "voice": "jenny",
+  "slow": 1.82,
+  "sec": 0.61,
+  "heard": "Read.",
+  "sure": -0.35
+ },
+ "w-right": {
+  "say": "right",
+  "voice": "cori",
+  "slow": 1.54,
+  "sec": 0.78,
+  "heard": "Right.",
+  "sure": -0.21
+ },
+ "w-river": {
+  "say": "river",
+  "voice": "jenny",
+  "slow": 2.22,
+  "sec": 0.63,
+  "heard": "river",
+  "sure": -0.07
+ },
+ "w-road": {
+  "say": "road",
+  "voice": "lily",
+  "slow": 1.15,
+  "sec": 0.83,
+  "heard": "Road",
+  "sure": -0.44
+ },
+ "w-run": {
+  "say": "run",
+  "voice": "jenny",
+  "slow": 2.27,
+  "sec": 0.74,
+  "heard": "Run.",
+  "sure": -0.21
+ },
+ "w-running": {
+  "say": "running",
+  "voice": "jenny",
+  "slow": 2.22,
+  "sec": 0.65,
+  "heard": "running",
+  "sure": -0.4
+ },
+ "w-sad": {
+  "say": "sad",
+  "voice": "cori",
+  "slow": 1.2,
+  "sec": 2.7,
+  "heard": "Sad.",
+  "sure": -1.0
+ },
+ "w-sandwich": {
+  "say": "sandwich",
+  "voice": "jenny",
+  "slow": 1.49,
+  "sec": 0.77,
+  "heard": "Sandwich",
+  "sure": -0.19
+ },
+ "w-say": {
+  "say": "say",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.61,
+  "heard": "say",
+  "sure": -0.09
+ },
+ "w-scared": {
+  "say": "scared",
+  "voice": "lily",
+  "slow": 1.15,
+  "sec": 0.87,
+  "heard": "Scared.",
+  "sure": -0.25
+ },
+ "w-school": {
+  "say": "school",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.63,
+  "heard": "school",
+  "sure": -0.25
+ },
+ "w-sea": {
+  "say": "sea",
+  "voice": "cori",
+  "slow": 1.94,
+  "sec": 0.8,
+  "heard": "C",
+  "sure": -0.41
+ },
+ "w-see": {
+  "say": "see",
+  "voice": "cori",
+  "slow": 1.76,
+  "sec": 0.64,
+  "heard": "C",
+  "sure": -0.38
+ },
+ "w-sing": {
+  "say": "sing",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 0.66,
+  "heard": "sing",
+  "sure": -0.76
+ },
+ "w-singing": {
+  "say": "singing",
+  "voice": "jenny",
+  "slow": 2.21,
+  "sec": 0.62,
+  "heard": "Singing",
+  "sure": -0.3
+ },
+ "w-small": {
+  "say": "small",
+  "voice": "cori",
+  "slow": 1.8,
+  "sec": 0.79,
+  "heard": "small",
+  "sure": -0.21
+ },
+ "w-snow": {
+  "say": "snow",
+  "voice": "cori",
+  "slow": 1.4,
+  "sec": 0.9,
+  "heard": "Snow",
+  "sure": -0.34
+ },
+ "w-sometimes": {
+  "say": "sometimes",
+  "voice": "jenny",
+  "slow": 1.4,
+  "sec": 0.83,
+  "heard": "Sometimes.",
+  "sure": -0.28
+ },
+ "w-spaceship": {
+  "say": "spaceship",
+  "voice": "cori",
+  "slow": 1.3,
+  "sec": 0.78,
+  "heard": "Spaceship",
+  "sure": -0.24
+ },
+ "w-stay": {
+  "say": "stay",
+  "voice": "cori",
+  "slow": 1.3,
+  "sec": 0.69,
+  "heard": "stay",
+  "sure": -0.2
+ },
+ "w-stories": {
+  "say": "stories",
+  "voice": "jenny",
+  "slow": 1.52,
+  "sec": 0.74,
+  "heard": "Stories",
+  "sure": -0.39
+ },
+ "w-story": {
+  "say": "story",
+  "voice": "cori",
+  "slow": 1.4,
+  "sec": 0.8,
+  "heard": "Story",
+  "sure": -0.48
+ },
+ "w-strawberries": {
+  "say": "strawberries",
+  "voice": "jenny",
+  "slow": 1.3,
+  "sec": 0.84,
+  "heard": "strawberries",
+  "sure": -0.15
+ },
+ "w-strawberry": {
+  "say": "strawberry",
+  "voice": "jenny",
+  "slow": 1.4,
+  "sec": 0.66,
+  "heard": "strawberry",
+  "sure": -0.67
+ },
+ "w-study": {
+  "say": "study",
+  "voice": "cori",
+  "slow": 1.4,
+  "sec": 0.76,
+  "heard": "Study",
+  "sure": -0.31
+ },
+ "w-sunflower": {
+  "say": "sunflower",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 0.77,
+  "heard": "sunflower",
+  "sure": -0.37
+ },
+ "w-taikonaut": {
+  "say": "taikonaut",
+  "voice": "cori",
+  "slow": 1.5,
+  "sec": 0.83,
+  "heard": "Tychonaut",
+  "sure": -0.23
+ },
+ "w-taste": {
+  "say": "taste",
+  "voice": "jenny",
+  "slow": 1.76,
+  "sec": 0.72,
+  "heard": "taste",
+  "sure": -0.11
+ },
+ "w-tea": {
+  "say": "tea",
+  "voice": "cori",
+  "slow": 1.73,
+  "sec": 0.62,
+  "heard": "T",
+  "sure": -0.45
+ },
+ "w-teacher": {
+  "say": "teacher",
+  "voice": "jenny",
+  "slow": 2.06,
+  "sec": 0.61,
+  "heard": "teacher",
+  "sure": -0.01
+ },
+ "w-their": {
+  "say": "their",
+  "voice": "jenny",
+  "slow": 2.43,
+  "sec": 0.63,
+  "heard": "there",
+  "sure": -0.67
+ },
+ "w-there": {
+  "say": "there",
+  "voice": "cori",
+  "slow": 1.85,
+  "sec": 0.75,
+  "heard": "there",
+  "sure": -0.17
+ },
+ "w-they": {
+  "say": "they",
+  "voice": "jenny",
+  "slow": 2.44,
+  "sec": 0.7,
+  "heard": "They...",
+  "sure": -0.44
+ },
+ "w-tired": {
+  "say": "tired",
+  "voice": "cori",
+  "slow": 1.2,
+  "sec": 0.68,
+  "heard": "tired",
+  "sure": -0.07
+ },
+ "w-together": {
+  "say": "together",
+  "voice": "jenny",
+  "slow": 1.7,
+  "sec": 0.69,
+  "heard": "together",
+  "sure": -0.12
+ },
+ "w-tomato": {
+  "say": "tomato",
+  "voice": "jenny",
+  "slow": 1.67,
+  "sec": 0.72,
+  "heard": "Tomato.",
+  "sure": -0.45
+ },
+ "w-tomatoes": {
+  "say": "tomatoes",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 0.8,
+  "heard": "Tomatoes.",
+  "sure": -0.16
+ },
+ "w-toy": {
+  "say": "toy",
+  "voice": "jenny",
+  "slow": 2.12,
+  "sec": 0.62,
+  "heard": "Toy.",
+  "sure": -0.48
+ },
+ "w-train": {
+  "say": "train",
+  "voice": "cori",
+  "slow": 1.3,
+  "sec": 0.72,
+  "heard": "Train",
+  "sure": -0.43
+ },
+ "w-tree": {
+  "say": "tree",
+  "voice": "cori",
+  "slow": 1.7,
+  "sec": 0.69,
+  "heard": "tree",
+  "sure": -0.36
+ },
+ "w-umbrella": {
+  "say": "umbrella",
+  "voice": "jenny",
+  "slow": 1.55,
+  "sec": 0.68,
+  "heard": "Umbrella",
+  "sure": -0.17
+ },
+ "w-unhappy": {
+  "say": "unhappy",
+  "voice": "jenny",
+  "slow": 1.55,
+  "sec": 0.66,
+  "heard": "Unhappy.",
+  "sure": -0.2
+ },
+ "w-use": {
+  "say": "use",
+  "voice": "jenny",
+  "slow": 1.88,
+  "sec": 0.66,
+  "heard": "use",
+  "sure": -0.07
+ },
+ "w-using": {
+  "say": "using",
+  "voice": "jenny",
+  "slow": 1.96,
+  "sec": 0.65,
+  "heard": "using",
+  "sure": -0.12
+ },
+ "w-vegetable": {
+  "say": "vegetable",
+  "voice": "jenny",
+  "slow": 1.36,
+  "sec": 0.7,
+  "heard": "vegetable",
+  "sure": -0.08
+ },
+ "w-very-well": {
+  "say": "Very well.",
+  "voice": "jenny",
+  "slow": 1.63,
+  "sec": 0.91,
+  "heard": "Very well.",
+  "sure": -0.04
+ },
+ "w-visit": {
+  "say": "visit",
+  "voice": "cori",
+  "slow": 1.48,
+  "sec": 0.68,
+  "heard": "Visit",
+  "sure": -0.35
+ },
+ "w-wait": {
+  "say": "wait",
+  "voice": "jenny",
+  "slow": 2.27,
+  "sec": 0.67,
+  "heard": "Wait.",
+  "sure": -0.29
+ },
+ "w-wait-for": {
+  "say": "wait for",
+  "voice": "jenny",
+  "slow": 2.01,
+  "sec": 0.9,
+  "heard": "wait for",
+  "sure": -0.29
+ },
+ "w-walk": {
+  "say": "walk",
+  "voice": "jenny",
+  "slow": 2.39,
+  "sec": 0.68,
+  "heard": "Walk.",
+  "sure": -0.38
+ },
+ "w-want": {
+  "say": "want",
+  "voice": "jenny",
+  "slow": 2.12,
+  "sec": 0.69,
+  "heard": "Want.",
+  "sure": -0.58
+ },
+ "w-water": {
+  "say": "water",
+  "voice": "jenny",
+  "slow": 1.7,
+  "sec": 0.66,
+  "heard": "water",
+  "sure": -0.41
+ },
+ "w-water-drop": {
+  "say": "water drop",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 1.03,
+  "heard": "Water drop.",
+  "sure": -0.25
+ },
+ "w-water-vapour": {
+  "say": "water vapour",
+  "voice": "jenny",
+  "slow": 1.5,
+  "sec": 1.01,
+  "heard": "water vapor",
+  "sure": -0.15
+ },
+ "w-welcome": {
+  "say": "welcome",
+  "voice": "jenny",
+  "slow": 1.76,
+  "sec": 0.65,
+  "heard": "Welcome.",
+  "sure": -0.38
+ },
+ "w-what-a-pity": {
+  "say": "What a pity!",
+  "voice": "jenny",
+  "slow": 2.6,
+  "sec": 1.41,
+  "heard": "What a pity!",
+  "sure": -0.23
+ },
+ "w-what-about-you": {
+  "say": "What about you?",
+  "voice": "cori",
+  "slow": 1.92,
+  "sec": 1.4,
+  "heard": "What about you?",
+  "sure": -0.06
+ },
+ "w-what-s-wrong": {
+  "say": "What's wrong?",
+  "voice": "cori",
+  "slow": 1.37,
+  "sec": 1.01,
+  "heard": "What's wrong?",
+  "sure": -0.08
+ },
+ "w-when": {
+  "say": "when",
+  "voice": "jenny",
+  "slow": 2.53,
+  "sec": 0.65,
+  "heard": "When",
+  "sure": -0.9
+ },
+ "w-where": {
+  "say": "where",
+  "voice": "jenny",
+  "slow": 2.55,
+  "sec": 0.66,
+  "heard": "Where?",
+  "sure": -0.29
+ },
+ "w-work": {
+  "say": "work",
+  "voice": "jenny",
+  "slow": 2.32,
+  "sec": 0.63,
+  "heard": "Work.",
+  "sure": -0.36
+ },
+ "w-world": {
+  "say": "world",
+  "voice": "jenny",
+  "slow": 1.92,
+  "sec": 0.73,
+  "heard": "world",
+  "sure": -0.4
+ },
+ "w-writer": {
+  "say": "writer",
+  "voice": "jenny",
+  "slow": 1.64,
+  "sec": 0.61,
+  "heard": "writer",
+  "sure": -0.23
+ },
+ "w-young": {
+  "say": "young",
+  "voice": "jenny",
+  "slow": 2.32,
+  "sec": 0.65,
+  "heard": "Young",
+  "sure": -0.46
+ }
+}

@@ -173,6 +173,6 @@ test('出题方式三选一：听英文、听中文、看中文；听中文读�
   assert.ok(h.includes("const qMode = it => (S.ask === 'zh' || S.ask === 'hearzh') && it.m ? S.ask : 'hear';"));
   assert.ok(h.includes("const sayQ = (it, times, onDone, onFail) => speak(it, times, onDone, qMode(it) === 'hearzh', onFail);"));
   assert.ok(h.includes("(zh ? JZ.zhAudioFile(it.sid) : JZ.audioFile(it.sid))"));
-  assert.ok(h.includes("const text = zh ? it.m : (X(it).say || it.w), url = recUrl(it, zh);"));
+  assert.ok(h.includes("const text = zh ? it.m : (X(it).say || it.w), url = recUrl(it, zh), rate = zh ? 1 : RATE();"), '中文不变速，英文按设置的语速');
   assert.equal(JZ.zhAudioFile('8-1'), 'audio-zh/8-1.m4a');
 });

@@ -1,11 +1,10 @@
-# 开发用：给英语句子（data/english-3a-juzi.json）、首页的「本周一句」（data/weekly.json）和归纳纸上的短语（data/english-3a-guina.json）
-# 生成朗读音频，放到 audio-en/<编号>.m4a
-# （1-3 = Unit 1 第 3 句，1-f2 = Unit 1 范文第 2 句，week-2026-12-07 = 2026-12-07 那一周的一句，p5-14 = Unit 5 第 14 条短语）。
+# 开发用：给英语句子（data/english-3a-juzi.json）和首页的「本周一句」（data/weekly.json）生成朗读音频，放到 audio-en/<编号>.m4a
+# （1-3 = Unit 1 第 3 句，1-f2 = Unit 1 范文第 2 句，week-2026-12-07 = 2026-12-07 那一周的一句）。
+# 归纳纸上的短语（p5-14）2026-12-24 起改用 make_word_audio.py 录：这里录的太快。items() 里还留着它们，是因为补词典时要用到里面的词。
 # 用 Kokoro v1.1 的英文女声离线生成。每句用几种语速读几遍，让语音识别程序听，挑听得最准的一遍；主声音读不准再换别的声音。
 #   python -I tools/voice/make_en_audio.py                  全部
 #   python -I tools/voice/make_en_audio.py 1-3 5-f2         只重做这几句
 #   python -I tools/voice/make_en_audio.py week-2026-12-14  每周加了新的一句，只做这一句
-#   python -I tools/voice/make_en_audio.py p3-4 p5-14       只重做这几条短语
 #   python -I tools/voice/make_en_audio.py --out DIR 1-3    先放到别处试听，不动 audio-en/
 #   python -I tools/voice/make_en_audio.py --eval           每种声音都读一遍全部句子，比比哪个最清楚（不写文件）
 # 准备工作和语文的一样，见 README.md。
@@ -115,8 +114,8 @@ def main(argv):
         if a == '--out': out_dir = next(it)
         elif a == '--eval': evaluate = True
         else: only.append(a)
-    todo = [(sid, s) for sid, s in items() if not only or sid in only]
-    miss = [x for x in only if x not in {sid for sid, _ in items()}]
+    todo = [(sid, s) for sid, s in items() if (sid in only if only else True) and sid[0] != 'p']
+    miss = [x for x in only if x not in {sid for sid, _ in items()} or x[0] == 'p']   # 短语用 make_word_audio.py
     assert not miss, f'没有这几句：{miss}'
     for lex in sorted({v[2] for v in VOICES}): print(f'自己补的读音（{lex}）：', extra_lexicon(lex)[1])
     rec = recogniser()

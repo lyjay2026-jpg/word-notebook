@@ -108,7 +108,9 @@
     }
 
     /* ---------- 读一次。返回 { why, at }：why 是空的 = 真的读完了；at = 什么时候开始出声 ---------- */
-    function playUrl(url, ms) {
+    // rate：放多快（英文默认放慢到 0.8 倍）。放慢了整段就更长，按时长算的等待时间要除以它，不然读到一半就被当成卡住
+    function playUrl(url, ms, rate) {
+      rate = rate > 0 ? rate : 1;
       return new Promise(res => {
         if (!player) player = new env.Audio();
         const a = player; let t = 0, at = 0, fin = false;
@@ -120,11 +122,12 @@
         const over = () => a.ended || (a.duration > 0 && a.currentTime >= a.duration - .15);
         cur = end;
         a.onerror = () => end('放不出来' + (a.error && a.error.code ? '（' + a.error.code + '）' : ''));
-        a.onplaying = () => { if (at) return; at = Date.now(); clearTimeout(t); t = setTimeout(() => end(over() ? '' : '读到一半停了'), (a.duration > 0 && a.duration < 60 ? a.duration * T.unit + 3 * T.unit : 30 * T.unit)); };
+        a.onplaying = () => { if (at) return; at = Date.now(); clearTimeout(t); t = setTimeout(() => end(over() ? '' : '读到一半停了'), (a.duration > 0 && a.duration < 60 ? a.duration / rate * T.unit + 3 * T.unit : 30 / rate * T.unit)); };
         a.onended = () => end(at ? '' : '没有出声');
         a.onpause = () => { if (at && !over()) end('读到一半被打断'); };
         t = setTimeout(() => end('等了很久没出声'), ms);
-        try { a.src = url; const p = a.play(); if (p && p.catch) p.catch(e => end(e && e.name === 'NotAllowedError' ? '要点一下屏幕才准出声' : '放不出来（' + (e && e.name) + '）')); } catch (e) { end('放不出来（' + e.name + '）'); }
+        // 换录音时浏览器会把快慢改回默认的，所以默认的也一起设；声调不变，只是慢
+        try { a.defaultPlaybackRate = rate; a.src = url; a.playbackRate = rate; a.preservesPitch = a.webkitPreservesPitch = true; const p = a.play(); if (p && p.catch) p.catch(e => end(e && e.name === 'NotAllowedError' ? '要点一下屏幕才准出声' : '放不出来（' + (e && e.name) + '）')); } catch (e) { end('放不出来（' + e.name + '）'); }
       });
     }
     function device(d) {
@@ -141,7 +144,7 @@
           try {
             const u = keep = new env.Utter(d.text);   // keep：留着它，不然会被浏览器回收，后面的事件就没了
             u.lang = d.lang; u.rate = d.rate; if (d.voice) u.voice = d.voice;
-            u.onstart = () => { if (at) return; at = Date.now(); clearTimeout(t); t = setTimeout(() => end(''), 2 * T.unit + d.text.length * (/^zh/.test(d.lang) ? .7 : .15) * T.unit); };   // 有的设备读完不报：已经开口了，到点算读完
+            u.onstart = () => { if (at) return; at = Date.now(); clearTimeout(t); t = setTimeout(() => end(''), 2 * T.unit + d.text.length * (/^zh/.test(d.lang) ? .7 : .15) / Math.min(1, d.rate || 1) * T.unit); };   // 有的设备读完不报：已经开口了，到点算读完
             u.onend = () => end(at ? '' : '没有出声'); u.onerror = e => end('设备朗读出错（' + ((e && e.error) || '') + '）');
             t = setTimeout(() => end('没有开口'), T.tts); synth.speak(u);
           } catch (e) { end('设备朗读出错（' + e.name + '）'); }
@@ -149,7 +152,7 @@
         go();
       });
     }
-    // it = { w: 记日志用的名字, srcs: [{ k: 哪种声音, url, pre: 要不要先下载, done: 放没放成告诉一声 }], tts: { text, lang, rate, voice }, rep: 两遍之间停多久 }
+    // it = { w: 记日志用的名字, srcs: [{ k: 哪种声音, url, pre: 要不要先下载, rate: 放多快（不写就是 1）, done: 放没放成告诉一声 }], tts: { text, lang, rate, voice }, rep: 两遍之间停多久 }
     async function once(it, my, cb) {
       const t0 = Date.now(), errs = []; let k = '', r = { why: '没有可以放的声音', at: 0 };
       const put = () => note({ t: t0, p: env.page || '', w: String(it.w).slice(0, 24), k, ok: !r.why, ms: (r.at || Date.now()) - t0, err: errs.join('；'), c: snd() && snd().state ? snd().state() : '' });
@@ -160,8 +163,8 @@
           const b = await Promise.race([load(s.url), sleep(T.fetch).then(() => '')]);
           clearTimeout(late); if (my !== tok) return null; if (cb.wait) cb.wait(false);
           if (!b) { unstick(s.url); r = { why: '录音没下载到', at: 0 }; errs.push(k + '：' + r.why); if (s.done) s.done(false); continue; }
-          r = await playUrl(b, T.blob);
-        } else r = await playUrl(s.url, T.start);
+          r = await playUrl(b, T.blob, s.rate);
+        } else r = await playUrl(s.url, T.start, s.rate);
         if (my !== tok) return null;
         if (s.done) s.done(!r.why);
         if (!r.why) { put(); return r; }
