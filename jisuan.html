@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="53072985">
+<meta name="ver" content="b0e3ba7d">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="计算练习">
@@ -428,7 +428,8 @@ function newDay(date) {
   return {date, week, qs, i:0, step:0, values:[], input:'', tries:0, first:0, missed:[], done:false};
 }
 function schedule(q, wrong) {
-  const {date} = st.day, days = config.reviewDays, item = st.reviews[q.type];
+  const now = today(), date = now < st.day.date ? st.day.date : now;
+  const days = config.reviewDays, item = st.reviews[q.type];
   if (wrong) {
     st.reviews[q.type] = {due:after(date,days[0]), stage:0, original:keyOf(q), last:keyOf(q), focus:q.focus};
   } else if (q.review && item) {

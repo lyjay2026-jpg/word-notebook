@@ -409,6 +409,21 @@ test('求几倍先列除法算式，倍字只填入答句；乘法可交换因�
   await fits(p,'完成答句');
 });
 
+test('计算练习跨过午夜，做错或复习的日期按作答日算', async t => {
+  const p = await open(t);
+  await p.goto(site.url + 'jisuan.html?today=2027-01-01');
+  await tap(p, 'start');
+  const dates = await p.evaluate(() => {
+    st.day = newDay('2026-12-31');
+    const [miss, review] = st.day.qs;
+    schedule(miss, true);
+    st.reviews[review.type] = { due: '2026-12-31', stage: 0 };
+    schedule({ ...review, review: true }, false);
+    return [st.reviews[miss.type].due, st.reviews[review.type].due];
+  });
+  assert.deepEqual(dates, ['2027-01-02', '2027-01-02']);
+});
+
 test('按错题类型换数字，第 1、2、4、7 天各复习一次，漏做顺延，再错重排', { timeout: 90000 }, async t => {
   const p = await open(t);
   await tap(p, 'start');
