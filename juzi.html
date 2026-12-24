@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="031466e6">
+<meta name="ver" content="fc25e1ef">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -336,7 +336,7 @@ const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.get
 const parse = s => { const a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
 const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return fmt(d); };
 const diffDays = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
-const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return /^\d{4}-\d\d-\d\d$/.test(v) ? v : null; })();
+const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v ? v : null; })();
 const today = () => FAKE || fmt(new Date());
 const WK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const wk = s => WK[parse(s).getDay()];

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="38380b0a">
+<meta name="ver" content="cebe2e18">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -298,7 +298,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const pad = n => String(n).padStart(2, '0');
 const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 // 测试用：网址后面加 ?today=2026-12-20 可以假装是那一天
-const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return /^\d{4}-\d\d-\d\d$/.test(v) ? v : null; })();
+const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v ? v : null; })();
 const today = () => FAKE || fmt(new Date());
 
 /* ================= 进度（只存在这台设备的浏览器里，「单词小本」导出备份时会一起带上） ================= */

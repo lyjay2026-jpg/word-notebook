@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="384f13fc">
+<meta name="ver" content="844323e1">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="计算练习">
@@ -393,7 +393,7 @@ function checkStep(q, index, value) {
 /* 日期按设备的本地日历算。按时练是错后第 1、2、4、7 天，漏做则从实际完成日顺延。 */
 const fixed = new URLSearchParams(location.search).get('today');
 function today() {
-  if (/^\d{4}-\d\d-\d\d$/.test(fixed)) return fixed;
+  if (/^\d{4}-\d\d-\d\d$/.test(fixed) && Number.isFinite(Date.parse(fixed)) && new Date(fixed).toISOString().slice(0, 10) === fixed) return fixed;
   const d = new Date(), pad = n => String(n).padStart(2,'0');
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 }
