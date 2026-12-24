@@ -1,11 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { PAGES } from '../tools/stamp.mjs';
+function pages(out) {
+  for (const name of [...PAGES, 'edgeone.json']) copyFileSync(new URL('../' + name, import.meta.url), join(out, name));
+}
 const script = fileURLToPath(new URL('../tools/check-deploy.mjs', import.meta.url));
 function fixture(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'check-deploy-'));
@@ -21,6 +25,7 @@ test('部署检查只扫描指定目录，命令行参数优先于 OUT 和默认
   const out = join(cwd, '打包 目录');
   mkdirSync(out);
   for (const name of ['index.html', 'edgeone.json', 'app.min.js', '录音.m4a', 'LICENSE.txt']) writeFileSync(join(out, name), '');
+  pages(out);
   mkdirSync(join(cwd, 'dist'));
   writeFileSync(join(cwd, 'dist', '.env.local'), '');
   assert.equal(run().status, 1);
@@ -73,8 +78,24 @@ test('部署检查拒绝缺失、空白、空目录和多个参数，上传根�
   writeFileSync(join(cwd, 'tools', 'index.html'), '');
   assert.equal(run('tools').status, 1);
   assert.equal(run('tools/index.html').status, 1);
-  writeFileSync(join(cwd, 'dist', 'index.html'), '');
+  pages(join(cwd, 'dist'));
   assert.equal(run().status, 0);
   assert.equal(run('').status, 1);
   assert.equal(run('dist', 'tools').status, 1);
+});
+
+test('部署包逐页复算 CSP，缺页、改动脚本、缺少哈希都拒绝', t => {
+  const { cwd, run } = fixture(t);
+  pages(cwd);
+  assert.equal(run('.').status, 0);
+  for (const p of PAGES) {
+    writeFileSync(join(cwd, p), '<script>1</script>');
+    assert.equal(run('.').status, 1, p);
+    pages(cwd);
+  }
+  rmSync(join(cwd, PAGES[1]));
+  assert.equal(run('.').status, 1);
+  pages(cwd);
+  writeFileSync(join(cwd, 'edgeone.json'), '{}');
+  assert.equal(run('.').status, 1);
 });

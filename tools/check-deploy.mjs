@@ -1,6 +1,8 @@
 // 打包后检查实际上传目录（包括隐藏项），只检查，不修改。用法见 docs/deploy.md。
-import { lstatSync, readdirSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
+
+import { PAGES, withCsp } from './stamp.mjs';
 
 const blocked = /^(?:\.git|node_modules)$|^\.env|\.(?:md|map)$/i;
 const blockedDir = /^(?:tools|tests|audio-old)$/i;
@@ -27,6 +29,14 @@ function check(root) {
   visit(root, stat);
   if (bad.length) throw new Error('发现禁止上传的项目\n' + bad.map(p => '  ' + JSON.stringify(p)).join('\n'));
   if (!files) throw new Error('上传目录中没有文件');
+  const read = name => readFileSync(join(root, name), 'utf8');
+  try {
+    const raw = read('edgeone.json');
+    const expected = withCsp(JSON.parse(raw), PAGES.map(read));
+    if (JSON.stringify(expected) !== JSON.stringify(JSON.parse(raw))) throw new Error();
+  } catch {
+    throw new Error('页面或 edgeone.json 缺失，或 CSP 哈希不符，请运行 npm run stamp 后重新打包');
+  }
   console.log(`部署前检查通过，共 ${files} 个文件，目录 ${root}`);
 }
 

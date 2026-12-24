@@ -10,8 +10,11 @@ before(async () => { site = await serve(); browser = await launch(); });
 after(async () => { await browser?.close(); site?.close(); });
 
 const live = process.env.LIVE_YOUDAO === '1';
+const policy = JSON.parse(readFileSync(join(ROOT, 'edgeone.json'))).headers.find(h => h.source === '/*')
+  .headers.find(h => h.key === 'Content-Security-Policy').value;
+assert.match(policy, /script-src 'self'( 'sha256-[A-Za-z0-9+/]{43}=')+;/);
 const headers = {
-  'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob: https://dict.youdao.com; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'",
+  'content-security-policy': policy,
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'no-referrer',
   'permissions-policy': 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
