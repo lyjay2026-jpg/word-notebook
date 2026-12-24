@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="128dfe4e">
+<meta name="ver" content="abf8c4ee">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -262,6 +262,8 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 /* 去语文听写 */
 .ywl{margin-top:22px;text-decoration:none;color:var(--ink);background:#FFFBEB;box-shadow:0 3px 0 var(--ink)}
 .ywl .ic{background:var(--warm)}
+.sj .ic{position:relative}
+.sj .dot{position:absolute;top:-6px;right:-6px;width:14px;height:14px;border-radius:50%;background:#E5484D;border:2px solid var(--ink)}
 .ywl .ar{font-size:30px;font-weight:700;color:var(--muted);line-height:1;padding-right:2px}
 .ywl+.ywl{margin-top:0}
 .ywl.jz{background:#F2FBF5} .ywl.jz .ic{background:var(--okbg)}
@@ -346,6 +348,7 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 <script src="js/cheer.js?v=89041656"></script>
 <script src="js/sound.js?v=00484c7d"></script>
 <script src="js/voice.js?v=c38e8967"></script>
+<script src="js/shouji-core.js?v=d8dadc1a"></script>
 <script>
 (() => {
 'use strict';
@@ -552,7 +555,8 @@ function jisuanOk(d) {
 /* 英语句子（juzi.html）的进度：一样只管备份 */
 const JKEY = 'juzi-v1';
 function juziData() { try { return JSON.parse(localStorage.getItem(JKEY)) || null; } catch (e) { return null; } }
-/* 打字练习（dazi.html）的成绩和家长加的文章：一样只管备份。
+/* 打字练习（dazi.html）的成绩和家长加的文章：一样只管备份。收集箱「加课文」加的课文、点出来要听写的词、拆好的句子也都在这一份里
+   （语文听写、英语句子各自学到哪了，在它们自己那一份里），所以备份里都带着。
    打字页读到格式不对的也会停掉保存，所以导入前按 js/dazi-core.js 的 valid() 同样查一遍 */
 const DKEY = 'dazi-v1';
 function daziData() { try { return JSON.parse(localStorage.getItem(DKEY)) || null; } catch (e) { return null; } }
@@ -784,7 +788,7 @@ function vHome() {
   if (!canSave) h += `<div class="warn">这个浏览器现在存不了进度（可能开了无痕模式）。换成普通模式再用，不然关掉就没了。</div>`;
   h += weekCard();
   if (!st.queue.length && !st.groups.length) {
-    return h + `<div class="card ob"><div class="emo">📒</div><h2>欢迎来到单词小本</h2><ol><li><b>家长</b>先到「词库」把要背的单词放进去，一次放多少都行。</li><li>孩子每天打开「今天」，这里会自动发 ${esc(s.perDay)} 个新词，并排好该复习的旧词。</li><li>每组词学完后，在第 ${esc(off.join('、'))} 天各默写一次。这就是艾宾浩斯记忆法：赶在快忘的时候再记一遍。</li></ol><div class="row" style="justify-content:center"><button class="btn pri" data-a="addBook">一键加入课本单词 Unit 1–10</button><button class="btn" data-a="tab" data-v="words">自己添加单词</button></div></div>` + yuwenLink();
+    return h + `<div class="card ob"><div class="emo">📒</div><h2>欢迎来到单词小本</h2><ol><li><b>家长</b>先到「词库」把要背的单词放进去，一次放多少都行。</li><li>孩子每天打开「今天」，这里会自动发 ${esc(s.perDay)} 个新词，并排好该复习的旧词。</li><li>每组词学完后，在第 ${esc(off.join('、'))} 天各默写一次。这就是艾宾浩斯记忆法：赶在快忘的时候再记一遍。</li></ol><div class="row" style="justify-content:center"><button class="btn pri" data-a="addBook">一键加入课本单词 Unit 1–10</button><button class="btn" data-a="tab" data-v="words">自己添加单词</button></div></div>` + yuwenLink() + shoujiLink();
   }
   h += `<div class="modebar"><span>默写方式</span><div class="seg"><button data-a="mode" data-v="type" class="${s.mode === 'type' ? 'on' : ''}">⌨️ 屏幕上打字</button><button data-a="mode" data-v="paper" class="${s.mode === 'paper' ? 'on' : ''}">✏️ 写在本子上</button></div></div>`;
   h += `<div class="modebar"><span>怎么出题</span><div class="seg">${[['hear', '🎧 听英文'], ['hearzh', '👂 听中文'], ['zh', '📝 看中文']].map(([v, n]) => `<button data-a="ask" data-v="${v}" class="${s.ask === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>`;
@@ -818,7 +822,7 @@ function vHome() {
   if (!st.queue.length) h += `<div class="next">待学的新词用完了，<button class="btn ghost sm" data-a="tab" data-v="words">去词库加一些</button></div>`;
   const tm = forecast(2)[1];
   if (tm.review || tm.fresh) h += `<div class="next">明天：${tm.review ? '复习 ' + esc(tm.review) + ' 个词' : ''}${tm.review && tm.fresh ? ' + ' : ''}${tm.fresh ? '新词 ' + tm.fresh + ' 个' : ''}</div>`;
-  return h + yuwenLink();
+  return h + yuwenLink() + shoujiLink();
 }
 /* 本周一句（data/weekly.json）：每周加一条，首页显示已经开始的最新一条 */
 let WEEK = null;
@@ -851,6 +855,12 @@ const yuwenLink = () => `<a class="card task ywl jz" href="juzi.html"><div class
   + `<a class="card task ywl" href="yuwen.html"><div class="ic">📝</div><div class="tx"><div class="t-title">语文听写</div><div class="t-sub">三年级上册词语表 · 听写 / 看拼音写词语</div></div><span class="ar">›</span></a>`
   + `<a class="card task ywl sx" href="jisuan.html"><div class="ic">🧮</div><div class="tx"><div class="t-title">数学 · 计算练习</div><div class="t-sub">每天 12 题 · 口算、竖式、两步计算和应用题</div></div><span class="ar">›</span></a>`
   + `<a class="card task ywl sx" href="shuxue.html"><div class="ic">📐</div><div class="tx"><div class="t-title">数学 · 周长</div><div class="t-sub">周长实验室：酷洛米飞一圈 · 周长练习</div></div><span class="ar">›</span></a>`;
+// 收集箱放在最后。有新进度、新回复时亮一个小红点（这台设备没交过东西就不会去问；断网就当没有）
+let NEWS = false;
+const shoujiLink = () => `<a class="card task ywl sj" href="shouji.html"><div class="ic">📮${NEWS ? '<i class="dot" role="img" aria-label="有新回复"></i>' : ''}</div><div class="tx"><div class="t-title">收集箱</div><div class="t-sub">加课文 · 提意见</div></div><span class="ar">›</span></a>`;
+async function loadNews() {
+  try { const n = await SHOUJI.hasNews(localStorage, (u, o) => fetch(u, o)); if (n === NEWS) return; NEWS = n; const a = document.querySelector('.sj'); if (a) a.outerHTML = shoujiLink(); } catch (e) {}
+}
 
 function vPlan() {
   const t = today(), off = st.settings.intervals, f = forecast(14);
@@ -1573,6 +1583,9 @@ document.addEventListener('visibilitychange', () => {
 
 render();
 loadWeek();
+loadNews();
+window.addEventListener('pageshow', e => { if (e.persisted) loadNews(); });   // 从收集箱点返回回来
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadNews(); });
 learnWords();
 READY = Promise.all([loadGuina(), loadAsk(), loadRecs()]).then(() => { ready = true; });
 })();

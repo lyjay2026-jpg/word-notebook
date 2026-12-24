@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="1855cad1">
+<meta name="ver" content="db43781f">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,6 +17,7 @@
   练习区照 docs/dazi-ref.html 做；逻辑在 js/dazi-core.js。
   英文读 data/english-3a-guina.json、english-3a-juzi.json，语文读 data/yuwen-g3-shang-ciyu.json，加了单元这里自动出现。
   家长自己加的文章只存在这台设备的浏览器里（dazi-v1），「单词小本」导出备份时一起带上。课文有版权，不预置进网站。
+  收集箱的「加课文」（shouji.html）存的也是这一份；注音、校对拼音两页共用 js/kewen.js。
 -->
 <style>
 :root{
@@ -74,22 +75,7 @@ textarea{min-height:min(320px,38vh);resize:vertical;line-height:1.7}
 .count{font-size:14.5px;color:var(--muted);margin:6px 0 14px;min-height:22px}
 .count.bad{color:var(--bad);font-weight:700}
 
-/* ---------- 校对拼音 ---------- */
-.proof{display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:10px}
-.proof .w{display:inline-flex;margin-right:9px}
-.proof .nl{flex-basis:100%;height:0}
-.proof .p{font-size:24px;line-height:36px;margin-right:9px;color:var(--muted)}
-.zi{border:2px solid transparent;border-radius:9px;background:none;padding:1px 3px 3px;cursor:pointer;text-align:center;min-width:34px}
-.zi i{display:block;font-style:normal;font-size:15px;line-height:20px;color:#3C5F8A}
-.zi b{display:block;font-weight:500;font-size:25px;line-height:34px}
-.zi.poly{background:#FFE58A}
-.zi.none{background:var(--badbg);border-color:var(--bad)}
-.zi:hover{border-color:var(--ink)}
-.foot{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 30%);display:flex;gap:10px;justify-content:flex-end}
-#modal{position:fixed;inset:0;z-index:35;background:rgba(35,48,74,.45);display:grid;place-items:center;padding:16px}
-.mbox{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:18px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
-.mbox .row .btn{min-width:74px}
-.mbox input{flex:1;min-width:0}
+/* 校对拼音、改读音的小框：样式在 js/kewen.js，和收集箱的「加课文」共用 */
 
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:2px solid var(--ink);display:flex;justify-content:center;padding:0 8px env(safe-area-inset-bottom)}
 .tabs button{flex:1;max-width:170px;border:0;background:none;padding:7px 0 6px;font-size:12.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
@@ -186,7 +172,8 @@ body.play #toast{bottom:18px}
 <div id="toast" hidden></div>
 
 <script src="js/fresh.js?v=35dfe996"></script>
-<script src="js/dazi-core.js?v=b515346c"></script>
+<script src="js/dazi-core.js?v=919dab6e"></script>
+<script src="js/kewen.js?v=4073e841"></script>
 <script src="js/cheer.js?v=89041656"></script>
 <script src="js/sound.js?v=00484c7d"></script>
 <script>
@@ -301,34 +288,9 @@ function countText() {
   $('#lang').innerHTML = [['zh', '中文'], ['en', '英文']].map(([v, t]) => `<button data-a="lang" data-v="${v}" class="${v === l ? 'on' : ''}">${t}</button>`).join('');
   $('#next').textContent = l === 'zh' ? '下一步：校对拼音' : '保存';
 }
-// pinyin-pro 有 320 KB，要注音的时候才加载
-let lib = null;
-function loadLib() {
-  return lib || (lib = new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = 'vendor/pinyin-pro.min.js?v=3.29.5';
-    s.onload = () => (self.pinyinPro ? ok(self.pinyinPro) : no()); s.onerror = no; document.head.append(s);
-  }).catch(e => { lib = null; throw e || new Error('没加载出来'); }));
-}
-const segment = s => (self.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter('zh', { granularity: 'word' }).segment(s), x => x.segment) : [...s]);
-function ziHtml(i) {
-  const { t, k } = W.zi[i], c = [...t.w][k], py = t.py[k];
-  return `<button class="zi${py === '?' ? ' none' : DZ.POLY.includes(c) ? ' poly' : ''}" data-a="pick" data-i="${i}"><i>${esc(py)}</i><b>${esc(c)}</b></button>`;
-}
-function vProof() {
-  W.zi = [];
-  const body = W.toks.map(t => {
-    if (!t.py) return (t.w.replace(/\s/g, '') ? `<span class="p">${esc(t.w.replace(/\s/g, ''))}</span>` : '') + (t.w.includes('\n') ? '<span class="nl"></span>' : '');
-    return '<span class="w">' + t.py.map((_, k) => { W.zi.push({ t, k }); return ziHtml(W.zi.length - 1); }).join('') + '</span>';
-  }).join('');
-  return `<button class="back" data-a="proofBack">${W.id ? '‹ 不改了' : '‹ 改文字'}</button><div class="hi">校对拼音</div><div class="card"><p>标黄的字有好几种读音，请家长看一眼。读音不对，点那个字改。</p></div><div class="card proof">${body}</div><div class="foot"><button class="btn pri" data-a="proofSave">拼音没问题，保存</button></div>`;
-}
-function pickHtml(i, list) {
-  const { t, k } = W.zi[i], c = [...t.w][k];
-  return `<div class="mbox" role="dialog" aria-modal="true"><h3>「${esc(c)}」读什么？</h3><div class="row">${list.map(p => `<button class="btn${p === t.py[k] ? ' pri' : ''}" data-a="usePy" data-i="${i}" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div><div class="row" style="flex-wrap:nowrap"><input type="text" id="py" placeholder="自己输入，比如 zhong4" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" data-a="usePy" data-i="${i}">用这个</button></div></div>`;
-}
-const closeModal = () => { $('#modal').hidden = true; $('#modal').innerHTML = ''; };
-$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
-$('#modal').addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); else if (e.key === 'Enter' && e.target.id === 'py' && !e.isComposing) { e.preventDefault(); $('#modal [data-a="usePy"]:not([data-v])').click(); } });
+// 注音、校对拼音的画面在 js/kewen.js（收集箱的「加课文」也用它）
+const vProof = () => `<button class="back" data-a="proofBack">${W.id ? '‹ 不改了' : '‹ 改文字'}</button><div class="hi">校对拼音</div>` + KEWEN.proofHtml(W);
+const closeModal = KEWEN.closeModal;
 
 /* ================= 练习 =================
    P：{ art, sec, cells, pos, wrong: 按错过的格, miss: 每个键错几次, ms 用时, last 上一次按键的时刻, on 开始了没有, done } */
@@ -518,14 +480,14 @@ function finish() {
 const A = {
   tab(el) { view = el.dataset.v; render(true); },
   reload() { loadBook(); render(); },
-  opt(el) { db.st.settings[el.dataset.k] = el.dataset.v === 'true'; db.save(); render(); if (el.dataset.k === 'sfx') sound('ok'); },
+  opt(el) { db.setOpt(el.dataset.k, el.dataset.v === 'true'); render(); if (el.dataset.k === 'sfx') sound('ok'); },
   go(el) {
     const a = findArt(el.dataset.id); if (!a) return;
     const run = db.run(a), b = db.best(a.id), left = a.secs.findIndex((_, i) => !b[i]);
     start(a, run ? run.sec : Math.max(left, 0), run);
   },
   leave, again() { db.clearRun(P.art.id); start(P.art, P.sec); }, nextSec() { start(P.art, P.sec + 1); },
-  shift() { db.st.settings.shift = !needShift(); db.save(); paintShift(); aim(); },
+  shift() { db.setOpt('shift', !needShift()); paintShift(); aim(); },
 
   add() { W = { title: '', text: '', lang: '' }; render(true); },
   async addQuit() { if ((W.title.trim() || W.text.trim()) && !(await ask('这篇还没存，不要了吗？', '不要了', '接着写', true))) return; W = null; render(true); },
@@ -538,37 +500,24 @@ const A = {
     if (!W.title.trim()) return toast('给文章起个名字'); if ([...text].length > DZ.LIMIT.text) return toast(`太长了，最多 ${DZ.LIMIT.text} 字`, 4000); if (!DZ.countZh(text)) return toast('里面没有能打的字');
     if (db.st.arts.length >= DZ.LIMIT.arts) return toast(`最多存 ${DZ.LIMIT.arts} 篇，先删掉几篇`, 4000);
     el.textContent = '正在注音……'; const w = W;
-    try { const p = await loadLib(); if (W !== w) return; W.body = text; W.toks = DZ.tokens(text, DZ.annotate(text, { pinyin: p.pinyin, segment })); render(true); }
-    catch (e) { if (W === w) { countText(); toast('注音的工具没加载出来，检查一下网络再点一次', 4000); } }
+    try { const toks = await KEWEN.annotate(text); if (W !== w) return; W.body = text; W.toks = toks; render(true); }
+    catch (e) { if (W === w) { countText(); toast(KEWEN.WHY, 4000); } }
   },
-  async pick(el) {
-    const i = +el.dataset.i, c = [...W.zi[i].t.w][W.zi[i].k]; let list = [];
-    try { list = (await loadLib()).pinyin(c, { multiple: true, type: 'array' }).map(DZ.toPinyin).filter(Boolean); } catch (e) {}
-    if (!W || !W.toks) return;
-    const now = W.zi[i].t.py[W.zi[i].k]; if (now !== '?' && !list.includes(now)) list.unshift(now);
-    $('#modal').innerHTML = pickHtml(i, list); $('#modal').hidden = false;
-  },
-  usePy(el) {
-    const i = +el.dataset.i, p = el.dataset.v || DZ.toPinyin($('#py').value);
-    if (!p) return toast('这个读音不对，比如 zhong4、lü4');
-    const { t, k } = W.zi[i]; t.py[k] = p; W.dirty = true; closeModal();
-    $(`.zi[data-i="${i}"]`).outerHTML = ziHtml(i);
-  },
+  ...KEWEN.acts(() => W, (m, ms) => toast(m, ms)),
   async proofBack() {
     if (W.dirty && !(await ask('改过的读音还没存，不要了吗？', '不要了', '接着改', true))) return;
     if (W.id) W = null; else { W.toks = null; W.dirty = false; } render(true);
   },
   proofSave() {
-    const bad = W.zi.findIndex(z => z.t.py[z.k] === '?');
-    if (bad >= 0) { $(`.zi[data-i="${bad}"]`).scrollIntoView({ block: 'center' }); return toast('红框的字还没有读音，点一下填上', 4000); }
-    const pinyin = DZ.pinyinOf(W.toks), r = W.id ? db.setPinyin(W.id, pinyin) : db.addArticle({ title: W.title, lang: 'zh', text: W.body, pinyin, source: 'paste' });
+    const pinyin = KEWEN.pinyinOf(W, toast); if (!pinyin) return;
+    const r = W.id ? db.setPinyin(W.id, pinyin) : db.addArticle({ title: W.title, lang: 'zh', text: W.body, pinyin, source: 'paste' });
     if (!r.ok) return toast(r.why, 4000);
     W = null; view = 'my'; render(true); toast('存好了');
   },
   async reproof(el) {
     const r = db.st.arts.find(a => a.id === el.dataset.id), w = W = { id: r.id, title: r.title, body: r.text, text: r.text };
     W.toks = DZ.tokens(r.text, r.pinyin);
-    if (!W.toks) try { const p = await loadLib(); if (W !== w) return; W.toks = DZ.tokens(r.text, DZ.annotate(r.text, { pinyin: p.pinyin, segment })); } catch (e) { W = null; return toast('注音的工具没加载出来，检查一下网络再点一次', 4000); }
+    if (!W.toks) try { const toks = await KEWEN.annotate(r.text); if (W !== w) return; W.toks = toks; } catch (e) { if (W === w) W = null; return toast(KEWEN.WHY, 4000); }
     render(true);
   },
   rename(el) {
@@ -580,7 +529,7 @@ const A = {
   closeModal,
   async del(el) {
     const r = db.st.arts.find(a => a.id === el.dataset.id);
-    if (!(await ask(`删除「${r.title}」？删了不能恢复。`, '删除', '不了', true))) return;
+    if (!(await ask(KEWEN.delMsg(localStorage, r), '删除', '不了', true))) return;   // 这一篇在语文听写、英语句子里还没学的也会撤掉，要说清楚
     db.removeArticle(r.id); made.delete(r.id); render(); toast('删掉了');
   }
 };
@@ -593,7 +542,15 @@ document.addEventListener('input', e => { if (!W || W.toks) return; if (e.target
 let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (P) layout(); }, 120); });
 
 $('#leave').innerHTML = I.back; $('#again').innerHTML = I.again;
+/* 收集箱「加课文」存的也是这一份：从那边回来（或者另一个标签页改过），先读进来再画 */
+const resync = () => { if (db.sync() && !P && !W) render(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) resync(); });
+window.addEventListener('pageshow', e => { if (e.persisted) resync(); });
+/* 收集箱里点「打字练习」过来的：dazi.html#go=my-3，直接开始打这一篇 */
+const goId = (/^#go=(my-\d+)$/.exec(location.hash) || [])[1];
+if (goId) view = 'my';
 render(); loadBook();
+if (goId) { const a = findArt(goId); if (a) A.go({ dataset: { id: goId } }); else toast('这一篇找不到了'); }
 self.addArticle = o => { const r = db.addArticle(o); if (!P && !W) render(); return r; };   // 以后的「拍照加内容」直接调用
 })();
 </script>

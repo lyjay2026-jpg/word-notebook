@@ -228,6 +228,45 @@
     return n;
   }
 
+  /* ---------- 我的课文：家长在收集箱里加的课文、点出来要听写的词 ----------
+     课文和选的词存在打字练习那一份里（dazi-v1 的 arts，格式见 js/dazi-core.js）。这里只来拿，不改那边。
+     st.my = [{ id: 'my-3', name: 课文名, words: [[词, 拼音], …] }]：自己留一份，课文删了，学过的词照样有拼音、照样复习。
+     每篇在词语表里单独成一课，名字是「我的课文 · 课文名」，排进每天的安排，学完到日子复习，和课本的词一样。
+     syncMy 的规矩：新选的词排到待学的最前面；不选了的、课文删了的，还没学的撤掉，学过的（在组里、在错词本里）留着。
+     arts 不是数组（那一份读不出来）就什么都不动。返回 { my, queue, added: 新排进去几个, changed } */
+  const MY = /^my-\d+$/, myName = n => '我的课文 · ' + n;
+  const okWord = x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string' && charsIn(x[0]).length > 0 && charsIn(x[0]).length === Array.from(x[0]).length && sylls(x[1]).length === charsIn(x[0]).length;
+  const okMy = l => !!l && MY.test(l.id) && typeof l.name === 'string' && Array.isArray(l.words);
+  const cleanWords = list => { const seen = new Set(); return (Array.isArray(list) ? list : []).filter(x => okWord(x) && !seen.has(x[0]) && seen.add(x[0])).map(x => [x[0], sylls(x[1]).join(' ')]); };
+  const myOf = st => (Array.isArray(st.my) ? st.my.filter(okMy).map(l => ({ id: l.id, name: l.name, words: cleanWords(l.words) })) : []);
+  // 课本的词语表后面接上我的课文。和前面重复的词（课本里有、前一篇课文里有）不再列一次：一个词只归一课
+  function withMy(book, my) {
+    const seen = new Set(allWords(book).map(x => x.w));
+    return Object.assign({}, book, { lessons: book.lessons.concat(myOf({ my }).map(l => ({ id: l.id, name: myName(l.name), my: true, words: l.words.filter(([w]) => !seen.has(w) && seen.add(w)) }))) });
+  }
+  function syncMy(st, arts, book) {
+    const old = myOf(st);
+    if (!Array.isArray(arts)) return { my: old, queue: st.queue, added: 0, changed: false };
+    const learned = new Set(st.groups.flatMap(g => g.ws).concat(Object.keys(st.err || {})));
+    const want = new Map(); arts.forEach(a => { if (a && a.lang === 'zh' && MY.test(a.id) && Array.isArray(a.words)) want.set(a.id, { name: String(a.title || ''), words: cleanWords(a.words) }); });
+    const my = [], fresh = new Map(); let queue = st.queue.slice();   // fresh：新选的词 → 是哪篇课文选的
+    for (const id of Array.from(new Set(old.map(l => l.id).concat(Array.from(want.keys()))))) {
+      const was = old.find(l => l.id === id), now = want.get(id), had = was ? was.words : [], pick = now ? now.words : [], on = new Set(pick.map(x => x[0]));
+      const gone = new Set(had.filter(x => !on.has(x[0]) && !learned.has(x[0])).map(x => x[0]));
+      if (gone.size) queue = queue.filter(q => !((q.l === id || q.by === id) && gone.has(q.w)));
+      const words = pick.concat(had.filter(x => !on.has(x[0]) && learned.has(x[0])));
+      pick.forEach(x => { if (!had.some(y => y[0] === x[0]) && !learned.has(x[0]) && !fresh.has(x[0])) fresh.set(x[0], id); });
+      if (words.length) my.push({ id, name: now ? now.name : was.name, words });
+    }
+    // 新选的词排到最前面。这个词归哪一课：课本里有就是课本那一课，不然是第一篇选了它的课文。
+    // 课本里的词是因为课文才排进来的，记一笔 by（哪篇课文）：以后课文删了、这个词不选了，还没学的话跟着撤掉。本来就在排队的不记，也不撤
+    const owner = new Map(); allWords(withMy(book, my)).forEach(x => owner.set(x.w, x.l));
+    const add = Array.from(fresh.keys()).filter(w => owner.has(w)), front = new Set(add);
+    const inQ = new Map(queue.map(q => [q.w, q]));
+    queue = add.map(w => inQ.get(w) || (owner.get(w) === fresh.get(w) ? { w, l: owner.get(w) } : { w, l: owner.get(w), by: fresh.get(w) })).concat(queue.filter(q => !front.has(q.w)));
+    return { my, queue, added: add.length, changed: JSON.stringify([my, queue]) !== JSON.stringify([Array.isArray(st.my) ? st.my : [], st.queue]) };
+  }
+
   // 写到一半退出：把这一轮存下来，下次接着写。只存能原样恢复的东西
   const packRun = (S, day) => ({
     v: 1, day, list: S.list.map(x => ({ w: x.w, py: x.py, l: x.l })), i: S.i, from: S.from, gid: S.gid || '', stage0: S.stage0 || 0, mode: S.mode, write: S.write,
@@ -249,5 +288,5 @@
     return { list: o.list.map(x => ({ w: x.w, py: known.get(x.w).py, l: x.l || known.get(x.w).l })), i: o.phase === 'check' ? n : i, from, gid: o.gid || '', stage0: o.stage0 || 0, mode: o.mode, write: o.write, res, phase: o.phase, day: o.day || '' };
   };
 
-  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, readManifest, recSrcs, recVer, sndReport, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP, packRun, unpackRun, PER, OFF, addDays, diffDays, errDue, enqueue, plan, lesOf, learnedOn, setup, unlearned, nextLesson, steps, nextDue, tasks, finishGroup, forecast, parseIntervals, reschedule, streak };
+  return { HAN, charsIn, sylls, allWords, charsOf, charFile, audioFile, readManifest, recSrcs, recVer, sndReport, ttsText, checkData, pickWords, errWords, shuffled, charOk, wordOk, GRAD, applyResults, addManual, removeWord, starsFor, numIn, REPS, GAP, packRun, unpackRun, PER, OFF, addDays, diffDays, errDue, enqueue, plan, lesOf, learnedOn, setup, unlearned, nextLesson, steps, nextDue, tasks, finishGroup, forecast, parseIntervals, reschedule, streak, myName, withMy, syncMy };
 });

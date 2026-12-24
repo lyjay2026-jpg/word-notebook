@@ -248,3 +248,90 @@ test('注音工具常注错的多音字，校对时都要标黄（家长一眼�
   assert.deepEqual(S.filter(([, c, py]) => !PP.pinyin(c, { multiple: true, type: 'array' }).includes(py)).map(([t]) => t), []);
   assert.equal(new Set(DZ.POLY).size, [...DZ.POLY].length, '名单里没有重复的字');
 });
+
+/* ---------- 收集箱「加课文」：和「我的文章」是同一份；点词去听写、拆句子 ---------- */
+const QIU = { text: '秋天的雨，清凉温柔。\n我们荡秋千。', pinyin: 'qiū tiān|de|yǔ|qīng liáng|wēn róu|wǒ men|dàng|qiū qiān' };
+const at = (toks, w) => toks.findIndex(t => t.w === w);
+
+test('点词去听写：点一个就是一个词，拼音用校对过的；标点、没点的不算；同一个词只留一次', () => {
+  const t = DZ.tokens(QIU.text, QIU.pinyin), on = new Set(['秋天', '清凉', '温柔', '秋千'].map(w => at(t, w)));
+  assert.deepEqual(DZ.pickedWords(t, on, new Set()), [['秋天', 'qiū tiān'], ['清凉', 'qīng liáng'], ['温柔', 'wēn róu'], ['秋千', 'qiū qiān']], '挨着的「清凉」「温柔」是两个词');
+  on.add(at(t, '，')); assert.equal(DZ.pickedWords(t, on, new Set()).length, 4, '标点点不上');
+  const two = DZ.tokens('雨，雨', 'yǔ|yǔ'); assert.deepEqual(DZ.pickedWords(two, new Set([0, 2]), new Set()), [['雨', 'yǔ']]);
+  assert.deepEqual(DZ.pickedWords(t, new Set(), new Set()), []);
+});
+
+test('点词去听写：分词分碎了的，两个都点上再连起来就是一个词；中间隔着标点、没点的连不上；最长 8 个字', () => {
+  const t = DZ.tokens(QIU.text, QIU.pinyin), dang = at(t, '荡'), qian = at(t, '秋千');
+  assert.deepEqual(DZ.pickedWords(t, new Set([dang, qian]), new Set()), [['荡', 'dàng'], ['秋千', 'qiū qiān']]);
+  assert.deepEqual(DZ.pickedWords(t, new Set([dang, qian]), new Set([qian])), [['荡秋千', 'dàng qiū qiān']]);
+  assert.deepEqual(DZ.runs(t, new Set([dang, qian]), new Set([qian])).map(r => [r.from, r.to]), [[dang, qian]]);
+  assert.deepEqual(DZ.pickedWords(t, new Set([qian]), new Set([qian])), [['秋千', 'qiū qiān']], '前一个没点，连不上');
+  const yu = at(t, '雨'), liang = at(t, '清凉'); assert.equal(DZ.pickedWords(t, new Set([yu, liang]), new Set([liang])).length, 2, '隔着逗号');
+  const long = DZ.tokens('一二三四五六七八九十', 'yī èr|sān sì|wǔ liù|qī bā|jiǔ shí'), all = new Set([0, 1, 2, 3, 4]);
+  assert.deepEqual(DZ.pickedWords(long, all, new Set([1, 2, 3, 4])).map(x => x[0]), ['一二三四五六七八', '九十']);
+});
+
+test('点词去听写：再打开时，以前选的标回课文上；课文里标不出来的也留着，不会悄悄丢掉', () => {
+  const t = DZ.tokens(QIU.text, QIU.pinyin), words = [['秋天', 'qiū tiān'], ['荡秋千', 'dàng qiū qiān'], ['温柔', 'wēn róu'], ['没有', 'méi yǒu']];
+  const s = DZ.pickState(t, words);
+  assert.deepEqual([...s.on].sort((a, b) => a - b), [at(t, '秋天'), at(t, '温柔'), at(t, '荡'), at(t, '秋千')].sort((a, b) => a - b));
+  assert.deepEqual([...s.join], [at(t, '秋千')]); assert.deepEqual(s.lost, [['没有', 'méi yǒu']]);
+  assert.deepEqual(DZ.pickedWords(t, s.on, s.join, s.lost), [['秋天', 'qiū tiān'], ['温柔', 'wēn róu'], ['荡秋千', 'dàng qiū qiān'], ['没有', 'méi yǒu']]);
+  assert.deepEqual(DZ.pickState(t, undefined), { on: new Set(), join: new Set(), lost: [] });
+});
+
+test('存要听写的词：只收汉字和对得上的拼音，最多 60 个；存在这一篇上，课文和拼音不动', () => {
+  const s = mem(), db = DZ.open(s), { id } = db.addArticle({ title: '秋', lang: 'zh', ...QIU, source: 'shouji' }), en = db.addArticle({ title: 'E', lang: 'en', text: 'Hi.' }).id;
+  const r = db.setWords(id, [['秋天', 'qiū tiān'], ['秋天', 'qiū tiān'], ['温柔', ' wēn  róu '], ['<b>', 'x'], ['雨', 'yǔ yǔ'], ['雨', ''], ['abc', 'a b c'], '雨', null, ['清凉', 'qīng liáng', '多的']]);
+  assert.deepEqual(r, { ok: true, id, n: 3 });
+  const a = JSON.parse(s.m['dazi-v1']).arts[0]; assert.deepEqual(a.words, [['秋天', 'qiū tiān'], ['温柔', 'wēn róu'], ['清凉', 'qīng liáng']]); assert.equal(a.text, QIU.text); assert.equal(a.pinyin, QIU.pinyin); assert.equal(a.source, 'shouji');
+  assert.equal(db.setWords(en, [['雨', 'yǔ']]).ok, false, '英文课文没有听写的词'); assert.equal(db.setWords('my-99', []).ok, false);
+  const many = Array.from({ length: 61 }, (_, i) => [String.fromCodePoint(0x4e00 + i), 'yī']); assert.match(db.setWords(id, many).why, /最多选 60 个词/); assert.equal(db.st.arts[0].words.length, 3, '没收的不改原来的');
+  assert.deepEqual(db.setWords(id, []), { ok: true, id, n: 0 }); assert.deepEqual(JSON.parse(s.m['dazi-v1']).arts[0].words, []);
+  assert.ok(DZ.valid(JSON.parse(s.m['dazi-v1'])), '多了 words 这一项，打字练习照样读得出来'); assert.ok(DZ.article(DZ.open(s).st.arts[0]));
+});
+
+test('重新校对拼音：选好的词跟着改；课文里还有这个读音的那一处就不动', () => {
+  const s = mem(), db = DZ.open(s), { id } = db.addArticle({ title: '长', lang: 'zh', text: '长大，很长', pinyin: 'cháng dà|hěn|cháng' });
+  db.setWords(id, [['长大', 'cháng dà'], ['长', 'cháng']]);
+  assert.equal(db.setPinyin(id, 'zhǎng dà|hěn|cháng').ok, true);
+  assert.deepEqual(DZ.open(s).st.arts[0].words, [['长大', 'zhǎng dà'], ['长', 'cháng']]);
+  assert.deepEqual(DZ.repin('长大', 'zhǎng dà', [['没有', 'méi yǒu']]), [['没有', 'méi yǒu']], '课文里没有的词不动');
+});
+
+test('存拆好的句子：只收有英文的，中文意思可以不填、最多 100 个字；最多 80 句；中文课文没有句子', () => {
+  const s = mem(), db = DZ.open(s), { id } = db.addArticle({ title: 'My Day', lang: 'en', text: 'I get up. I go to school.' }), zh = db.addArticle({ title: '秋', lang: 'zh', ...QIU }).id;
+  assert.deepEqual(db.setSents(id, [{ en: ' I get up. ', zh: ' 我 起床。 ' }, { en: 'I go to school.' }, { en: '' }, { zh: '没有英文' }, null, 'x', { en: 'x'.repeat(161) }, { en: 'Hi.', zh: '好'.repeat(120) }]), { ok: true, id, n: 3 });
+  const a = JSON.parse(s.m['dazi-v1']).arts[0]; assert.deepEqual(a.sents.slice(0, 2), [{ en: 'I get up.', zh: '我 起床。' }, { en: 'I go to school.', zh: '' }]); assert.equal([...a.sents[2].zh].length, 100);
+  assert.equal(db.setSents(id, Array.from({ length: 90 }, (_, i) => ({ en: 'Line ' + i + '.' }))).n, 80);
+  assert.equal(db.setSents(zh, [{ en: 'Hi.' }]).ok, false); assert.equal(db.setSents('my-9', []).ok, false);
+  assert.ok(DZ.valid(JSON.parse(s.m['dazi-v1']))); assert.equal(db.setSents(id, []).n, 0);
+});
+
+test('两个页面改同一份：打字练习、收集箱同时开着，后改的不会把先改的盖掉', () => {
+  const s = mem(), dazi = DZ.open(s), shouji = DZ.open(s);
+  const a = shouji.addArticle({ title: 'A', lang: 'en', text: 'Hi.' }).id;       // 收集箱加了一篇
+  assert.equal(dazi.setBest('zh-1', 0, { acc: 90, stars: 2 }), true);              // 打字页这时候记成绩
+  let o = JSON.parse(s.m['dazi-v1']); assert.deepEqual(o.arts.map(x => x.id), [a]); assert.equal(o.best['zh-1'][0].a, 90);
+  const b = dazi.addArticle({ title: 'B', lang: 'en', text: 'Yo.' }).id; assert.notEqual(a, b, '编号不撞');
+  assert.equal(shouji.setSents(a, [{ en: 'Hi.' }]).ok, true); dazi.setOpt('shift', true); shouji.rename(b, 'B2');
+  o = JSON.parse(s.m['dazi-v1']); assert.deepEqual(o.arts.map(x => [x.id, x.title]), [[a, 'A'], [b, 'B2']]); assert.equal(o.arts[0].sents.length, 1); assert.equal(o.settings.shift, true); assert.equal(o.best['zh-1'][0].a, 90);
+  assert.equal(dazi.sync(), true, '别人改过：读进来'); assert.equal(dazi.sync(), false, '没变就不用重画');
+  shouji.removeArticle(a); assert.equal(dazi.setWords(a, []).ok, false, '那边删了，这边不会又写回去'); assert.deepEqual(JSON.parse(s.m['dazi-v1']).arts.map(x => x.id), [b]);
+  // 那一份在别处被写坏了：这边马上停手，不盖
+  s.m['dazi-v1'] = '坏的'; assert.equal(dazi.setBest('zh-1', 1, { acc: 99, stars: 3 }), false); assert.equal(dazi.ok(), false); assert.equal(s.m['dazi-v1'], '坏的');
+  // 首页导入了备份（整份换掉）：读进来，接着用
+  s.m['dazi-v1'] = JSON.stringify(good); assert.equal(dazi.sync(), true); assert.equal(dazi.ok(), true); assert.deepEqual(dazi.st.arts.map(x => x.id), ['my-2']);
+});
+
+test('收集箱和打字练习用的是同一份、同一套校对拼音：不另存、不另写', () => {
+  const page = f => readFileSync(join(root, f), 'utf8'), sj = page('shouji.html'), dz = page('dazi.html'), kw = page('js/kewen.js');
+  for (const h of [sj, dz]) { assert.match(h, /<script src="js\/kewen\.js(\?v=[0-9a-f]+)?"><\/script>/); assert.match(h, /KEWEN\.proofHtml\(W\)/); assert.match(h, /KEWEN\.annotate\(/); assert.match(h, /KEWEN\.pinyinOf\(W, toast\)/); assert.match(h, /KEWEN\.delMsg\(/); }
+  for (const h of [sj, dz]) assert.doesNotMatch(h, /pinyin-pro|Intl\.Segmenter|DZ\.annotate\(/, '注音只在 js/kewen.js 里');
+  assert.match(kw, /vendor\/pinyin-pro\.min\.js/); assert.match(kw, /DZ\.annotate\(/);
+  assert.match(sj, /DZ\.open\(/); assert.match(sj, /db\.addArticle\(/);
+  // 课文只在 dazi-v1 里：收集箱页面自己不往别的地方存课文，也不把课文交到网上
+  const keys = [...sj.matchAll(/setItem\(['"]([^'"]+)['"]/g)].map(m => m[1]); assert.deepEqual(keys, []);
+  assert.doesNotMatch(sj, /api\.post\([^)]*(text|title|W\.)/); assert.doesNotMatch(sj, /yuwen-tingxie-v1|juzi-v1/, '语文听写、英语句子的进度由它们自己的页面管');
+});

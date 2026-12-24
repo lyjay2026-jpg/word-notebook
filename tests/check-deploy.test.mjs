@@ -38,7 +38,7 @@ test('部署检查列出所有禁传项，包括隐藏路径、大小写变体�
   writeFileSync(join(cwd, 'index.html'), '');
   writeFileSync(join(cwd, '.git'), '');
   const dirs = ['.GiT', 'node_modules', 'tools', 'TESTS', 'audio-old'];
-  const files = ['.env', '.ENV.local', '.envrc', '说明.MD', 'app.js.map', 'playwright.config.ts', 'playwright-ct.config.mjs', '.playwrightrc'];
+  const files = ['.env', '.ENV.local', '.envrc', '说明.MD', 'app.js.map', 'playwright.config.ts', 'playwright-ct.config.mjs', '.playwrightrc', 'package.json', 'package-lock.json'];
   for (const name of dirs) mkdirSync(join(nested, name));
   for (const name of files) writeFileSync(join(nested, name), '文件内容不能出现在报错里');
   const result = run('.');
@@ -77,4 +77,16 @@ test('部署检查拒绝缺失、空白、空目录和多个参数，上传根�
   assert.equal(run().status, 0);
   assert.equal(run('').status, 1);
   assert.equal(run('dist', 'tools').status, 1);
+});
+
+test('部署检查允许后端代码和拷进来的 SDK；有收集箱页面却漏了后端，就不通过', t => {
+  const { cwd, run } = fixture(t), out = join(cwd, 'dist'), lib = join(out, 'cloud-functions', '_lib'), api = join(out, 'cloud-functions', 'api', 'inbox');
+  mkdirSync(lib, { recursive: true }); mkdirSync(api, { recursive: true });
+  for (const f of ['index.html', 'shouji.html', 'shouji-admin.html']) writeFileSync(join(out, f), '');
+  for (const f of ['index.js', 'photo.js']) writeFileSync(join(api, f), '');
+  writeFileSync(join(lib, 'inbox.js'), '');
+  const less = run(); assert.equal(less.status, 1); assert.match(less.stderr, /pages-blob\.cjs/);
+  writeFileSync(join(lib, 'pages-blob.cjs'), '');
+  assert.equal(run().status, 0);
+  mkdirSync(join(out, 'cloud-functions', 'node_modules')); assert.equal(run().status, 1);
 });

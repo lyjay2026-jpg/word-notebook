@@ -72,6 +72,21 @@
 - `vendor/hanzi-writer.min.js` 5（固定）只在销毁实例时清空 SVG 的 `defs`。
 - `outerHTML` 另有四处。语文 904 调用 539 的 `badBtn` 转义词名，914 是固定文字。周长 948、953 转义作答和单位。未找到 `insertAdjacentHTML`、`document.write` 和 `createContextualFragment` 调用。
 
+## 收集箱（`claude/shouji`）
+
+两个页面共用 `js/shouji-core.js` 的 `esc`。说明、回复、设备信息、声音日志、种类、模块、编号都来自服务器或本机，全部经 `esc` 后再拼。
+
+| 页面 | 写入位置 | 来源 | 写入内容及检查点 |
+|---|---|---|---|
+| shouji.html | `#lock`、`#tab` | 固定 | 提示文字和页签。 |
+| 同上 | `#pend` | 本机 | 没交完的那几份：标题、出错原因、编号经 `esc`；进度是数字。 |
+| 同上 | `#form`、`#pics` | 输入、本机 | 选项来自代码常量；写了一半的说明经 `esc` 放进 `textarea`；图片地址是本页生成的 `blob:`。 |
+| 同上 | `#list` | 服务器 | 标题、进度、说明、回复经 `esc`，日期由数字生成。 |
+| shouji-admin.html | `#lock`、`#list`（含单条重画） | 服务器、输入 | 标题、说明、设备信息、日志、回复、编号经 `esc`；图片地址是本页生成的 `blob:`。 |
+| 同上 | `#big`、单张照片 | 服务器 | 文件名经 `esc`；出错原因用 `textContent`。 |
+
+`tests/e2e/shouji.e2e.mjs` 把 `<img src=x onerror=alert(1)>` 写进说明、回复、设备信息和日志，两个页面都只显示成文字。
+
 ## 尚未合入的页面和变更
 
 | 分支与文件 | 行号 | 来源与结论 |

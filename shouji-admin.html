@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="ver" content="3cd8a01c">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="收集箱管理">
+<meta name="theme-color" content="#FFF7E8">
+<title>收集箱 · 管理</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --paper:#FFF7E8; --ink:#23304A; --muted:#5F6A82; --soft:#EFE6D3;
+  --pri:#FF9A4D; --warm:#FFE9C7; --ok:#147747; --okbg:#DFF5E8; --bad:#C92F36; --badbg:#FFE4E2; --star:#FFC83D; --sky:#E1F1FF;
+  --zh:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --round:"Yuanti SC","YouYuan",var(--zh);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.5 var(--zh);color:var(--ink);background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;-webkit-text-size-adjust:100%}
+button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+h1,h2,h3{font-family:var(--round);margin:0} p{margin:0}
+#app{max-width:860px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+header h1{font-size:25px}
+.back{width:44px;height:44px;border:2px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;text-decoration:none;color:inherit;font:700 26px/1 var(--zh);padding-bottom:4px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px;box-shadow:0 4px 0 var(--ink);margin-bottom:18px}
+.card h2{font-size:18px}
+.btn{font:700 17px var(--round);border:2px solid var(--ink);border-radius:14px;background:#fff;padding:10px 18px;box-shadow:0 4px 0 var(--ink);white-space:nowrap;min-height:46px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--pri)}
+.btn.big{width:100%;font-size:19px;min-height:54px;margin-top:18px}
+.btn:disabled{background:#F3EAD9;color:#746F69;transform:none;cursor:default}
+.link{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:15px;min-height:44px;padding:0 8px}
+.tip{font-size:14px;color:var(--muted)}
+.q{font:700 16px var(--round);margin:18px 0 8px} .q:first-child{margin-top:0} .q small{font:400 14px var(--zh);color:var(--muted)}
+textarea,input[type=text]{font:inherit;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical;display:block}
+details{margin-top:14px;font-size:14px;color:var(--muted)} summary{cursor:pointer;min-height:32px}
+details p{word-break:break-all;margin-top:4px}
+.sec{font:700 16px var(--round);color:var(--muted);margin:26px 2px 10px}
+.it{padding:13px 15px;margin-bottom:12px;box-shadow:0 3px 0 var(--ink)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top b{font:700 17px var(--round)}
+.st{border:2px solid var(--ink);border-radius:99px;font-size:14px;font-weight:700;padding:1px 11px;white-space:nowrap;background:#fff} .st.doing{background:var(--sky)} .st.done{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.note,.reply{white-space:pre-wrap;overflow-wrap:anywhere}
+.note{margin-top:4px}
+.reply{margin-top:9px;background:var(--sky);border-radius:4px 14px 14px 14px;padding:8px 12px}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:40;max-width:86vw;width:max-content;text-align:center}
+#dlg{position:fixed;inset:0;z-index:60;background:rgba(35,48,74,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#dlg .card{max-width:400px;margin:0} #dlg p{font-size:17px;margin-bottom:16px} #dlg .r{display:flex;gap:10px;justify-content:flex-end}
+.it{padding:16px}
+.it.done:not(.open){background:rgba(255,255,255,.6);box-shadow:none;border-style:dashed}
+.top button.name{border:0;background:none;padding:0;text-align:left;font:700 18px var(--round);min-height:44px;flex:1}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}
+.pic{aspect-ratio:3/4;border:2px solid var(--ink);border-radius:12px;background:#F3EAD9;padding:0;overflow:hidden;display:grid;place-items:center;font-size:14px;color:var(--muted)}
+.pic{position:relative} .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.btn.sm{font-size:15px;padding:6px 14px;min-height:44px;border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;width:100%;max-width:440px}
+.seg button{border:0;background:none;flex:1;min-height:46px;font-size:15px;font-weight:700;padding:0 6px}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg .on{background:var(--sky)} .seg .on[data-v=done]{background:var(--okbg);color:var(--ok)}
+.it textarea{margin-top:14px;min-height:64px}
+.del{margin-left:auto;color:var(--bad)}
+#big{position:fixed;inset:0;z-index:50;background:#141A28;color:#fff;display:flex;flex-direction:column}
+#big .bar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;font-weight:700}
+#big .bar span{flex:1;overflow-wrap:anywhere}
+#big button{border:2px solid #fff;border-radius:12px;background:none;color:#fff;min-height:44px;min-width:44px;padding:0 14px;font-size:16px;font-weight:700}
+#big .see{flex:1;min-height:0;overflow:auto;display:grid;-webkit-overflow-scrolling:touch}
+#big img{margin:auto;max-width:100%;max-height:100%;display:block} #big .see.zoom img{max-width:none;max-height:none}
+#big .ft{display:flex;justify-content:space-between;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+@media (max-width:600px){#app{padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>收集箱 · 管理</h1></header>
+  <div id="lock" hidden></div>
+  <main id="list" hidden></main>
+</div>
+<div id="big" role="dialog" aria-modal="true" aria-label="看照片" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-msg" hidden><div class="card"><p id="dlg-msg"></p><div class="r"><button class="btn" id="dlg-no"></button><button class="btn danger" id="dlg-yes"></button></div></div></div>
+<script src="js/fresh.js?v=35dfe996"></script>
+<script src="js/shouji-core.js?v=d8dadc1a"></script>
+<script>
+(function () {
+'use strict';
+const C = SHOUJI, esc = C.esc, $ = s => document.querySelector(s);
+const store = (() => { try { return localStorage; } catch (e) { return null; } })();
+let key = C.keyFromUrl(location, history, store, 'admin'), badKey = false, items = null, more = null, why = '';
+const api = C.makeApi({ fetch: (u, o) => fetch(u, o), key: () => key });
+const pics = new Map(), open = new Set(), draft = new Map();   // pics：照片 → { blob, url }，只在这个网页里，关掉就没了；open：点开了的；draft：打了还没发的回复
+
+let tt = 0;
+function toast(msg) { const e = $('#toast'); e.textContent = msg; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => { e.hidden = true; }, 2600); }
+function ask(msg, yes, no) {
+  return new Promise(ok => {
+    const d = $('#dlg'), y = $('#dlg-yes'), n = $('#dlg-no'), end = v => { d.hidden = true; y.onclick = n.onclick = null; ok(v); };
+    $('#dlg-msg').textContent = msg; y.textContent = yes; n.textContent = no; y.onclick = () => end(true); n.onclick = () => end(false); d.hidden = false; n.focus();
+  });
+}
+const pad = n => String(n).padStart(2, '0');
+// 上海的时间：和家里人说的「今天上午交的」对得上
+const when = t => { const d = new Date(t + 8 * 36e5); return `${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日 ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
+const title = it => it.type === 'idea' ? `${it.module} · ${it.kind}${it.n ? ` · ${it.n} 张` : ''}` : `${it.kind} · ${it.n} 张`;
+const by = id => items.find(x => x.id === id), isOpen = it => it.status !== 'done' || open.has(it.id);
+
+/* ---------- 画 ---------- */
+function draw() {
+  const locked = !key || badKey; $('#lock').hidden = !locked; $('#list').hidden = locked;
+  $('#lock').innerHTML = !locked ? '' : `<div class="card"><h2>${badKey ? '口令不对，' : ''}请用管理链接打开一次</h2><p class="q"><label for="k">或者把链接粘贴到这里</label></p><input type="text" id="k" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn pri big" data-a="key">好了</button></div>`;
+  if (!locked) $('#list').innerHTML = why ? `<p class="tip">${esc(why)}</p><button class="btn" data-a="again" style="margin-top:10px">再试一次</button>` : !items ? '<p class="tip">正在打开…</p>' : (items.map(card).join('') || '<p class="tip">还没有收到东西。</p>') + (more ? '<button class="btn" data-a="more">更早的</button>' : '');
+  document.body.dataset.ready = '1'; watch();
+}
+function card(it) {
+  const id = esc(it.id), on = isOpen(it), info = it.info;
+  const head = `<div class="top">${it.status === 'done' ? `<button class="name" data-a="fold" aria-expanded="${on}">${esc(title(it))}</button>` : `<b>${esc(title(it))}</b>`}<span class="st ${esc(it.status)}">${esc(it.status === 'new' ? '新的' : C.say(it.type, it.status))}</span></div><p class="tip">上海 ${when(it.at)}</p>`;
+  if (!on) return `<section class="card it done" data-id="${id}">${head}</section>`;
+  const shots = !it.n ? '' : it.gone ? '<p class="tip" style="margin-top:10px">做完满 30 天，照片已经清掉了。</p>'
+    : `<div class="pics">${Array.from({ length: it.n }, (_, i) => `<button class="pic" data-a="big" data-n="${i + 1}" aria-label="看第 ${i + 1} 张">${pic(it, i + 1)}</button>`).join('')}</div><div class="row"><button class="btn sm" data-a="save">下载${it.n > 1 ? `全部 ${it.n} 张` : '照片'}</button></div>`;
+  return `<section class="card it ${esc(it.status)} open" data-id="${id}">${head}${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}${shots}
+    ${info ? `<details><summary>设备信息${info.log.length ? `和声音记录（${info.log.length} 条）` : ''}</summary><p>${['网页版本 ' + info.ver, info.device, '屏幕 ' + info.screen, ...info.log].map(esc).join('<br>')}</p></details>` : ''}
+    <div class="row"><div class="seg" role="group" aria-label="进度">${['new', 'doing', 'done'].map(s => `<button data-a="status" data-v="${s}" class="${it.status === s ? 'on' : ''}" aria-pressed="${it.status === s}">${s === 'new' ? '还没做' : esc(C.say(it.type, s))}</button>`).join('')}</div></div>
+    <textarea maxlength="500" aria-label="回一句话" placeholder="回一句话">${esc(draft.has(it.id) ? draft.get(it.id) : it.reply)}</textarea>
+    <div class="row"><button class="btn sm" data-a="reply">${it.reply ? '改回复' : '回复'}</button><button class="link del" data-a="remove">删除</button></div></section>`;
+}
+const pk = (it, n) => it.id + '/' + n;
+function pic(it, n) { const p = pics.get(pk(it, n)); return p && p.url ? `<img src="${p.url}" alt="">` : p && p.bad ? '没打开<br>点一下再试' : '…'; }
+function redraw(it) { const e = document.querySelector(`[data-id="${CSS.escape(it.id)}"]`); if (e) { e.outerHTML = card(it); watch(); } }
+
+/* ---------- 照片：带着口令拿回来，用 blob 地址显示。滑到了才拿，一次三张 ---------- */
+const see = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; see.unobserve(e.target); const it = by(e.target.closest('[data-id]').dataset.id); if (it) want(it, +e.target.dataset.n).catch(() => {}); }), { rootMargin: '300px' });
+function watch() { document.querySelectorAll('.pic').forEach(b => { if (!b.querySelector('img')) see.observe(b); }); }
+let run = 0; const line = [];
+const turn = async f => { if (run >= 3) await new Promise(ok => line.push(ok)); run++; try { return await f(); } finally { run--; const n = line.shift(); if (n) n(); } };
+function want(it, n) {
+  const k = pk(it, n), had = pics.get(k); if (had && !had.bad) return had.job;
+  const p = { url: '', bad: false, blob: null }; pics.set(k, p);
+  const paint = () => { const e = document.querySelector(`[data-id="${CSS.escape(it.id)}"] .pic[data-n="${n}"]`); if (e) e.innerHTML = pic(it, n); };
+  p.job = turn(() => api.look(it.id, n)).then(b => { p.blob = b; p.url = URL.createObjectURL(b); paint(); return p; }, e => { p.bad = true; paint(); throw e; });
+  return p.job;
+}
+let cur = null;
+async function big(it, n) {
+  cur = { it, n }; const e = $('#big'), name = C.fileName(it, n);
+  e.innerHTML = `<div class="bar"><span>${esc(name)}</span><button data-a="one">下载</button><button data-a="close" aria-label="关掉">✕</button></div><div class="see"></div><div class="ft"><button data-a="go" data-d="-1" ${n > 1 ? '' : 'disabled style="visibility:hidden"'}>‹ 上一张</button><button data-a="go" data-d="1" ${n < it.n ? '' : 'disabled style="visibility:hidden"'}>下一张 ›</button></div>`;
+  e.hidden = false; document.body.style.overflow = 'hidden';
+  const box = e.querySelector('.see');
+  try { const p = await want(it, n); if (box.isConnected) box.innerHTML = `<img src="${p.url}" alt="${esc(name)}" data-a="zoom">`; } catch (x) { if (box.isConnected) box.textContent = x.msg || '没打开，再试一次'; }
+}
+function shut() { cur = null; $('#big').hidden = true; $('#big').innerHTML = ''; document.body.style.overflow = ''; }
+
+/* ---------- 下载。iPhone、iPad 上一次存好几张会被拦，改用系统的分享（可以存到相册或文件） ---------- */
+const touch = navigator.maxTouchPoints > 1;
+async function save(it, ns) {
+  let got; try { got = await Promise.all(ns.map(async n => new File([(await want(it, n)).blob], C.fileName(it, n), { type: 'image/jpeg' }))); } catch (e) { return toast((e && e.msg) || '照片没拿全，再试一次'); }
+  if (touch && navigator.canShare && navigator.canShare({ files: got })) {
+    try { return await navigator.share({ files: got }); } catch (e) { if (e.name === 'AbortError') return; if (e.name === 'NotAllowedError') return toast('照片拿好了，再点一次下载'); }
+  }
+  for (const f of got) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); await new Promise(r => setTimeout(r, 350)); }
+}
+
+/* ---------- 做 ---------- */
+async function load(before) {
+  if (!key) return;
+  try { const o = await api.list(before); items = before ? items.concat(o.items) : o.items; more = o.more; why = ''; }
+  catch (e) { if (e.code === 'key') badKey = true; else if (items) return toast(e.msg); else why = e.msg; }
+  draw();
+}
+async function patch(it, set, ok) {
+  try { await api.patch({ id: it.id, ...set }); } catch (e) { if (e.code === 'key') { badKey = true; return draw(); } return toast(e.msg); }
+  Object.assign(it, set); if (set.status === 'done') open.add(it.id); redraw(it); toast(ok);
+}
+const it = b => by(b.closest('[data-id]').dataset.id);
+const A = {
+  status(b) { const x = it(b), v = b.dataset.v; if (x.status !== v) patch(x, { status: v }, '家里能看到了'); },
+  async reply(b) { const x = it(b), v = b.closest('[data-id]').querySelector('textarea').value.trim(); if (v === x.reply) return toast(v ? '和原来一样' : '还没写'); b.disabled = true; await patch(x, { reply: v }, v ? '回复好了' : '回复去掉了'); if (x.reply === v) { draft.delete(x.id); redraw(x); } else b.disabled = false; },
+  async remove(b) {
+    const x = it(b); if (!await ask(`删除「${title(x)}」${x.n && !x.gone ? `和它的 ${x.n} 张照片` : ''}？删了就找不回来了。`, '删除', '不删')) return;
+    try { await api.remove(x.id); } catch (e) { return toast(e.msg); }
+    for (let n = 1; n <= x.n; n++) { const p = pics.get(pk(x, n)); if (p && p.url) URL.revokeObjectURL(p.url); pics.delete(pk(x, n)); }
+    items = items.filter(y => y !== x); draw(); toast('删掉了');
+  },
+  fold(b) { const x = it(b); if (open.has(x.id)) open.delete(x.id); else open.add(x.id); redraw(x); },
+  big(b) { const x = it(b); big(x, +b.dataset.n); }, close: shut, go(b) { big(cur.it, cur.n + +b.dataset.d); }, zoom(b) { b.parentNode.classList.toggle('zoom'); },
+  save(b) { const x = it(b); save(x, Array.from({ length: x.n }, (_, i) => i + 1)); }, one() { save(cur.it, [cur.n]); },
+  more: () => load(more), again() { why = ''; items = null; draw(); load(); },
+  key() { const k = C.keyFromText($('#k').value, store, 'admin'); if (!k) return toast('这个链接不对，看看有没有粘贴全'); useKey(k); }
+};
+function useKey(k) { key = k; badKey = false; items = null; draw(); load(); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b); });
+document.addEventListener('input', e => { const c = e.target.tagName === 'TEXTAREA' && e.target.closest('[data-id]'); if (c) draft.set(c.dataset.id, e.target.value); });
+document.addEventListener('keydown', e => {
+  if (!$('#dlg').hidden) { if (e.key === 'Escape') $('#dlg-no').click(); return; }
+  if (!cur) return;
+  if (e.key === 'Escape') shut(); else if (e.key === 'ArrowRight' && cur.n < cur.it.n) big(cur.it, cur.n + 1); else if (e.key === 'ArrowLeft' && cur.n > 1) big(cur.it, cur.n - 1);
+});
+window.addEventListener('hashchange', () => { const k = C.keyFromUrl(location, history, store, 'admin'); if (k && (k !== key || badKey)) useKey(k); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && key && !badKey && items && !cur && !draft.size) load(); });   // 回来看一眼有没有新的；正在写回复就先不动
+draw(); load();
+})();
+</script>
+</body>
+</html>

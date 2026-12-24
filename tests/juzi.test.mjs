@@ -176,3 +176,70 @@ test('出题方式三选一：听英文、听中文、看中文；听中文读�
   assert.ok(h.includes("const text = zh ? it.m : (X(it).say || it.w), url = recUrl(it, zh), rate = zh ? 1 : RATE();"), '中文不变速，英文按设置的语速');
   assert.equal(JZ.zhAudioFile('8-1'), 'audio-zh/8-1.m4a');
 });
+
+/* ---------- 我的课文：家长在收集箱里加的英文课文 ---------- */
+const stJ = () => ({ queue: [], sents: {}, groups: [], seq: 1 });
+const MYDAY = { id: 'my-1', lang: 'en', title: 'My Day', text: '…', sents: [{ en: 'I get up at seven.', zh: '我七点起床。' }, { en: 'I go to school.', zh: '' }, { en: 'Good night!', zh: '' }] };
+const syncJ = (st, arts, match) => { const r = JZ.syncMy(st, arts, match); Object.assign(st, { queue: r.queue, my: r.my, sents: r.sents, seq: r.seq }); return r; };
+
+test('拆句子：在句号、问号、感叹号和换行的地方断开；称呼、小数、序号中间不断；重复的只留一句', () => {
+  const s = JZ.splitText('My Day\nI get up at 7:00. Mr. Li says: "Good morning!" It is No.1; I am 3.5 kg… OK?\nHello, hello\nI get up at 7:00.\n\n  \n');
+  assert.deepEqual(s.map(x => x.en), ['My Day', 'I get up at 7.00.', 'Mr. Li says, Good morning!', 'It is No.1, I am 3.5 kg', 'OK?', 'Hello, hello']);
+  assert.ok(s.every(x => x.zh === ''));
+  assert.deepEqual(JZ.splitText('Is it a cat? Yes! It’s Tom’s cat.').map(x => x.en), ['Is it a cat?', 'Yes!', "It's Tom's cat."]);
+  assert.deepEqual(JZ.splitText(''), []); assert.deepEqual(JZ.splitText('。！？ 123 …'), [], '没有英文字母的不算句子'); assert.deepEqual(JZ.splitText(null), []);
+});
+
+test('拆句子：拆出来的每一句都是默写时打得出来的字符，不超过 160 个；很长的在逗号处再分；脚本标签只剩下字', () => {
+  const long = Array.from({ length: 40 }, (_, i) => 'word' + i).join(', ') + '.', s = JZ.splitText(long + ' <img src=x onerror=alert(1)> “Hi” — café naïve 你好 ok.');
+  assert.ok(s.length > 2); for (const x of s) { assert.ok(JZ.OK_CHARS.test(x.en), x.en); assert.ok(x.en.length <= 160, x.en.length + ''); assert.doesNotMatch(x.en, /[<>"=()]/); }
+  assert.ok(s.some(x => /img src x onerror alert 1/.test(x.en)));
+  assert.equal(s.map(x => x.en).join(' ').match(/word\d+/g).length, 40, '一个词都没丢');
+});
+
+test('我的课文：句子在句库里单独成一组，名字是课文名，排在待学的最前面；中文意思可以没有', () => {
+  const st = stJ(); st.queue = [{ id: 's1', w: 'This is my bag.', m: '这是我的书包。', sid: 'u1-1', u: 'Unit 1' }]; st.seq = 2;
+  const r = syncJ(st, [MYDAY, { id: 'my-2', lang: 'zh', title: '秋', words: [] }]);
+  assert.equal(r.added, 3); assert.equal(r.changed, true);
+  assert.deepEqual(st.queue.map(q => [q.id, q.w, q.m, q.u, q.kw]), [['s2', 'I get up at seven.', '我七点起床。', 'My Day', 'my-1'], ['s3', 'I go to school.', '', 'My Day', 'my-1'], ['s4', 'Good night!', '', 'My Day', 'my-1'], ['s1', 'This is my bag.', '这是我的书包。', 'Unit 1', undefined]]);
+  assert.equal(st.seq, 5); assert.deepEqual(st.my, { 'my-1': { name: 'My Day', ks: ['i get up at seven', 'i go to school', 'good night'] } });
+  assert.equal(syncJ(st, [MYDAY]).changed, false, '再来拿一次，什么都不变');
+  assert.equal(syncJ(stJ(), [{ ...MYDAY, title: 'Unit 3' }]).queue[0].u, '我的 Unit 3', '和课本的单元撞名就加两个字');
+});
+
+test('我的课文：课本里有的句子配上课本的录音；句库里已经有的不放第二遍', () => {
+  const book = en => (en === 'I go to school.' ? { sid: 'u2-5', w: 'I go to school.', m: '我去上学。' } : null);
+  const st = stJ(); st.sents = { s9: { w: 'Good night!', m: '晚安！', gid: 'g1' } }; st.seq = 10;
+  syncJ(st, [MYDAY], book);
+  assert.deepEqual(st.queue.map(q => [q.w, q.m, q.sid]), [['I get up at seven.', '我七点起床。', undefined], ['I go to school.', '我去上学。', 'u2-5']]);
+  assert.equal(st.my['my-1'].ks.length, 3, '三句都记着放过了');
+});
+
+test('我的课文：改了名字、补了中文意思会跟上；去掉的句子、删掉的课文，还没学的撤掉，学过的留着', () => {
+  const st = stJ(); syncJ(st, [MYDAY]);
+  // 学了第一句
+  const done = st.queue.shift(); st.sents[done.id] = { w: done.w, m: done.m, gid: 'g1', u: done.u, kw: done.kw }; st.groups = [{ id: 'g1', ids: [done.id] }];
+  let r = syncJ(st, [{ ...MYDAY, title: 'My Busy Day', sents: [{ en: 'I get up at seven.', zh: '我七点钟起床。' }, { en: 'I go to school.', zh: '我去上学。' }] }]);   // 改名、补中文、去掉 Good night!
+  assert.equal(r.changed, true); assert.deepEqual(st.queue.map(q => [q.w, q.m, q.u]), [['I go to school.', '我去上学。', 'My Busy Day']]);
+  assert.equal(st.sents[done.id].m, '我七点钟起床。'); assert.equal(st.my['my-1'].name, 'My Busy Day');
+  // 家长在句库里删掉了「I go to school.」：不会自己又回来
+  st.queue = []; assert.equal(syncJ(st, [{ ...MYDAY, sents: [{ en: 'I get up at seven.', zh: '' }, { en: 'I go to school.', zh: '' }] }]).added, 0); assert.deepEqual(st.queue, []);
+  // 课文删了
+  st.queue = [{ id: 's8', w: 'Good night!', m: '', u: 'My Day', kw: 'my-1' }, { id: 's1', w: 'Hi.', m: '', u: 'Unit 1' }];
+  r = syncJ(st, []); assert.deepEqual(st.queue.map(q => q.id), ['s1']); assert.deepEqual(st.my, {}); assert.ok(st.sents[done.id], '学过的记录不删'); assert.equal(st.groups.length, 1);
+});
+
+test('我的课文：那一份读不出来就什么都不动；乱写的、打不出来的句子不要', () => {
+  const st = stJ(); syncJ(st, [MYDAY]); const before = JSON.stringify(st);
+  for (const bad of [null, undefined, 'x', {}, 5]) assert.equal(JZ.syncMy(st, bad).changed, false);
+  assert.equal(JSON.stringify(st), before);
+  const r = syncJ(stJ(), [{ id: 'my-5', lang: 'en', title: 'T', sents: [{ en: '<img src=x onerror=alert(1)>' }, { en: '你好' }, { en: '' }, null, { en: 'x'.repeat(161) }, { en: 'Hi.', zh: 5 }] }, { id: '../x', lang: 'en', title: 'x', sents: [{ en: 'No.' }] }, { id: 'my-6', lang: 'en', title: '没拆过' }]);
+  assert.deepEqual(r.queue.map(q => [q.w, q.m]), [['Hi.', '']]);
+});
+
+test('我的课文：页面上接好了——只来拿不改那一份；学完进复习的那一组带着课文名', () => {
+  const h = readFileSync(join(root, 'juzi.html'), 'utf8');
+  assert.match(h, /JZ\.syncMy\(st, myArts\(\), BOOK\.length \? bookMatch : null\)/); assert.match(h, /localStorage\.getItem\('dazi-v1'\)/); assert.doesNotMatch(h, /setItem\('dazi-v1'/);
+  assert.match(h, /x\.kw \? \{ kw: x\.kw \} : \{\}/); assert.match(h, /it\.kw \? \{ kw: it\.kw \} : \{\}/); assert.match(h, /\/\^#\(my-\\d\+\)\$\/\.exec\(location\.hash\)/);
+  assert.match(h, /if \(!S\) \{ syncMy\(\); render\(\); \}/, '从收集箱回来就拿一次');
+});
