@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="fc25e1ef">
+<meta name="ver" content="eb35cf47">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -413,7 +413,7 @@ function markSent(w, ok, t) {
   w.last = t;
   if (ok) {
     w.right = (w.right || 0) + 1;
-    if (w.err) { w.err.streak++; if (w.err.streak >= 3) w.err = null; else w.err.due = addDays(t, w.err.streak === 1 ? 2 : 4); }
+    if (w.err && w.err.due <= t) { w.err.streak++; if (w.err.streak >= 3) w.err = null; else w.err.due = addDays(t, w.err.streak === 1 ? 2 : 4); }
   } else {
     w.wrong = (w.wrong || 0) + 1;
     w.err = { streak: 0, due: addDays(t, 1) };

@@ -92,7 +92,7 @@
       if (!r.ok) {
         if (!cur) added.push(r.w);
         e[r.w] = { n: (cur ? cur.n : 0) + 1, ok: 0, okAt: '', at: day, l: r.l || (cur && cur.l) || '' };
-      } else if (cur && cur.okAt !== day && cur.at !== day) {
+      } else if (cur && errDue(cur) <= day) {
         const ok = cur.ok + 1;
         if (ok >= GRAD) { delete e[r.w]; graduated.push(r.w); } else { cur.ok = ok; cur.okAt = day; }
       }
