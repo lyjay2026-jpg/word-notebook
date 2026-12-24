@@ -107,8 +107,8 @@ test('备份：导出再导入，四科都回得来；以前没有语文的旧�
   assert.equal((await p.get(YK)).stars, 99); assert.equal((await p.get('juzi-v1')).stars, 6); await p.goto(W.url + 'yuwen.html?today=2026-12-14'); await p.waitForSelector('.day0'); assert.deepEqual(p.errs, []); await p.context().close();
 });
 
-for (const size of [{ width: 375, height: 667 }, { width: 820, height: 1180 }]) test(`五个页面、每个标签都打得开，不横向溢出（${size.width} 宽）`, { timeout: 9e4 }, async () => {
-  for (const pg of ['index.html', 'juzi.html', 'yuwen.html', 'shuxue.html', 'dazi.html']) {
+for (const size of [{ width: 375, height: 667 }, { width: 820, height: 1180 }]) test(`六个页面、每个标签都打得开，不横向溢出（${size.width} 宽）`, { timeout: 9e4 }, async () => {
+  for (const pg of ['index.html', 'juzi.html', 'juxing.html', 'yuwen.html', 'shuxue.html', 'dazi.html']) {
     const p = await open(B, W.url + pg + '?today=2026-12-14', blank, size);
     for (let i = 0, n = await p.locator('#tabs button').count(); i < n; i++) { await p.locator('#tabs button').nth(i).click(); await p.waitForTimeout(150); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${pg} 第 ${i + 1} 个标签溢出`); }
     assert.deepEqual(p.errs, [], pg); await p.context().close();

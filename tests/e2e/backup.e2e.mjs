@@ -139,3 +139,34 @@ test('以前的备份没有打字这一项，或者这一项坏了：别的照�
   await p.goto(site.url + 'dazi.html');
   assert.deepEqual(await p.evaluate(([list, ok]) => [...list.map(DZ.valid), DZ.valid(ok)], [broken, typed]), [...broken.map(() => false), true]);
 });
+
+/* ---------- 英语句型（juxing-v1）---------- */
+const X = 'juxing-v1';
+const jx = { v: 1, unit: 3, mode: 'paper', cards: { yn: true, wh: true, same: true }, seen: { '1-yn1': 1 }, reviews: { '1-yn1': { stage: 1, due: '2026-12-15' } }, days: { '2026-12-13': ['1-yn1'] }, stars: 7, n: 6 };
+
+test('英语句型的进度：导出、清空、导入，全部回来，打开还是第 3 单元', async t => {
+  const a = await home(t, { [X]: jx }), file = await exportFile(a);
+  assert.deepEqual(file.juxing, jx);
+  await a.evaluate(() => localStorage.clear()); await a.reload(); await a.act('tab', '[data-v="settings"]'); assert.equal(await a.get(X), null);
+  await restore(a, file); assert.deepEqual(await a.get(X), jx);
+  await a.goto(site.url + 'juxing.html'); await a.locator('[data-a="start"]').first().waitFor();
+  assert.deepEqual(await a.get(X), jx); assert.match(await a.text('#app'), /7/); assert.deepEqual(a.errs, []);
+});
+
+test('以前的备份没有英语句型这一项，或者这一项坏了：别的照样恢复，英语句型的进度留着', async t => {
+  const p = await home(t, { [X]: jx }), file = await exportFile(p), { juxing, ...old } = file;
+  let n = 60;
+  await restore(p, { ...old, st: { ...file.st, stars: ++n } }, n); assert.deepEqual(await p.get(X), jx);
+  const r = jx.reviews['1-yn1'], broken = ['坏的', 5, [], {}, null, { ...jx, v: 2 }, { ...jx, unit: '3' }, { ...jx, mode: 'x' }, { ...jx, stars: null }, { ...jx, days: { a: 5 } }, { ...jx, seen: [] }, { ...jx, reviews: { a: 5 } }, { ...jx, reviews: { a: { ...r, stage: 4 } } }, { ...jx, reviews: { a: { ...r, due: '"><b>' } } }];
+  for (const x of broken) { await restore(p, { ...file, st: { ...file.st, stars: ++n }, juxing: x }, n); assert.deepEqual(await p.get(X), jx, JSON.stringify(x).slice(0, 60)); }
+  // 首页不肯写的，确实是英语句型页也不认的
+  await p.goto(site.url + 'juxing.html');
+  assert.deepEqual(await p.evaluate(([list, ok]) => [...list.map(JX.valid), JX.valid(ok)], [broken, jx]), [...broken.map(() => false), true]);
+});
+
+test('首页「英语句子」下面就是「英语句型」，点进去能回来', async t => {
+  const p = await home(t);
+  await p.act('tab', '[data-v="home"]');
+  assert.match(await p.text('a[href="juxing.html"]'), /🔄 ?英语句型 ?改成问句 · 对划线部分提问 · 同义句/);
+  await p.locator('a[href="juxing.html"]').click(); await p.locator('[data-a="start"]').first().waitFor(); await p.locator('.back').click(); await p.locator('a[href="juxing.html"]').waitFor(); assert.deepEqual(p.errs, []);
+});

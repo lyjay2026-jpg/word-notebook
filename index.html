@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="876b4ab4">
+<meta name="ver" content="128dfe4e">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -343,7 +343,7 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 
 <script src="js/fresh.js?v=35dfe996"></script>
 <script src="js/ask-core.js?v=cfc0007f"></script>
-<script src="js/cheer.js?v=0954f254"></script>
+<script src="js/cheer.js?v=89041656"></script>
 <script src="js/sound.js?v=00484c7d"></script>
 <script src="js/voice.js?v=c38e8967"></script>
 <script>
@@ -560,6 +560,14 @@ function daziOk(d) {
   const o = x => !!x && typeof x === 'object' && !Array.isArray(x);
   return o(d) && d.v === 1 && o(d.best) && Object.values(d.best).every(o) && (d.settings === undefined || o(d.settings)) && Array.isArray(d.arts)
     && d.arts.every(a => o(a) && /^my-\d+$/.test(a.id) && typeof a.title === 'string' && typeof a.text === 'string' && (a.lang === 'en' || (a.lang === 'zh' && typeof a.pinyin === 'string')));
+}
+/* 英语句型（juxing.html）的进度：一样只管备份。导入前按 js/juxing-core.js 的 valid() 同样查一遍 */
+const XKEY = 'juxing-v1';
+function juxingData() { try { return JSON.parse(localStorage.getItem(XKEY)) || null; } catch (e) { return null; } }
+function juxingOk(d) {
+  const o = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  return o(d) && d.v === 1 && Number.isInteger(d.unit) && ['type', 'paper'].includes(d.mode) && Number.isFinite(d.stars) && o(d.cards) && o(d.seen) && o(d.days) && Object.values(d.days).every(Array.isArray)
+    && o(d.reviews) && Object.values(d.reviews).every(r => o(r) && /^\d{4}-\d\d-\d\d$/.test(r.due) && Number.isInteger(r.stage) && r.stage >= 0 && r.stage < 4);
 }
 function picOf(w) { const k = w.toLowerCase(), c = pics[k]; return c === '-' ? '' : (c || EMO[k] || ''); }
 function picHtml(w, cls) {
@@ -838,6 +846,7 @@ function weekSay() {
 }
 // 去英语句子、打字练习、语文听写、数学（各自单独一个页面，进度另外存）
 const yuwenLink = () => `<a class="card task ywl jz" href="juzi.html"><div class="ic">💬</div><div class="tx"><div class="t-title">英语句子 · 听写默写</div><div class="t-sub">3A ${uRange()} 主要句型和范文 · 也按艾宾浩斯复习</div></div><span class="ar">›</span></a>`
+  + `<a class="card task ywl jz" href="juxing.html"><div class="ic">🔄</div><div class="tx"><div class="t-title">英语句型</div><div class="t-sub">改成问句 · 对划线部分提问 · 同义句</div></div><span class="ar">›</span></a>`
   + `<a class="card task ywl jz" href="dazi.html"><div class="ic">⌨️</div><div class="tx"><div class="t-title">打字练习</div><div class="t-sub">拼音、英文、课文都能练 · 也能打自己的文章</div></div><span class="ar">›</span></a>`
   + `<a class="card task ywl" href="yuwen.html"><div class="ic">📝</div><div class="tx"><div class="t-title">语文听写</div><div class="t-sub">三年级上册词语表 · 听写 / 看拼音写词语</div></div><span class="ar">›</span></a>`
   + `<a class="card task ywl sx" href="jisuan.html"><div class="ic">🧮</div><div class="tx"><div class="t-title">数学 · 计算练习</div><div class="t-sub">每天 12 题 · 口算、竖式、两步计算和应用题</div></div><span class="ar">›</span></a>`
@@ -1444,7 +1453,7 @@ const A = {
   exportData() {
     const a = document.createElement('a');
     st.lastBackup = today(); save();
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'danci-xiaoben', st, pics, yuwen: yuwenData(), shuxue: shuxueData(), jisuan: jisuanData(), juzi: juziData(), dazi: daziData() })], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'danci-xiaoben', st, pics, yuwen: yuwenData(), shuxue: shuxueData(), jisuan: jisuanData(), juzi: juziData(), juxing: juxingData(), dazi: daziData() })], { type: 'application/json' }));
     a.download = '单词小本备份-' + (st.settings.name ? st.settings.name + '-' : '') + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
     render();
   },
@@ -1540,6 +1549,7 @@ $('#file').addEventListener('change', e => {
       if (raw.shuxue && typeof raw.shuxue === 'object') { try { localStorage.setItem(SKEY, JSON.stringify(raw.shuxue)); } catch (e2) {} }
       if (jisuanOk(raw.jisuan)) { try { localStorage.setItem(CKEY, JSON.stringify(raw.jisuan)); } catch (e2) {} }
       if (raw.juzi && typeof raw.juzi === 'object') { try { localStorage.setItem(JKEY, JSON.stringify(raw.juzi)); } catch (e2) {} }
+      if (juxingOk(raw.juxing)) { try { localStorage.setItem(XKEY, JSON.stringify(raw.juxing)); } catch (e2) {} }
       if (daziOk(raw.dazi)) { try { localStorage.setItem(DKEY, JSON.stringify(raw.dazi)); } catch (e2) {} }
       render(true); toast('已恢复备份');
     } catch (err) { toast('这个文件不是单词小本的备份'); }
