@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="85628a45">
+<meta name="ver" content="f61bf891">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -605,7 +605,7 @@ function vSet() {
 }
 
 /* ================= 听写 ================= */
-let S = null, writer = null;
+let S = null, writer = null, writerToken = 0;
 const chars = x => YW.charsIn(x.w);
 
 async function startRun(list, from, extra) {
@@ -614,7 +614,7 @@ async function startRun(list, from, extra) {
   if (old && !(await ask(`上次还有一轮没写完（${runLabel(old)}）。不要那一轮了，开始新的吗？`, '开始新的', '先不'))) return;
   clearRun();
   const s = st.settings;
-  S = Object.assign({ list: list.slice(), i: 0, from, mode: s.mode, write: s.write, res: [], phase: 'q', tok: 0, day: today() }, extra);
+  S = Object.assign({ list: list.slice(), i: 0, from, mode: s.mode, write: s.write, res: [], phase: 'q', day: today() }, extra);
   openSes();
   if (S.phase === 'look') return renderLook();
   mixUp(); prep(showWord);
@@ -630,7 +630,7 @@ function renderLook() {
 }
 function resumeRun() {
   const o = loadRun(); if (!o) { render(); return toast('上次的记录找不到了'); }
-  S = Object.assign(o, { tok: 0 });
+  S = o;
   openSes();
   if (S.phase === 'check') renderCheck(); else if (S.phase === 'look') renderLook(); else prep(showWord);
 }
@@ -769,13 +769,14 @@ function loadChar(ch) {
 const prefetch = w => YW.charsIn(w).forEach(c => loadChar(c).catch(() => {}));
 
 function killWriter() {
+  writerToken++;   // 退出后旧的笔顺回调不能再推进下一轮
   if (writer) { try { writer.cancelQuiz(); } catch (e) {} }
   writer = null;
 }
 function mountChar() {
   const box = $('#hw'); if (!box) return;
   killWriter(); box.innerHTML = '';
-  const ch = chars(S.list[S.i])[S.ci], size = box.clientWidth, tok = ++S.tok;
+  const ch = chars(S.list[S.i])[S.ci], size = box.clientWidth, tok = writerToken;
   S.trace = false; setMsg(''); updBot();
   writer = HanziWriter.create(box, ch, {
     width: size, height: size, padding: Math.round(size * .07),
@@ -785,7 +786,7 @@ function mountChar() {
     strokeAnimationSpeed: 1.3, delayBetweenStrokes: 220,
     leniency: 1.5, showHintAfterMisses: 3, markStrokeCorrectAfterMisses: 6,
     charDataLoader: (c, ok, fail) => { loadChar(c).then(ok, fail); },
-    onLoadCharDataError: () => { if (tok === S.tok) setMsg('这个字的笔顺没加载出来，检查一下网络，或者换成「本子上」写', 'bad'); }
+    onLoadCharDataError: () => { if (tok === writerToken) setMsg('这个字的笔顺没加载出来，检查一下网络，或者换成「本子上」写', 'bad'); }
   });
   startQuiz(tok, false);
 }
@@ -793,20 +794,20 @@ function startQuiz(tok, trace) {
   if (trace) writer.showOutline(); else writer.hideOutline();
   writer.quiz({
     onMistake: d => {
-      if (tok !== S.tok) return;
+      if (tok !== writerToken) return;
       const c = S.cs[S.ci];
       if (!trace) { c.misses++; if (d.mistakesOnStroke >= 3) c.hinted = true; }
       setMsg(trace ? '照着灰色的字描' : d.mistakesOnStroke >= 3 ? '橙色闪的就是这一笔，照着写' : '这一笔不对，再想想', 'bad');
       beep('bad');
     },
-    onCorrectStroke: () => { if (tok === S.tok) setMsg(''); },
-    onComplete: () => { if (tok === S.tok) setTimeout(() => { if (tok === S.tok) charDone(); }, 450); }
+    onCorrectStroke: () => { if (tok === writerToken) setMsg(''); },
+    onComplete: () => { if (tok === writerToken) setTimeout(() => { if (tok === writerToken) charDone(); }, 450); }
   });
 }
 function charDone() {
   S.cs[S.ci].done = true; S.ci++;
   if (S.ci < S.cs.length) { updSlots(); mountChar(); return; }
-  S.wdone = true; S.tok++;
+  S.wdone = true; writerToken++;
   const ok = YW.wordOk(S.cs); S.res[S.i] = ok; saveRun();
   S.peek = true; $('#sw').classList.add('showpy');
   updSlots(); updBot();
@@ -955,14 +956,14 @@ const A = {
   },
   giveup() {
     if (!writer || S.wdone) return;
-    const tok = ++S.tok, c = S.cs[S.ci];
+    const tok = ++writerToken, c = S.cs[S.ci];
     c.gaveUp = true; S.trace = true; updBot();
     try { writer.cancelQuiz(); } catch (e) {}
     setMsg('看它怎么写，然后跟着描一遍');
     writer.hideOutline();
-    writer.animateCharacter({ onComplete: () => { if (tok === S.tok) setTimeout(() => { if (tok === S.tok) startQuiz(tok, true); }, 500); } });
+    writer.animateCharacter({ onComplete: () => { if (tok === writerToken) setTimeout(() => { if (tok === writerToken) startQuiz(tok, true); }, 500); } });
   },
-  skipTrace() { S.tok++; killWriter(); charDone(); },
+  skipTrace() { killWriter(); charDone(); },
   flip(el) {
     const i = Number(el.dataset.i); S.res[i] = !S.res[i];
     el.classList.toggle('bad', !S.res[i]); el.querySelector('.res').textContent = S.res[i] ? '✓ 对' : '✗ 错';
