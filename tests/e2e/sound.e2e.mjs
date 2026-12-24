@@ -196,7 +196,7 @@ test('英语单词：打字，读到一半切出去再回来有提示，打的�
 test('英语单词：屏幕上打字，没声音也有提示，点一下能再读；打对了照样往下', { timeout: 9e4 }, async () => {
   reset(); const p = await open(B, W.url + 'index.html?today=' + DAY, word('type'), { width: 390, height: 844 }); let yd = 'off';
   await p.route('**/dictvoice**', r => yd === 'ok' ? r.fulfill({ path: M4A, contentType: 'audio/mp4' }) : r.abort());
-  await p.evaluate(() => { T.tts = 'stuck'; }); await p.act('goRev'); await until(() => bad(p).isVisible(), 3e4, '提示');
-  yd = 'ok'; await p.getByText('🔊 再读一遍').click(); await until(async () => (await heard(p)).length === 1, 8000, '读出来');
+  W.net.mode = '404'; await p.evaluate(() => { T.tts = 'stuck'; }); await p.act('goRev'); await until(() => bad(p).isVisible(), 3e4, '提示');
+  yd = 'ok'; W.net.mode = 'ok'; await p.getByText('🔊 再读一遍').click(); await until(async () => (await heard(p)).length === 1, 8000, '读出来');
   await p.keyboard.type((await heard(p))[0]); await p.keyboard.press('Enter'); await until(async () => (await heard(p)).length === 2, 8000, '下一个词'); assert.deepEqual(p.errs, []); await p.context().close();
 });

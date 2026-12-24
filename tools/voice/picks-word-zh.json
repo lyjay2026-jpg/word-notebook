@@ -1,0 +1,2722 @@
+{
+ "w-a-beautiful-school-garden": {
+  "say": "一个美丽的学校花园",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 2.02,
+  "heard": "一个美丽的学校花园。",
+  "sure": -0.04
+ },
+ "w-a-brave-police-officer": {
+  "say": "一名勇敢的警察",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.6,
+  "heard": "一名勇敢的警察",
+  "sure": -0.09
+ },
+ "w-a-careful-driver": {
+  "say": "一名细心的司机",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.5,
+  "heard": "一名细心的司机。",
+  "sure": -0.11
+ },
+ "w-a-carrot-plant": {
+  "say": "一棵胡萝卜苗",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.54,
+  "heard": "一颗胡萝卜苗。",
+  "sure": -0.04
+ },
+ "w-a-good-teacher": {
+  "say": "一位好老师",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.18,
+  "heard": "一位好老师。",
+  "sure": -0.15
+ },
+ "w-a-new-start": {
+  "say": "一个新的开始",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.31,
+  "heard": "一个新的开始。",
+  "sure": -0.05
+ },
+ "w-a-phone-call": {
+  "say": "一通电话",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.04,
+  "heard": "一通电话。",
+  "sure": -0.12
+ },
+ "w-air": {
+  "say": "空气",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.65,
+  "heard": "空气。",
+  "sure": -0.18
+ },
+ "w-an-astronaut": {
+  "say": "一名宇航员",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.4,
+  "heard": "一名宇航员。",
+  "sure": -0.08
+ },
+ "w-an-engineer": {
+  "say": "一名工程师",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.24,
+  "heard": "一名工程师。",
+  "sure": -0.1
+ },
+ "w-an-orange-tree": {
+  "say": "一棵橘子树",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.16,
+  "heard": "一棵橘子树。",
+  "sure": -0.08
+ },
+ "w-answer-this-question": {
+  "say": "回答这个问题",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.23,
+  "heard": "回答这个问题。",
+  "sure": -0.05
+ },
+ "w-ask-for-help": {
+  "say": "请某人帮忙",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.47,
+  "heard": "请某人帮忙。",
+  "sure": -0.01
+ },
+ "w-ask-one-parent-to-go-with-you": {
+  "say": "请一位家长和你们一起去",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 2.46,
+  "heard": "请一位家长和你们一起去。",
+  "sure": -0.01
+ },
+ "w-ask-the-police-officer-for-help": {
+  "say": "请警察帮忙",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.38,
+  "heard": "请警察帮忙。",
+  "sure": -0.04
+ },
+ "w-astronaut": {
+  "say": "宇航员",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.87,
+  "heard": "宇航员",
+  "sure": -0.13
+ },
+ "w-at-9-o-clock": {
+  "say": "在九点",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.95,
+  "heard": "在九点,",
+  "sure": -0.24
+ },
+ "w-at-garden-road": {
+  "say": "在花园路",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.1,
+  "heard": "在花园路",
+  "sure": -0.15
+ },
+ "w-at-the-museum": {
+  "say": "在博物馆",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.05,
+  "heard": "在博物馆,",
+  "sure": -0.22
+ },
+ "w-bad": {
+  "say": "不好的，坏的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.16,
+  "heard": "不好的,坏的。",
+  "sure": -0.16
+ },
+ "w-be-a-good-football-player": {
+  "say": "当一名好的足球运动员",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 2.2,
+  "heard": "当一名好的足球运动员。",
+  "sure": -0.07
+ },
+ "w-be-a-good-helper": {
+  "say": "做个好帮手",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 1.2,
+  "heard": "做个好帮手。",
+  "sure": -0.03
+ },
+ "w-be-good-at": {
+  "say": "擅长做某事",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.19,
+  "heard": "擅长做某事。",
+  "sure": -0.04
+ },
+ "w-be-good-at-running": {
+  "say": "擅长跑步",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.07,
+  "heard": "擅长跑步。",
+  "sure": -0.05
+ },
+ "w-be-lost": {
+  "say": "迷路了",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 0.76,
+  "heard": "迷路了。",
+  "sure": -0.11
+ },
+ "w-be-proud-of": {
+  "say": "为某人感到自豪",
+  "voice": "F",
+  "slow": 1.0,
+  "sec": 1.46,
+  "heard": "魏某人感到自豪。",
+  "sure": -0.05
+ },
+ "w-beautiful": {
+  "say": "美丽的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.63,
+  "heard": "美丽的。",
+  "sure": -0.13
+ },
+ "w-become": {
+  "say": "变成",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.64,
+  "heard": "变成",
+  "sure": -0.28
+ },
+ "w-become-clouds": {
+  "say": "变成云",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.85,
+  "heard": "便成云。",
+  "sure": -0.28
+ },
+ "w-become-water-vapour": {
+  "say": "变成水蒸气",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 1.64,
+  "heard": "变成水蒸汽。",
+  "sure": -0.06
+ },
+ "w-bee": {
+  "say": "蜜蜂",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.77,
+  "heard": "蜜蜂",
+  "sure": -0.05
+ },
+ "w-beef": {
+  "say": "牛肉",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.6,
+  "heard": "牛肉。",
+  "sure": -0.27
+ },
+ "w-big-and-tall": {
+  "say": "又高又大",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.99,
+  "heard": "又高又大。",
+  "sure": -0.12
+ },
+ "w-bite-the-fox": {
+  "say": "咬狐狸",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 1.15,
+  "heard": "要狐狸。",
+  "sure": -0.2
+ },
+ "w-book": {
+  "say": "书，书本",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.08,
+  "heard": "书 书本",
+  "sure": -0.13
+ },
+ "w-brave": {
+  "say": "勇敢的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.71,
+  "heard": "勇敢地。",
+  "sure": -0.12
+ },
+ "w-bread": {
+  "say": "面包",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.65,
+  "heard": "面包。",
+  "sure": -0.2
+ },
+ "w-bring": {
+  "say": "带来",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.6,
+  "heard": "带来",
+  "sure": -0.25
+ },
+ "w-busy": {
+  "say": "忙碌的",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.72,
+  "heard": "忙碌的",
+  "sure": -0.21
+ },
+ "w-but": {
+  "say": "但是",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.65,
+  "heard": "但是,",
+  "sure": -0.24
+ },
+ "w-cake": {
+  "say": "蛋糕",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.68,
+  "heard": "蛋糕",
+  "sure": -0.15
+ },
+ "w-call": {
+  "say": "给某人打电话",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.43,
+  "heard": "给某人打电话。",
+  "sure": -0.03
+ },
+ "w-call-our-mum": {
+  "say": "给我们的妈妈打电话",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.77,
+  "heard": "给我们的妈妈打电话。",
+  "sure": -0.03
+ },
+ "w-calm-down": {
+  "say": "冷静下来",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.91,
+  "heard": "冷静下来。",
+  "sure": -0.09
+ },
+ "w-can-run-fast": {
+  "say": "能跑得很快",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.24,
+  "heard": "能跑得很快。",
+  "sure": -0.04
+ },
+ "w-car": {
+  "say": "小汽车",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.93,
+  "heard": "小汽车",
+  "sure": -0.09
+ },
+ "w-careful": {
+  "say": "小心的，谨慎的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.67,
+  "heard": "小心的,谨慎的。",
+  "sure": -0.12
+ },
+ "w-carrot": {
+  "say": "胡萝卜",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.64,
+  "heard": "胡萝卜",
+  "sure": -0.14
+ },
+ "w-celebrate": {
+  "say": "庆祝",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.61,
+  "heard": "庆祝",
+  "sure": -0.24
+ },
+ "w-celebrate-the-double-ninth-festival": {
+  "say": "庆祝重阳节",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.17,
+  "heard": "庆祝重阳节!",
+  "sure": -0.09
+ },
+ "w-chef": {
+  "say": "厨师",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.6,
+  "heard": "厨师",
+  "sure": -0.25
+ },
+ "w-chinese-new-year": {
+  "say": "春节，中国农历新年",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 2.11,
+  "heard": "春节,中国农历新年。",
+  "sure": -0.09
+ },
+ "w-chore": {
+  "say": "家务活",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.8,
+  "heard": "家务活",
+  "sure": -0.17
+ },
+ "w-classmate": {
+  "say": "同班同学",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.05,
+  "heard": "同班同学。",
+  "sure": -0.1
+ },
+ "w-clean-the-table": {
+  "say": "擦桌子",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.79,
+  "heard": "擦桌子。",
+  "sure": -0.15
+ },
+ "w-climb-the-mountain": {
+  "say": "爬山",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.62,
+  "heard": "爬山",
+  "sure": -0.14
+ },
+ "w-close": {
+  "say": "关上，关闭",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.13,
+  "heard": "关上、关闭。",
+  "sure": -0.16
+ },
+ "w-clothes": {
+  "say": "衣服，服装",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.13,
+  "heard": "衣服、服装。",
+  "sure": -0.13
+ },
+ "w-cloud": {
+  "say": "云，云朵",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.17,
+  "heard": "云 云朵",
+  "sure": -0.23
+ },
+ "w-cold": {
+  "say": "寒冷的",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 0.82,
+  "heard": "寒冷的。",
+  "sure": -0.19
+ },
+ "w-come-and-have-fun": {
+  "say": "来玩吧",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.71,
+  "heard": "来玩吧。",
+  "sure": -0.14
+ },
+ "w-come-from": {
+  "say": "来自",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.62,
+  "heard": "来自",
+  "sure": -0.07
+ },
+ "w-computer": {
+  "say": "电脑",
+  "voice": "F",
+  "slow": 0.95,
+  "sec": 0.6,
+  "heard": "电脑。",
+  "sure": -0.15
+ },
+ "w-cook": {
+  "say": "做饭，烹饪",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.17,
+  "heard": "做饭,烹饪。",
+  "sure": -0.14
+ },
+ "w-cool": {
+  "say": "酷的",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.63,
+  "heard": "酷的。",
+  "sure": -0.21
+ },
+ "w-dance": {
+  "say": "跳舞",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.62,
+  "heard": "跳舞",
+  "sure": -0.23
+ },
+ "w-dancing": {
+  "say": "跳舞",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.6,
+  "heard": "跳舞",
+  "sure": -0.24
+ },
+ "w-different": {
+  "say": "不同的，有区别的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.65,
+  "heard": "不同的,有区别的。",
+  "sure": -0.12
+ },
+ "w-difficult": {
+  "say": "困难的，难做的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.55,
+  "heard": "困难的,难做的。",
+  "sure": -0.1
+ },
+ "w-dish": {
+  "say": "盘子，碟子",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.14,
+  "heard": "盘子、碟子。",
+  "sure": -0.26
+ },
+ "w-dishes": {
+  "say": "盘子，碟子",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.14,
+  "heard": "盘子、碟子。",
+  "sure": -0.23
+ },
+ "w-do-the-dishes": {
+  "say": "洗碗",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.68,
+  "heard": "洗碗。",
+  "sure": -0.14
+ },
+ "w-doctor": {
+  "say": "医生",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.67,
+  "heard": "医生",
+  "sure": -0.18
+ },
+ "w-dragon-dance": {
+  "say": "舞龙表演",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.05,
+  "heard": "舞龙表演",
+  "sure": -0.21
+ },
+ "w-draw": {
+  "say": "画画",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.62,
+  "heard": "画画",
+  "sure": -0.5
+ },
+ "w-drawing": {
+  "say": "画画",
+  "voice": "F",
+  "slow": 0.65,
+  "sec": 0.79,
+  "heard": "画画",
+  "sure": -0.15
+ },
+ "w-dream": {
+  "say": "梦想",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 0.62,
+  "heard": "梦想",
+  "sure": -0.1
+ },
+ "w-dream-job": {
+  "say": "梦想的工作",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.08,
+  "heard": "梦想的工作。",
+  "sure": -0.13
+ },
+ "w-drink-water": {
+  "say": "喝水",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.69,
+  "heard": "喝水",
+  "sure": -0.24
+ },
+ "w-drink-water-from-the-river": {
+  "say": "喝河里的水",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.09,
+  "heard": "喝河里的水。",
+  "sure": -0.11
+ },
+ "w-driver": {
+  "say": "司机",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.78,
+  "heard": "司机",
+  "sure": -0.17
+ },
+ "w-drop": {
+  "say": "让东西掉下去",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.44,
+  "heard": "让东西掉下去。",
+  "sure": -0.01
+ },
+ "w-drop-a-leaf-into-the-river": {
+  "say": "往河里丢一片叶子",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.9,
+  "heard": "网合里丢一片叶子,",
+  "sure": -0.16
+ },
+ "w-during-the-double-ninth-festival": {
+  "say": "在重阳节期间",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.5,
+  "heard": "在重阳节期间,",
+  "sure": -0.06
+ },
+ "w-engineer": {
+  "say": "工程师",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.82,
+  "heard": "工程师",
+  "sure": -0.17
+ },
+ "w-excited": {
+  "say": "兴奋的，激动的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.54,
+  "heard": "兴奋的、激动的。",
+  "sure": -0.04
+ },
+ "w-excuse-me": {
+  "say": "劳驾，打扰一下",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.53,
+  "heard": "劳驾打扰一下。",
+  "sure": -0.11
+ },
+ "w-fall": {
+  "say": "掉落，跌落",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 1.56,
+  "heard": "掉落,跌落。",
+  "sure": -0.29
+ },
+ "w-fall-into-it": {
+  "say": "掉进去",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.72,
+  "heard": "调进去。",
+  "sure": -0.18
+ },
+ "w-famous": {
+  "say": "著名的，出名的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.52,
+  "heard": "著名的、出名的。",
+  "sure": -0.17
+ },
+ "w-feel": {
+  "say": "觉得，感到",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.95,
+  "heard": "觉得感到",
+  "sure": -0.09
+ },
+ "w-feel-bad": {
+  "say": "感觉很糟",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 1.09,
+  "heard": "感觉很糟。",
+  "sure": -0.06
+ },
+ "w-feel-better": {
+  "say": "感觉好一些了",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.32,
+  "heard": "感觉好一些了。",
+  "sure": -0.03
+ },
+ "w-feel-good": {
+  "say": "感觉很好",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.98,
+  "heard": "感觉很好。",
+  "sure": -0.05
+ },
+ "w-feel-much-better": {
+  "say": "感觉好多了",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.09,
+  "heard": "感觉好多了。",
+  "sure": -0.04
+ },
+ "w-feeling": {
+  "say": "感觉，情绪",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.26,
+  "heard": "感觉、情绪",
+  "sure": -0.26
+ },
+ "w-festival": {
+  "say": "节日",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.61,
+  "heard": "节日",
+  "sure": -0.14
+ },
+ "w-find": {
+  "say": "发现，寻找",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.23,
+  "heard": "发现、寻找、",
+  "sure": -0.25
+ },
+ "w-find-me": {
+  "say": "找到我",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.65,
+  "heard": "找到我。",
+  "sure": -0.06
+ },
+ "w-find-the-way": {
+  "say": "找到路",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.65,
+  "heard": "找到路。",
+  "sure": -0.17
+ },
+ "w-find-the-way-to-the-library": {
+  "say": "找到去图书馆的路",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.72,
+  "heard": "找到去图书馆的路。",
+  "sure": -0.05
+ },
+ "w-first": {
+  "say": "第一，首先",
+  "voice": "F",
+  "slow": 1.0,
+  "sec": 1.08,
+  "heard": "第一,首先",
+  "sure": -0.43
+ },
+ "w-fish-and-chips": {
+  "say": "炸鱼薯条",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.16,
+  "heard": "炸鱼薯条",
+  "sure": -0.15
+ },
+ "w-flour": {
+  "say": "面粉",
+  "voice": "F",
+  "slow": 0.95,
+  "sec": 0.66,
+  "heard": "面粉",
+  "sure": -0.23
+ },
+ "w-flower": {
+  "say": "花，花朵",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.98,
+  "heard": "花花朵",
+  "sure": -0.28
+ },
+ "w-fly": {
+  "say": "飞，飞翔",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.09,
+  "heard": "飞飞翔",
+  "sure": -0.21
+ },
+ "w-fly-into-space": {
+  "say": "飞进太空",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.97,
+  "heard": "飞进太空",
+  "sure": -0.19
+ },
+ "w-flying": {
+  "say": "飞，飞翔",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 1.17,
+  "heard": "飞飞翔",
+  "sure": -0.21
+ },
+ "w-follow": {
+  "say": "跟着，跟随",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.19,
+  "heard": "跟着跟随",
+  "sure": -0.33
+ },
+ "w-food": {
+  "say": "食物",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.61,
+  "heard": "食物",
+  "sure": -0.27
+ },
+ "w-friend": {
+  "say": "朋友",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.6,
+  "heard": "朋友",
+  "sure": -0.44
+ },
+ "w-from": {
+  "say": "来自",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.63,
+  "heard": "来自",
+  "sure": -0.09
+ },
+ "w-garden": {
+  "say": "花园",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.63,
+  "heard": "花园",
+  "sure": -0.3
+ },
+ "w-get-excited": {
+  "say": "兴奋起来",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.98,
+  "heard": "兴奋起来。",
+  "sure": -0.11
+ },
+ "w-get-hongbao": {
+  "say": "得到红包",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.99,
+  "heard": "得到红包。",
+  "sure": -0.12
+ },
+ "w-get-some-zhuyu": {
+  "say": "拿些茱萸",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.02,
+  "heard": "拿些猪鱼。",
+  "sure": -0.13
+ },
+ "w-get-to": {
+  "say": "到达",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.65,
+  "heard": "到达",
+  "sure": -0.07
+ },
+ "w-get-to-the-library-from-school": {
+  "say": "从学校到图书馆",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.73,
+  "heard": "从学校到图书馆。",
+  "sure": -0.07
+ },
+ "w-get-together": {
+  "say": "团聚，聚会",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 1.51,
+  "heard": "团聚、聚会。",
+  "sure": -0.07
+ },
+ "w-get-together-for-a-big-dinner": {
+  "say": "聚在一起吃大餐",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.69,
+  "heard": "聚在一起吃大餐。",
+  "sure": -0.01
+ },
+ "w-give-her-seat-to-a-woman-on-the-bus": {
+  "say": "在公交车上，她把座位让给一位女士",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 3.48,
+  "heard": "在公交车上,她把座位让给一位女士。",
+  "sure": -0.06
+ },
+ "w-give-my-old-clothes-to-people-in-need": {
+  "say": "把我的旧衣服送给需要的人",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 2.35,
+  "heard": "把我的旧衣服送给需要的人。",
+  "sure": -0.09
+ },
+ "w-give-my-old-toys-to-them": {
+  "say": "把我的旧玩具给他们",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.69,
+  "heard": "把我的旧玩具给他们。",
+  "sure": -0.05
+ },
+ "w-give-them-my-old-toys": {
+  "say": "给他们我的旧玩具",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.5,
+  "heard": "给他们我的旧玩具。",
+  "sure": -0.11
+ },
+ "w-give-your-seat": {
+  "say": "让座",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.63,
+  "heard": "让座。",
+  "sure": -0.14
+ },
+ "w-go-to-the-library": {
+  "say": "去图书馆",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.15,
+  "heard": "去图书馆。",
+  "sure": -0.14
+ },
+ "w-go-up": {
+  "say": "往上升",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.84,
+  "heard": "网上升。",
+  "sure": -0.21
+ },
+ "w-goal": {
+  "say": "目标",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.64,
+  "heard": "目标",
+  "sure": -0.12
+ },
+ "w-good": {
+  "say": "好的",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.63,
+  "heard": "好的。",
+  "sure": -0.11
+ },
+ "w-grandma": {
+  "say": "奶奶，外婆",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.07,
+  "heard": "奶奶外婆",
+  "sure": -0.22
+ },
+ "w-grandpa": {
+  "say": "爷爷，外公",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.16,
+  "heard": "爷爷、外公",
+  "sure": -0.21
+ },
+ "w-grandpa-s-garden": {
+  "say": "爷爷的菜园",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 1.19,
+  "heard": "爷爷的菜园。",
+  "sure": -0.2
+ },
+ "w-group": {
+  "say": "小组",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.62,
+  "heard": "小组。",
+  "sure": -0.15
+ },
+ "w-grow": {
+  "say": "生长，种植",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.34,
+  "heard": "生长、种植。",
+  "sure": -0.2
+ },
+ "w-grow-for": {
+  "say": "给某人种某样东西",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.95,
+  "heard": "给某人种某样东西。",
+  "sure": -0.02
+ },
+ "w-grow-many-tomatoes": {
+  "say": "种很多番茄",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.32,
+  "heard": "种很多番茄。",
+  "sure": -0.16
+ },
+ "w-grow-up": {
+  "say": "长大",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.75,
+  "heard": "长大",
+  "sure": -0.59
+ },
+ "w-happy": {
+  "say": "开心的，高兴的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.61,
+  "heard": "开心的、高兴的。",
+  "sure": -0.11
+ },
+ "w-hard": {
+  "say": "努力地",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.69,
+  "heard": "努力地。",
+  "sure": -0.21
+ },
+ "w-have-a-look": {
+  "say": "看一看",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.78,
+  "heard": "看一看。",
+  "sure": -0.12
+ },
+ "w-help": {
+  "say": "帮助",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 0.61,
+  "heard": "帮助。",
+  "sure": -0.09
+ },
+ "w-help-an-old-man-find-shanghai-no-1-school": {
+  "say": "帮一位老爷爷找到上海第一学校",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 3.23,
+  "heard": "邦一为老爷爷找到上海第一学校。",
+  "sure": -0.17
+ },
+ "w-help-others": {
+  "say": "帮助别人",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.03,
+  "heard": "帮助别人。",
+  "sure": -0.03
+ },
+ "w-help-people": {
+  "say": "帮助人们",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.91,
+  "heard": "帮助人们。",
+  "sure": -0.06
+ },
+ "w-help-the-plants": {
+  "say": "帮助植物",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.99,
+  "heard": "帮助植物。",
+  "sure": -0.09
+ },
+ "w-help-with-cooking": {
+  "say": "帮忙做饭",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.04,
+  "heard": "帮忙做饭。",
+  "sure": -0.02
+ },
+ "w-help-with-family-chores": {
+  "say": "帮忙做家务",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.21,
+  "heard": "帮忙做家务。",
+  "sure": -0.04
+ },
+ "w-helper": {
+  "say": "帮手",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.61,
+  "heard": "帮手。",
+  "sure": -0.1
+ },
+ "w-her": {
+  "say": "她的，女孩子的她",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.55,
+  "heard": "他的女孩子的他。",
+  "sure": -0.29
+ },
+ "w-here-we-are": {
+  "say": "我们到了。",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.85,
+  "heard": "我们到了。",
+  "sure": -0.06
+ },
+ "w-herself": {
+  "say": "她自己",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.64,
+  "heard": "他自己",
+  "sure": -0.21
+ },
+ "w-his": {
+  "say": "他的，男孩子的他",
+  "voice": "F",
+  "slow": 1.0,
+  "sec": 1.4,
+  "heard": "他的男孩子的他。",
+  "sure": -0.26
+ },
+ "w-holiday": {
+  "say": "假期",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.68,
+  "heard": "假期",
+  "sure": -0.25
+ },
+ "w-hot": {
+  "say": "热的，炎热的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.32,
+  "heard": "热的,炎热的。",
+  "sure": -0.1
+ },
+ "w-hot-dog": {
+  "say": "热狗",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.64,
+  "heard": "热狗",
+  "sure": -0.17
+ },
+ "w-i-m": {
+  "say": "我是",
+  "voice": "F",
+  "slow": 0.65,
+  "sec": 0.69,
+  "heard": "我是",
+  "sure": -0.18
+ },
+ "w-ice": {
+  "say": "冰，冰块的冰",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.38,
+  "heard": "冰冰块的冰。",
+  "sure": -0.21
+ },
+ "w-ice-leaves": {
+  "say": "冰叶子",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.69,
+  "heard": "冰叶子",
+  "sure": -0.15
+ },
+ "w-in-a-spaceship": {
+  "say": "在宇宙飞船里",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.33,
+  "heard": "在宇宙飞船里,",
+  "sure": -0.04
+ },
+ "w-in-january-or-february": {
+  "say": "在一月或二月",
+  "voice": "F",
+  "slow": 1.0,
+  "sec": 1.31,
+  "heard": "在1月或2月,",
+  "sure": -0.18
+ },
+ "w-in-our-school-garden": {
+  "say": "在我们学校的花园里",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.77,
+  "heard": "在我们学校的花园里,",
+  "sure": -0.02
+ },
+ "w-in-rivers-lakes-and-seas": {
+  "say": "在河里、湖里和海里",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.97,
+  "heard": "在河里、湖里和海里。",
+  "sure": -0.11
+ },
+ "w-in-the-afternoon": {
+  "say": "在下午",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.76,
+  "heard": "在下午。",
+  "sure": -0.14
+ },
+ "w-in-the-air": {
+  "say": "在空气里",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.98,
+  "heard": "在空气里,",
+  "sure": -0.22
+ },
+ "w-in-the-morning": {
+  "say": "在早上",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.79,
+  "heard": "在早上,",
+  "sure": -0.09
+ },
+ "w-in-the-sky": {
+  "say": "在天上",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.8,
+  "heard": "在天上,",
+  "sure": -0.09
+ },
+ "w-interview": {
+  "say": "采访",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 0.77,
+  "heard": "采访",
+  "sure": -0.07
+ },
+ "w-it-doesn-t-matter": {
+  "say": "没关系。",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.84,
+  "heard": "没关系。",
+  "sure": -0.02
+ },
+ "w-it-s-great-to-see-you-again": {
+  "say": "很高兴再次见到你们。",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 2.08,
+  "heard": "很高兴再次见到你们。",
+  "sure": -0.01
+ },
+ "w-job": {
+  "say": "工作，职业",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.15,
+  "heard": "工作、职业。",
+  "sure": -0.15
+ },
+ "w-jump": {
+  "say": "跳，跳跃",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.03,
+  "heard": "跳跳跃。",
+  "sure": -0.2
+ },
+ "w-jumping": {
+  "say": "跳，跳跃",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.03,
+  "heard": "跳跳跃。",
+  "sure": -0.17
+ },
+ "w-keep-food-nice": {
+  "say": "让食物保持新鲜",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.72,
+  "heard": "让食物保持新鲜。",
+  "sure": -0.01
+ },
+ "w-know": {
+  "say": "知道",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.6,
+  "heard": "知道。",
+  "sure": -0.32
+ },
+ "w-lake": {
+  "say": "湖，湖泊",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 1.11,
+  "heard": "湖 湖泊",
+  "sure": -0.35
+ },
+ "w-leaf": {
+  "say": "叶子",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.61,
+  "heard": "叶子",
+  "sure": -0.28
+ },
+ "w-learn": {
+  "say": "学习，学会",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.2,
+  "heard": "学习、学会",
+  "sure": -0.18
+ },
+ "w-leaves": {
+  "say": "叶子",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.67,
+  "heard": "叶子",
+  "sure": -0.18
+ },
+ "w-left": {
+  "say": "左边，向左",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.22,
+  "heard": "左边向左。",
+  "sure": -0.07
+ },
+ "w-let-s": {
+  "say": "让我们",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.62,
+  "heard": "让我们",
+  "sure": -0.12
+ },
+ "w-library": {
+  "say": "图书馆",
+  "voice": "F",
+  "slow": 1.0,
+  "sec": 0.82,
+  "heard": "图书馆",
+  "sure": -0.07
+ },
+ "w-little-by-little": {
+  "say": "一点一点地",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.07,
+  "heard": "一点一点的。",
+  "sure": -0.08
+ },
+ "w-live": {
+  "say": "居住，生活",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.09,
+  "heard": "居住生活。",
+  "sure": -0.19
+ },
+ "w-long": {
+  "say": "长的，长短的长",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.71,
+  "heard": "长的长短的长。",
+  "sure": -0.04
+ },
+ "w-long-time-no-see": {
+  "say": "好久不见。",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.09,
+  "heard": "好久不见。",
+  "sure": -0.03
+ },
+ "w-look-unhappy": {
+  "say": "看起来不开心",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.34,
+  "heard": "看起来不开心。",
+  "sure": -0.03
+ },
+ "w-lost": {
+  "say": "迷路的",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 0.69,
+  "heard": "迷路的",
+  "sure": -0.11
+ },
+ "w-lost-the-game": {
+  "say": "输了这场比赛",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.36,
+  "heard": "输了这场比赛。",
+  "sure": -0.08
+ },
+ "w-lots-of": {
+  "say": "很多，许多",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.97,
+  "heard": "很多,许多。",
+  "sure": -0.17
+ },
+ "w-make-a-chongyang-cake": {
+  "say": "做重阳糕",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.89,
+  "heard": "做虫羊羔",
+  "sure": -0.12
+ },
+ "w-make-a-goal-leaf": {
+  "say": "做一片目标树叶",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.71,
+  "heard": "做一片目标树叶。",
+  "sure": -0.05
+ },
+ "w-make-a-plan-and-follow-it": {
+  "say": "订一个计划，照着去做",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 2.42,
+  "heard": "定一个计划照着去做。",
+  "sure": -0.12
+ },
+ "w-make-plants-grow": {
+  "say": "让植物生长",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.25,
+  "heard": "让植物生长。",
+  "sure": -0.02
+ },
+ "w-meet-friends-from-rivers": {
+  "say": "和河里来的朋友会合",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.8,
+  "heard": "和河里来的朋友会和",
+  "sure": -0.15
+ },
+ "w-meet-my-classmates-and-teachers": {
+  "say": "和我的同学、老师见面",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 2.21,
+  "heard": "和我的同学、老师见面。",
+  "sure": -0.06
+ },
+ "w-meet-your-classmates-at-school": {
+  "say": "在学校和同学们会合",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.96,
+  "heard": "在学校和同学们会合。",
+  "sure": -0.08
+ },
+ "w-minmin-s-goal": {
+  "say": "旻旻的目标",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 1.29,
+  "heard": "明明的目标",
+  "sure": -0.07
+ },
+ "w-miss": {
+  "say": "想念，思念",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.09,
+  "heard": "想念思念",
+  "sure": -0.08
+ },
+ "w-miss-you-so-much": {
+  "say": "如此想你",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 1.03,
+  "heard": "如此想你。",
+  "sure": -0.08
+ },
+ "w-mr-tree": {
+  "say": "树先生",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.87,
+  "heard": "树先生",
+  "sure": -0.58
+ },
+ "w-mum": {
+  "say": "妈妈",
+  "voice": "F",
+  "slow": 0.6,
+  "sec": 0.8,
+  "heard": "妈妈",
+  "sure": -0.22
+ },
+ "w-mum-s-phone-number": {
+  "say": "妈妈的电话号码",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.6,
+  "heard": "妈妈的电话号码。",
+  "sure": -0.06
+ },
+ "w-museum": {
+  "say": "博物馆",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.77,
+  "heard": "博物馆",
+  "sure": -0.14
+ },
+ "w-my-goal": {
+  "say": "我的目标",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.83,
+  "heard": "我的目标",
+  "sure": -0.22
+ },
+ "w-my-group-interview": {
+  "say": "我们小组的采访",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.44,
+  "heard": "我们小组的采访",
+  "sure": -0.04
+ },
+ "w-my-school-garden-report": {
+  "say": "我的学校花园报告",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.68,
+  "heard": "我的学校花园报告。",
+  "sure": -0.04
+ },
+ "w-myself": {
+  "say": "我自己",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 0.6,
+  "heard": "我自己。",
+  "sure": -0.14
+ },
+ "w-need-an-umbrella": {
+  "say": "需要一把伞",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.39,
+  "heard": "需要一把伞。",
+  "sure": -0.06
+ },
+ "w-new": {
+  "say": "新的，新旧的新",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.6,
+  "heard": "新的新旧的新。",
+  "sure": -0.12
+ },
+ "w-next-friday": {
+  "say": "下周五",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.77,
+  "heard": "下周五。",
+  "sure": -0.17
+ },
+ "w-noodle": {
+  "say": "面条",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.72,
+  "heard": "面条。",
+  "sure": -0.25
+ },
+ "w-notice": {
+  "say": "通知",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.6,
+  "heard": "通知。",
+  "sure": -0.18
+ },
+ "w-old": {
+  "say": "旧的，新旧的旧",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.36,
+  "heard": "旧的新旧的旧。",
+  "sure": -0.11
+ },
+ "w-on-a-space-station": {
+  "say": "在空间站上",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.25,
+  "heard": "在空间站上,",
+  "sure": -0.06
+ },
+ "w-on-new-year-s-day": {
+  "say": "在新年第一天",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.43,
+  "heard": "在新年第一天,",
+  "sure": -0.1
+ },
+ "w-on-new-year-s-eve": {
+  "say": "在除夕夜",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.05,
+  "heard": "再除夕夜。",
+  "sure": -0.25
+ },
+ "w-on-your-left": {
+  "say": "在你的左边",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.15,
+  "heard": "在你的左边。",
+  "sure": -0.06
+ },
+ "w-on-your-right": {
+  "say": "在你的右边",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.98,
+  "heard": "在你的右边。",
+  "sure": -0.1
+ },
+ "w-open": {
+  "say": "打开",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.68,
+  "heard": "打开。",
+  "sure": -0.24
+ },
+ "w-orange-tree": {
+  "say": "橘子树",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.77,
+  "heard": "橘子树",
+  "sure": -0.09
+ },
+ "w-out-of-service": {
+  "say": "暂停使用",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.02,
+  "heard": "暂停使用。",
+  "sure": -0.04
+ },
+ "w-over-there": {
+  "say": "在那边",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.75,
+  "heard": "在那边。",
+  "sure": -0.17
+ },
+ "w-parent": {
+  "say": "父亲或者母亲",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.49,
+  "heard": "父亲或者母亲。",
+  "sure": -0.11
+ },
+ "w-phone": {
+  "say": "电话",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.74,
+  "heard": "电话。",
+  "sure": -0.07
+ },
+ "w-pizza": {
+  "say": "比萨饼",
+  "voice": "F",
+  "slow": 1.0,
+  "sec": 0.72,
+  "heard": "比萨饼",
+  "sure": -0.16
+ },
+ "w-place": {
+  "say": "地方，位置",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.11,
+  "heard": "地方,位置。",
+  "sure": -0.24
+ },
+ "w-plan": {
+  "say": "计划",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.62,
+  "heard": "计划",
+  "sure": -0.11
+ },
+ "w-plant": {
+  "say": "植物",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.63,
+  "heard": "植物",
+  "sure": -0.18
+ },
+ "w-play-hard": {
+  "say": "尽情地玩",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.04,
+  "heard": "尽情地玩。",
+  "sure": -0.27
+ },
+ "w-play-sports": {
+  "say": "做运动",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.79,
+  "heard": "做运动。",
+  "sure": -0.1
+ },
+ "w-play-well": {
+  "say": "踢得好",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.77,
+  "heard": "剔得好。",
+  "sure": -0.37
+ },
+ "w-player": {
+  "say": "运动员，选手",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 1.59,
+  "heard": "运动员、选手",
+  "sure": -0.11
+ },
+ "w-police-officer": {
+  "say": "警察",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.64,
+  "heard": "警察",
+  "sure": -0.24
+ },
+ "w-proud": {
+  "say": "自豪的，骄傲的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.45,
+  "heard": "自豪的、骄傲的。",
+  "sure": -0.08
+ },
+ "w-put-up-red-paper-cuttings": {
+  "say": "张贴红色剪纸",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.63,
+  "heard": "张贴红色剪纸。",
+  "sure": -0.11
+ },
+ "w-put-up-the-spring-festival-couplets": {
+  "say": "张贴春联",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 1.2,
+  "heard": "张贴春莲",
+  "sure": -0.13
+ },
+ "w-rabbit": {
+  "say": "兔子",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 0.6,
+  "heard": "兔子。",
+  "sure": -0.17
+ },
+ "w-rain": {
+  "say": "雨，下雨的雨",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.19,
+  "heard": "雨下雨的雨。",
+  "sure": -0.07
+ },
+ "w-read": {
+  "say": "阅读，读书",
+  "voice": "F",
+  "slow": 1.0,
+  "sec": 0.96,
+  "heard": "阅读、读书",
+  "sure": -0.16
+ },
+ "w-read-many-interesting-books": {
+  "say": "读很多有趣的书",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.46,
+  "heard": "读很多有趣的书。",
+  "sure": -0.03
+ },
+ "w-ready-to-help": {
+  "say": "随时准备帮忙",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.44,
+  "heard": "随时准备帮忙。",
+  "sure": -0.02
+ },
+ "w-right": {
+  "say": "右边，向右",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.13,
+  "heard": "右边向右。",
+  "sure": -0.11
+ },
+ "w-river": {
+  "say": "河，河流",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.98,
+  "heard": "河、河流。",
+  "sure": -0.24
+ },
+ "w-road": {
+  "say": "马路，道路",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.03,
+  "heard": "马路道路",
+  "sure": -0.14
+ },
+ "w-run": {
+  "say": "跑，奔跑",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.06,
+  "heard": "跑、奔跑。",
+  "sure": -0.23
+ },
+ "w-running": {
+  "say": "跑步",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.75,
+  "heard": "跑步",
+  "sure": -0.18
+ },
+ "w-sad": {
+  "say": "难过的，悲伤的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.51,
+  "heard": "难过的,悲伤的。",
+  "sure": -0.11
+ },
+ "w-sandwich": {
+  "say": "三明治",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.89,
+  "heard": "三明治",
+  "sure": -0.39
+ },
+ "w-say": {
+  "say": "说，说话",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.1,
+  "heard": "说说话。",
+  "sure": -0.12
+ },
+ "w-scared": {
+  "say": "害怕的，恐惧的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.45,
+  "heard": "害怕的、恐惧的。",
+  "sure": -0.16
+ },
+ "w-school": {
+  "say": "学校",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.64,
+  "heard": "学校",
+  "sure": -0.13
+ },
+ "w-sea": {
+  "say": "大海，海洋",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 1.45,
+  "heard": "大海、海洋。",
+  "sure": -0.2
+ },
+ "w-see": {
+  "say": "看见",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.64,
+  "heard": "看见",
+  "sure": -0.3
+ },
+ "w-see-him": {
+  "say": "看见他",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.8,
+  "heard": "看见他,",
+  "sure": -0.26
+ },
+ "w-set-a-goal": {
+  "say": "定一个目标",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.09,
+  "heard": "定一个目标。",
+  "sure": -0.05
+ },
+ "w-sing": {
+  "say": "唱歌",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.62,
+  "heard": "唱歌。",
+  "sure": -0.19
+ },
+ "w-singing": {
+  "say": "唱歌",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.6,
+  "heard": "唱歌。",
+  "sure": -0.2
+ },
+ "w-small": {
+  "say": "小的，大小的小",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.36,
+  "heard": "小的大小的小。",
+  "sure": -0.03
+ },
+ "w-snow": {
+  "say": "雪，下雪的雪",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.49,
+  "heard": "雪下雪的雪",
+  "sure": -0.29
+ },
+ "w-some-orange-trees": {
+  "say": "一些橘子树",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.15,
+  "heard": "一些橘子树。",
+  "sure": -0.09
+ },
+ "w-some-water-drops": {
+  "say": "一些水滴",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.0,
+  "heard": "一些水滴。",
+  "sure": -0.1
+ },
+ "w-sometimes": {
+  "say": "有时",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.62,
+  "heard": "有时,",
+  "sure": -0.11
+ },
+ "w-spaceship": {
+  "say": "宇宙飞船",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.03,
+  "heard": "宇宙飞船。",
+  "sure": -0.09
+ },
+ "w-special-days": {
+  "say": "特别的日子",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.05,
+  "heard": "特别的日子。",
+  "sure": -0.11
+ },
+ "w-stay": {
+  "say": "停留，待在一个地方",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 2.04,
+  "heard": "停留待在一个地方。",
+  "sure": -0.08
+ },
+ "w-stay-here": {
+  "say": "待在这里",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 1.0,
+  "heard": "呆在这里,",
+  "sure": -0.31
+ },
+ "w-stories": {
+  "say": "故事",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.64,
+  "heard": "故事",
+  "sure": -0.17
+ },
+ "w-story": {
+  "say": "故事",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.67,
+  "heard": "故事。",
+  "sure": -0.38
+ },
+ "w-strawberries": {
+  "say": "草莓",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 0.66,
+  "heard": "草莓",
+  "sure": -0.13
+ },
+ "w-strawberry": {
+  "say": "草莓",
+  "voice": "F",
+  "slow": 0.65,
+  "sec": 0.89,
+  "heard": "草莓",
+  "sure": -0.12
+ },
+ "w-study": {
+  "say": "学习",
+  "voice": "F",
+  "slow": 0.65,
+  "sec": 0.96,
+  "heard": "学习",
+  "sure": -0.06
+ },
+ "w-study-hard": {
+  "say": "努力学习",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 1.29,
+  "heard": "努力学习。",
+  "sure": -0.05
+ },
+ "w-sunflower": {
+  "say": "向日葵",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.92,
+  "heard": "向日葵。",
+  "sure": -0.14
+ },
+ "w-taikonaut": {
+  "say": "中国的航天员",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.36,
+  "heard": "中国的航天员",
+  "sure": -0.06
+ },
+ "w-take-a-walk": {
+  "say": "散散步",
+  "voice": "F",
+  "slow": 0.86,
+  "sec": 0.86,
+  "heard": "散散步。",
+  "sure": -0.16
+ },
+ "w-take-my-seat": {
+  "say": "坐我的座位",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.8,
+  "heard": "做我的座位。",
+  "sure": -0.17
+ },
+ "w-taste": {
+  "say": "尝起来，尝味道",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.62,
+  "heard": "尝起来,尝味道。",
+  "sure": -0.07
+ },
+ "w-tea": {
+  "say": "茶，喝茶的茶",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.36,
+  "heard": "茶喝茶的茶",
+  "sure": -0.25
+ },
+ "w-tea-leaves": {
+  "say": "茶叶",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.66,
+  "heard": "茶叶",
+  "sure": -0.14
+ },
+ "w-teacher": {
+  "say": "老师",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.65,
+  "heard": "老师。",
+  "sure": -0.16
+ },
+ "w-tell-a-story": {
+  "say": "讲故事",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.89,
+  "heard": "讲故事",
+  "sure": -0.15
+ },
+ "w-the-double-ninth-festival": {
+  "say": "重阳节",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.93,
+  "heard": "重阳节",
+  "sure": -0.36
+ },
+ "w-the-end-of-the-holiday": {
+  "say": "假期的终结",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.07,
+  "heard": "假期的终结。",
+  "sure": -0.1
+ },
+ "w-the-lantern-festival": {
+  "say": "元宵节",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 0.84,
+  "heard": "元宵节。",
+  "sure": -0.15
+ },
+ "w-the-man-over-there": {
+  "say": "那边的那位先生",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 1.67,
+  "heard": "那边的那位先生。",
+  "sure": -0.08
+ },
+ "w-the-spring-festival": {
+  "say": "春节",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.61,
+  "heard": "春节",
+  "sure": -0.17
+ },
+ "w-their": {
+  "say": "他们的",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.65,
+  "heard": "他们的",
+  "sure": -0.14
+ },
+ "w-there": {
+  "say": "在那里",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.63,
+  "heard": "在那里。",
+  "sure": -0.08
+ },
+ "w-they": {
+  "say": "他们",
+  "voice": "F",
+  "slow": 0.65,
+  "sec": 0.73,
+  "heard": "他们",
+  "sure": -0.2
+ },
+ "w-this-year": {
+  "say": "今年",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.63,
+  "heard": "今年",
+  "sure": -0.35
+ },
+ "w-time-for": {
+  "say": "该做某事的时候了",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.44,
+  "heard": "该做某事的时候了,",
+  "sure": -0.07
+ },
+ "w-tired": {
+  "say": "疲倦的，疲劳的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.65,
+  "heard": "疲倦的、疲劳的。",
+  "sure": -0.12
+ },
+ "w-tired-but-happy": {
+  "say": "累，但是开心",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.38,
+  "heard": "累但是开心。",
+  "sure": -0.13
+ },
+ "w-together": {
+  "say": "一起",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.64,
+  "heard": "一起",
+  "sure": -0.68
+ },
+ "w-tomato": {
+  "say": "番茄，西红柿",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.49,
+  "heard": "番茄、西红柿。",
+  "sure": -0.21
+ },
+ "w-tomatoes": {
+  "say": "番茄，西红柿",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.44,
+  "heard": "番茄、西红柿。",
+  "sure": -0.16
+ },
+ "w-toy": {
+  "say": "玩具",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.64,
+  "heard": "玩具。",
+  "sure": -0.23
+ },
+ "w-train": {
+  "say": "火车",
+  "voice": "F",
+  "slow": 0.84,
+  "sec": 0.67,
+  "heard": "火车",
+  "sure": -0.11
+ },
+ "w-tree": {
+  "say": "树，大树",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.98,
+  "heard": "树、大树。",
+  "sure": -0.32
+ },
+ "w-try-the-big-wheel": {
+  "say": "试着坐摩天轮",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.44,
+  "heard": "试着做摩天伦。",
+  "sure": -0.16
+ },
+ "w-try-to-meet-it": {
+  "say": "努力去实现它",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.34,
+  "heard": "努力去实现它。",
+  "sure": -0.03
+ },
+ "w-turn-left": {
+  "say": "向左转",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.86,
+  "heard": "向左转。",
+  "sure": -0.16
+ },
+ "w-turn-right": {
+  "say": "向右转",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.83,
+  "heard": "向右转。",
+  "sure": -0.06
+ },
+ "w-umbrella": {
+  "say": "雨伞",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.65,
+  "heard": "雨伞",
+  "sure": -0.16
+ },
+ "w-unhappy": {
+  "say": "不开心的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.91,
+  "heard": "不开心的。",
+  "sure": -0.1
+ },
+ "w-use": {
+  "say": "使用，用",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.05,
+  "heard": "使用用。",
+  "sure": -0.24
+ },
+ "w-use-the-computer": {
+  "say": "使用电脑",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.04,
+  "heard": "使用电脑。",
+  "sure": -0.05
+ },
+ "w-using": {
+  "say": "使用，用",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.04,
+  "heard": "使用用",
+  "sure": -0.32
+ },
+ "w-vegetable": {
+  "say": "蔬菜",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.74,
+  "heard": "蔬菜",
+  "sure": -0.21
+ },
+ "w-very-well": {
+  "say": "很好。",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.62,
+  "heard": "很好。",
+  "sure": -0.08
+ },
+ "w-visit": {
+  "say": "拜访，看望",
+  "voice": "F",
+  "slow": 0.85,
+  "sec": 1.37,
+  "heard": "拜访看望。",
+  "sure": -0.18
+ },
+ "w-visit-each-other": {
+  "say": "相互拜访",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.27,
+  "heard": "相互拜访。",
+  "sure": -0.03
+ },
+ "w-wait": {
+  "say": "等待",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.6,
+  "heard": "等待。",
+  "sure": -0.13
+ },
+ "w-wait-for": {
+  "say": "等待某人",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.01,
+  "heard": "等待某人,",
+  "sure": -0.13
+ },
+ "w-wait-for-mum": {
+  "say": "等妈妈",
+  "voice": "F",
+  "slow": 0.95,
+  "sec": 0.74,
+  "heard": "等妈妈。",
+  "sure": -0.63
+ },
+ "w-walk": {
+  "say": "走路，行走",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.17,
+  "heard": "走路行走。",
+  "sure": -0.15
+ },
+ "w-walk-along": {
+  "say": "沿着一条路走",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.35,
+  "heard": "沿着一条路走。",
+  "sure": -0.06
+ },
+ "w-walk-the-dog": {
+  "say": "遛狗",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.64,
+  "heard": "遛狗",
+  "sure": -0.43
+ },
+ "w-want": {
+  "say": "想要",
+  "voice": "F",
+  "slow": 0.65,
+  "sec": 0.85,
+  "heard": "想要。",
+  "sure": -0.14
+ },
+ "w-want-to": {
+  "say": "想要做某事",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.13,
+  "heard": "想要做某事。",
+  "sure": -0.05
+ },
+ "w-want-to-eat-the-bird": {
+  "say": "想吃掉那只鸟",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.51,
+  "heard": "想吃掉那只鸟。",
+  "sure": -0.04
+ },
+ "w-watch-dragon-dances-and-lantern-shows": {
+  "say": "看舞龙和灯展",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.57,
+  "heard": "看五龙和灯展。",
+  "sure": -0.27
+ },
+ "w-water": {
+  "say": "水，浇水",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 1.19,
+  "heard": "水浇水",
+  "sure": -0.28
+ },
+ "w-water-drop": {
+  "say": "水滴",
+  "voice": "F",
+  "slow": 0.95,
+  "sec": 0.63,
+  "heard": "水滴",
+  "sure": -0.4
+ },
+ "w-water-the-plants": {
+  "say": "给植物浇水",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.2,
+  "heard": "给植物浇水。",
+  "sure": -0.11
+ },
+ "w-water-vapour": {
+  "say": "水蒸气",
+  "voice": "F",
+  "slow": 0.95,
+  "sec": 0.84,
+  "heard": "水蒸汽。",
+  "sure": -0.13
+ },
+ "w-we-re": {
+  "say": "我们是",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.63,
+  "heard": "我们是",
+  "sure": -0.14
+ },
+ "w-welcome": {
+  "say": "欢迎",
+  "voice": "F",
+  "slow": 0.8,
+  "sec": 0.62,
+  "heard": "欢迎!",
+  "sure": -0.13
+ },
+ "w-what-a-pity": {
+  "say": "太可惜了！",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.96,
+  "heard": "太可惜了。",
+  "sure": -0.02
+ },
+ "w-what-about-you": {
+  "say": "你呢？",
+  "voice": "F",
+  "slow": 0.7,
+  "sec": 0.61,
+  "heard": "你呢?",
+  "sure": -0.06
+ },
+ "w-what-s-wrong": {
+  "say": "出什么事了？",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.06,
+  "heard": "出什么事了?",
+  "sure": -0.01
+ },
+ "w-when": {
+  "say": "什么时候，何时",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.5,
+  "heard": "什么时候,何时?",
+  "sure": -0.11
+ },
+ "w-where": {
+  "say": "在哪里，哪里",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.24,
+  "heard": "在哪里,哪里。",
+  "sure": -0.19
+ },
+ "w-work": {
+  "say": "工作，干活",
+  "voice": "F",
+  "slow": 1.0,
+  "sec": 1.13,
+  "heard": "工作、干活。",
+  "sure": -0.11
+ },
+ "w-work-hard": {
+  "say": "努力工作",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.93,
+  "heard": "努力工作。",
+  "sure": -0.08
+ },
+ "w-world": {
+  "say": "世界",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 0.61,
+  "heard": "世界",
+  "sure": -0.53
+ },
+ "w-writer": {
+  "say": "作家",
+  "voice": "F",
+  "slow": 0.75,
+  "sec": 0.65,
+  "heard": "作家",
+  "sure": -0.11
+ },
+ "w-you-re": {
+  "say": "你是，你们是",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.22,
+  "heard": "你是,你们是。",
+  "sure": -0.15
+ },
+ "w-young": {
+  "say": "年幼的，年轻的",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.47,
+  "heard": "年幼的年轻的。",
+  "sure": -0.12
+ },
+ "w-young-and-small": {
+  "say": "又小又年幼",
+  "voice": "F",
+  "slow": 0.9,
+  "sec": 1.27,
+  "heard": "又小又年幼。",
+  "sure": -0.08
+ }
+}

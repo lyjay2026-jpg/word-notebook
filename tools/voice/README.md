@@ -118,15 +118,32 @@ python -I tools/voice/make_en_audio.py week-2026-12-14
 
 音频放在 `audio-en/week-<日期>.m4a`。首页按今天的日期显示已经开始的最新一条。
 
-### 归纳纸上的短语（audio-en/p…，单词页用）
+### 背单词的录音（audio-en/w-…、audio-en/p…、audio-zh/w-…）
 
-`data/english-3a-guina.json` 里的短语（「词库 → 📙 短语」）也用上面的英文脚本做：`p5-14` 是 Unit 5 第 14 条短语。有道读不了长一点的短语，单词页读到这些短语时先放这里的音频。带数字、省略号的短语在表里写了 `say`（「at nine o'clock」「grow, for」），只影响念法。
+背单词页的 340 个词（课本单词、拓展词、短语）都有英文和中文录音，用 `make_word_audio.py` 做。词从 `tools/words.mjs` 取；中文念什么在 `data/english-3a-ask.json`，里面没有的词按原来的意思念。
+
+- 英文主声音：[Piper](https://github.com/OHF-Voice/piper1-gpl) 的英音女声 jenny_dioco。念不准的词依次换 cori、Kokoro v1.0 的英音女声（emma、isabella、alice、lily）、alba，最后才用英语句子那几个美音。哪个词用了哪个声音、放慢了几倍、识别程序听到什么，记在 `picks-word-en.json`、`picks-word-zh.json`。
+- 合格的标准：Whisper（large-v3-turbo）转回来的字和该念的一样，同音词算对（flour / flower 换成音标比，中文换成拼音比）；去掉头尾静音，单词至少 0.6 秒，词组平均每个词至少 0.45 秒。
+- 有两种读音的词，音标写死在脚本的 `IPA` 里：read /riːd/、live /lɪv/、close /kləʊz/、use /juːz/。带 `...` 的只念有字的部分，中间停一下。
+- 中文用 F 声音（标贝女声），和 `audio-zh/` 别的一样。
+
+准备（只做一次；模型 2 GB 多）：
 
 ```bash
-python -I tools/voice/make_en_audio.py p3-4 p5-14     # 只重做这几条
+W=~/.cache/word-notebook-voice; cd $W
+uv venv -p 3.12 whisper && uv pip install -p whisper mlx-whisper sherpa-onnx piper-tts soundfile numpy pypinyin
+B=https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models
+for m in vits-piper-en_GB-jenny_dioco-medium vits-piper-en_GB-cori-high vits-piper-en_GB-alba-medium kokoro-multi-lang-v1_0; do curl -LO $B/$m.tar.bz2 && tar xf $m.tar.bz2 && rm $m.tar.bz2; done
 ```
 
-新加的短语记得在 zsh 里用 `echo $IDS | xargs …` 传一串编号（zsh 不会自己按空格拆开）。
+```bash
+P=~/.cache/word-notebook-voice/whisper/bin/python
+$P -I tools/voice/make_word_audio.py en             # 英文：已经合格的不动，只录缺的、不合格的
+$P -I tools/voice/make_word_audio.py en read p5-14  # 只重录这几个
+$P -I tools/voice/make_word_audio.py zh             # 中文，同样可以只写几个词
+$P -I tools/voice/make_word_audio.py check          # 把成品一条一条转回文字、量长度，不合格的列出来
+npm run audio:manifest                              # 换过录音都要跑
+```
 
 ### 英语句子的中文意思（audio-zh/，「听中文」用）
 

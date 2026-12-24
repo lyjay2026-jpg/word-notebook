@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="01262470">
+<meta name="ver" content="876b4ab4">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -62,8 +62,8 @@ p{margin:0}
 .seg button{border:0;background:none;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
 .seg button+button{border-left:2px solid var(--ink)}
 .seg button.on{background:var(--pri)}
-.modebar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
-.modebar span{font-size:14px;color:var(--muted);font-weight:600}
+.modebar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.modebar span{font-size:14px;color:var(--muted);font-weight:600;min-width:4.5em}
 
 /* ---------- 今天的任务 ---------- */
 .task{display:flex;align-items:center;gap:12px}
@@ -149,7 +149,7 @@ details.grp summary .m{font-size:13.5px;font-family:var(--zh);margin-left:6px}
 .nrows{flex-basis:100%} .nrow+.nrow{margin-top:8px}
 input.nin,.set input.nin{width:62px;height:46px;border:2px solid var(--ink);border-radius:11px;text-align:center;font:700 21px var(--round);background:#fff;color:var(--ink);padding:0;-webkit-appearance:none;appearance:none}
 input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
-.rh{display:block;border:0;background:none;padding:0;margin:-8px 0 16px;font-size:14px;color:var(--muted);font-weight:600;text-align:left;cursor:pointer;min-height:32px}
+.rh{display:block;border:0;background:none;padding:0;margin:4px 0 16px;font-size:14px;color:var(--muted);font-weight:600;text-align:left;cursor:pointer;min-height:32px}
 .rh u{color:var(--ink)}
 .auto{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;font-size:16px;font-weight:700;color:var(--muted);min-height:48px}
 .auto:empty{display:none}
@@ -192,6 +192,8 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 .spk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .spk.lg{width:88px;height:88px} .spk.lg svg{width:40px;height:40px}
 .hear{display:flex;flex-direction:column;align-items:center;gap:10px}
+.qtip{font-size:16px;font-weight:700;background:var(--warm);border:2px solid var(--ink);border-radius:99px;padding:2px 14px}
+.qnote{align-self:center;font-size:16px;font-weight:700;background:var(--warm);border-radius:12px;padding:7px 14px;text-align:center}
 .num{font-family:var(--round);font-size:44px;font-weight:700;line-height:1.1}
 .hint{text-align:center;font-size:14.5px;color:var(--muted)}
 .fb{text-align:center;font-size:16px;font-weight:700}
@@ -232,7 +234,8 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 .crow.bad{background:var(--badbg)}
 .crow .no{width:22px;color:var(--muted);font-weight:700;flex-shrink:0}
 .crow .en{font-family:var(--en);font-size:20px}
-.crow .zm{flex:1;color:var(--muted);font-size:14px;min-width:0}
+.crow .tx{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}   /* 短的一行；长短语的中文换到下面一行 */
+.crow .zm{color:var(--muted);font-size:14px}
 .crow .res{font-weight:700;color:var(--ok);white-space:nowrap} .crow.bad .res{color:var(--bad)}
 
 /* 结果页 */
@@ -307,6 +310,7 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-size:14.5px;z-index:40;max-width:86vw;text-align:center}
 
+@media (max-height:800px){ .s-mid:has(.hz){gap:6px} .hz{gap:5px} .hz .spk.lg{width:62px;height:62px} .hz .spk.lg svg{width:30px;height:30px} .hz .zh{font-size:24px} .hz .zh.dim{font-size:18px} .hz .btn.sm{min-height:36px;padding-top:4px;padding-bottom:4px} }
 @media (max-height:700px){ .k{height:40px;font-size:20px} .kb{gap:6px} .zh{font-size:25px} .spk{width:48px;height:48px} .s-mid{gap:7px} }
 @media (max-width:420px){ .stats b{font-size:19px} .hi{font-size:22px} .task .btn{padding:9px 14px} }
 @media (max-width:350px){ .hi{font-size:19px} .chip{padding:2px 8px;font-size:13px} .card{padding:13px} .task{gap:10px} .task .ic{width:40px;height:40px;font-size:19px} .t-title{font-size:16px} .seg button{padding:8px 10px;font-size:14px} }
@@ -338,9 +342,10 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 <input type="file" id="picfile" accept="image/*" hidden>
 
 <script src="js/fresh.js?v=35dfe996"></script>
+<script src="js/ask-core.js?v=cfc0007f"></script>
 <script src="js/cheer.js?v=0954f254"></script>
 <script src="js/sound.js?v=00484c7d"></script>
-<script src="js/voice.js?v=28bbb680"></script>
+<script src="js/voice.js?v=c38e8967"></script>
 <script>
 (() => {
 'use strict';
@@ -386,11 +391,12 @@ const BOOK = [
 /* ================= 归纳纸上的拓展单词和短语（data/english-3a-guina.json，打开页面时读进来）=================
    拓展单词：「主要词汇」里课本单词表没有的；短语：「主要词组」。每个单元一组，组名「拓展 Unit 2」「短语 Unit 3」，不和课本单元混 */
 let GN = null;
+let ASKD = null, MAN = null;   // ASKD：中文怎么念、用什么提示（data/english-3a-ask.json）；MAN：录音清单（audio-en/manifest.json）
 let uLast = 0;   // 归纳纸最后一个单元，跟着数据走，加了新单元页面上的「Unit 1–几」自己变
 const uRange = () => uLast ? 'Unit 1–' + uLast : '';
 const PH_AUDIO = {};   // 短语 → 做好的朗读音频
 function loadGuina() {
-  fetch('data/english-3a-guina.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
+  return fetch('data/english-3a-guina.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
     if (!d) return;
     const pack = (k, tag) => d.units.filter(U => U[k].length).map(U => ({ u: tag + ' Unit ' + U.u, list: U[k].map((x, i) => {
       const lk = x.w.toLowerCase();
@@ -401,9 +407,22 @@ function loadGuina() {
     }) }));
     GN = { words: pack('words', '拓展'), phrases: pack('phrases', '短语') };
     uLast = d.units.length ? d.units[d.units.length - 1].u : 0;
+    learnWords();
     if ((view === 'words' || view === 'home') && !S) render();
   }).catch(() => {});
 }
+/* 有录音的词（REC：课本单词、拓展词、短语，一共 340 个）和每个词认得的中文意思（MEAN，常用词包里的意思也算）。
+   英文、中文录音都做好了；家长自己加的词不在里面，英文用有道，中文用设备朗读 */
+const REC = new Map(), MEAN = new Map();
+function learnWords() {
+  const put = (x, rec) => { const k = ASK.lc(x.w); if (rec && !REC.has(k)) REC.set(k, x); if (!MEAN.has(k)) MEAN.set(k, new Set()); MEAN.get(k).add(norm(x.m)); };
+  BOOK.forEach(b => b.list.forEach(x => put(x, true)));
+  if (GN) GN.words.concat(GN.phrases).forEach(b => b.list.forEach(x => put(x, true)));
+  PACKS.forEach(p => p.list.forEach(x => put(x)));
+}
+const getJson = u => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+const loadAsk = () => getJson('data/english-3a-ask.json').then(d => { if (d && d.v === 1 && d.words) ASKD = d; });
+const loadRecs = () => getJson('audio-en/manifest.json').then(d => { MAN = ASK.readManifest(d) || MAN; });
 const BOOK_N = BOOK.reduce((a, b) => a + b.list.length, 0), BOOK_OLD = BOOK.reduce((a, b) => a + b.list.filter(x => x.old).length, 0);
 
 /* ================= 内置配图（表情图，不联网也能显示） ================= */
@@ -469,7 +488,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 
 /* ================= 数据（只存在这台设备的浏览器里） ================= */
 const KEY = 'danci-xiaoben-v1';
-const DEF = () => ({ v: 1, seq: 1, settings: { perDay: 10, accent: 'uk', mode: 'type', sfx: true, intervals: [1, 2, 4, 7, 15, 30], name: '', reps: 1, gap: 0 }, queue: [], groups: [], words: {}, days: {}, stars: 0 });
+const DEF = () => ({ v: 1, seq: 1, settings: { perDay: 10, accent: 'uk', mode: 'type', ask: 'hear', speed: 'slow', sfx: true, intervals: [1, 2, 4, 7, 15, 30], name: '', reps: 1, gap: 0 }, queue: [], groups: [], words: {}, days: {}, stars: 0 });
 let canSave = true;
 function load() {
   try {
@@ -489,7 +508,7 @@ let pics = (() => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; }
 function savePics() { try { localStorage.setItem(PKEY, JSON.stringify(pics)); return true; } catch (e) { return false; } }
 /* 默写到一半的这一轮：每一步都存，退出、关掉页面、没电了都不丢，下次回来接着做 */
 const RKEY = KEY + '-run';
-const RUN_FIELDS = ['kind', 'gid', 'round', 'stage0', 'items', 'mode', 'phase', 'li', 'q', 'cur', 'pi', 'sub', 'first', 'retry', 'marks', 'wrongTyped', 'note', 'day'];
+const RUN_FIELDS = ['kind', 'gid', 'round', 'stage0', 'items', 'mode', 'ask', 'phase', 'li', 'q', 'cur', 'pi', 'sub', 'first', 'retry', 'marks', 'wrongTyped', 'note', 'day'];
 function saveRun() {
   if (!S || S.phase === 'done') return;
   const o = { v: 1 }; RUN_FIELDS.forEach(k => { if (S[k] !== undefined) o[k] = S[k]; });
@@ -501,6 +520,7 @@ function loadRun() {
   let o; try { o = JSON.parse(localStorage.getItem(RKEY)); } catch (e) { return null; }
   if (!o || o.v !== 1 || !Array.isArray(o.items) || !o.items.length || !['learn', 'ready', 'test', 'paper', 'check'].includes(o.phase)) return null;
   if (!['type', 'paper'].includes(o.mode) || !Array.isArray(o.q)) return null;
+  if (!['hear', 'hearzh', 'zh'].includes(o.ask)) o.ask = 'hear';   // 以前存的没有这一项，都是听英文
   if (o.kind === 'new') { const inQ = new Set(st.queue.map(q => q.id)); if (!o.items.every(x => inQ.has(x.id))) return null; }
   else if (o.kind === 'review') { const g = st.groups.find(x => x.id === o.gid); if (!g || g.stage !== o.stage0 || !o.items.every(x => st.words[x.id])) return null; }
   else if (o.kind === 'err') { if (!o.items.every(x => st.words[x.id])) return null; }
@@ -633,26 +653,46 @@ function streak() {
   return n;
 }
 
-/* ================= 发音：有道（国内能访问），失败就用设备自带朗读 =================
+/* ================= 发音 =================
+   课本和归纳纸上的 340 个词：英文、中文都放做好的录音。家长自己加的词：英文用有道（国内能访问），失败就用设备自带朗读；中文用设备朗读。
    怎么放、怎么算读完、没声音怎么修，都在 js/voice.js；这里只管每个词用哪个声音。 */
 let ydFail = 0, ydRetryAt = 0;
 // 有道连着两次没加载出来，先用设备朗读，歇 30 秒再试有道；有的浏览器（比如微信里打开的）没有设备朗读，就一直试有道
 const CAN_TTS = !!window.speechSynthesis && 'SpeechSynthesisUtterance' in window;
-const phUrl = w => PH_AUDIO[norm(w).toLowerCase()] || '';
-function sayItem(w) {
-  // 归纳纸上的短语：有道读不了长一点的，先放做好的音频（audio-en/p…），放不出来再走有道
-  const local = phUrl(w) && { k: '录音', url: phUrl(w), pre: true };
-  const yd = { k: '有道', url: 'https://dict.youdao.com/dictvoice?type=' + (st.settings.accent === 'uk' ? 1 : 2) + '&audio=' + encodeURIComponent(w),
+const RATE = () => (st.settings.speed === 'normal' ? 1 : .8);   // 英文语速：慢 = 0.8 倍
+// 录音网址照清单带上内容哈希；清单没拿到就按文件名直接放。不是那 340 个词就没有
+const enUrl = w => { const k = ASK.lc(w); return REC.has(k) ? ASK.recUrl(MAN, k) || PH_AUDIO[k] || 'audio-en/' + ASK.file(k) : ''; };
+const zhUrl = w => ASK.recUrl(MAN, w, true) || 'audio-zh/' + ASK.file(w);
+/* 这个词用中文怎么问：say = 念的、显示的中文，tip = 分清意思一样的词的小标签，url = 中文录音。
+   家长自己加的词，中文写得和课本不一样，就照家长写的念 */
+const uOf = it => it.u || (st.words[it.id] || {}).u || '';
+function askOf(it) {
+  const k = ASK.lc(it.w), x = REC.get(k), m = norm(it.m || '');
+  if (x && (uOf(it) || !m || MEAN.get(k).has(m))) return Object.assign(ASK.prompt(ASKD, x), { url: zhUrl(k), m: x.m });
+  return { say: ASK.fromMeaning(it.m, it.w), tip: '', url: '', m: it.m };
+}
+// 有录音的只放录音，放不出来就停住让孩子点「再读一遍」；点了还放不出来（spare），才用设备朗读顶上
+function sayZh(it, spare) {
+  const q = askOf(it);
+  return { w: q.say, srcs: q.url ? [{ k: '录音（中文）', url: q.url, pre: true }] : [], tts: q.url && !spare ? null : { text: q.say, lang: 'zh-CN', rate: .9 } };
+}
+function sayItem(w, spare) {
+  const url = enUrl(w), rate = RATE();
+  if (url) return { w, srcs: [{ k: '录音', url, pre: true, rate }], tts: spare ? { text: w, lang: 'en-GB', rate } : null };
+  const yd = { k: '有道', rate, url: 'https://dict.youdao.com/dictvoice?type=' + (st.settings.accent === 'uk' ? 1 : 2) + '&audio=' + encodeURIComponent(w),
     done: ok => { if (ok) ydFail = 0; else { ydFail++; ydRetryAt = Date.now() + 3e4; } } };
   const rest = CAN_TTS && ydFail >= 2 && Date.now() < ydRetryAt;
-  return { w, srcs: [local, rest ? null : yd].filter(Boolean), tts: { text: w, lang: st.settings.accent === 'uk' ? 'en-GB' : 'en-US', rate: .8 } };
+  return { w, srcs: rest ? [] : [yd], tts: { text: w, lang: st.settings.accent === 'uk' ? 'en-GB' : 'en-US', rate } };
 }
 function stopSpeak() { if (self.VOICE) VOICE.stop(); }
 // 读 times 遍（默认 1 遍）；每一遍都真的出声了才调 onDone。没声音就停住（S.mute），显示「再读一遍」
+// w 是英文，就念英文；是一个词条（{ w, m }），就念它的中文
 function speak(w, times, onDone, onFail) {
   if (!self.VOICE) return toast('页面没加载完整，刷新一下');
+  const spare = !S || S.phase === 'done' || !!S.spare;
+  if (S) S.spare = false;
   if (S) { S.mute = S.load = S.cut = false; paintSnd(); }
-  VOICE.read(sayItem(w), times, {
+  VOICE.read(typeof w === 'string' ? sayItem(w, spare) : sayZh(w, spare), times, {
     ok() { if (onDone) onDone(); },
     fail() {
       ydFail = 0;   // 设备朗读也没声音：下次点的时候先试有道
@@ -664,17 +704,22 @@ function speak(w, times, onDone, onFail) {
 }
 function paintSnd() {
   const el = $('#snd'); if (!el || !S) return;
-  el.innerHTML = S.mute ? '<p>声音好像出了点问题</p><button class="btn pri" data-a="say">🔊 再读一遍</button>' : S.load ? '<span>声音加载中…</span>' : S.cut && !autoOn() ? '<p>刚才没读完</p><button class="btn pri" data-a="say">🔊 再读一遍</button>' : '';   // cut：读到一半切出去过
+  const again = '<button class="btn pri" data-a="say">🔊 再读一遍</button>' + (S.phase === 'test' && S.sub === 'right' ? '<button class="btn s-primary" data-a="rnext">下一个</button>' : '');   // 已经写对的，不听也能往下
+  el.innerHTML = S.mute ? '<p>声音好像出了点问题</p>' + again : S.load ? '<span>声音加载中…</span>' : S.cut && !autoOn() ? '<p>刚才没读完</p>' + again : '';   // cut：读到一半切出去过
 }
 // 开始前先把这一轮的录音下好（js/voice.js 的 prep）。这时候还没开始做，点 ✕ 直接退出
-function prep(urls, go) {
+let ready = false, READY = null;   // 词表、念法、录音清单都拿到了没有。刚打开页面就点「开始」的，等它们一下，最多 3 秒
+const runUrls = () => S.items.flatMap(it => [enUrl(it.w), qMode(it) === 'hearzh' ? askOf(it).url : '']);
+function prep(go) {
   if (!self.VOICE) return go();
   const s = S; S.prep = true;
-  VOICE.prep(urls, (n, all) => {
+  const show = (n, all) => {
     if (S !== s) return;
     const el = $('#ses'); el.hidden = false; document.body.classList.add('in-ses');
-    el.innerHTML = `<div class="s-wrap">${topBar(0, 1, '')}<div class="s-mid mid"><div class="num">正在准备声音</div><div class="hint">${n}/${all}</div></div></div>`;
-  }, () => { if (S !== s) return; S.prep = false; go(); }, go => { if (S === s) held(go); });   // 已经退出、换了一轮的，不盖上来
+    el.innerHTML = `<div class="s-wrap">${topBar(0, 1, '')}<div class="s-mid mid"><div class="num">正在准备声音</div><div class="hint">${all ? n + '/' + all : ''}</div></div></div>`;
+  };
+  if (!ready) { show(); return Promise.race([READY, new Promise(r => setTimeout(r, 3000))]).then(() => { ready = true; if (S === s) prep(go); }); }
+  VOICE.prep(runUrls(), show, () => { if (S !== s) return; S.prep = false; go(); }, go => { if (S === s) held(go); });   // 已经退出、换了一轮的，不盖上来
 }
 // 准备的时候切出去过：回来点一下再开始（S.prep 还开着，点 ✕ 照样直接退出）
 function held(go) {
@@ -734,7 +779,10 @@ function vHome() {
     return h + `<div class="card ob"><div class="emo">📒</div><h2>欢迎来到单词小本</h2><ol><li><b>家长</b>先到「词库」把要背的单词放进去，一次放多少都行。</li><li>孩子每天打开「今天」，这里会自动发 ${esc(s.perDay)} 个新词，并排好该复习的旧词。</li><li>每组词学完后，在第 ${esc(off.join('、'))} 天各默写一次。这就是艾宾浩斯记忆法：赶在快忘的时候再记一遍。</li></ol><div class="row" style="justify-content:center"><button class="btn pri" data-a="addBook">一键加入课本单词 Unit 1–10</button><button class="btn" data-a="tab" data-v="words">自己添加单词</button></div></div>` + yuwenLink();
   }
   h += `<div class="modebar"><span>默写方式</span><div class="seg"><button data-a="mode" data-v="type" class="${s.mode === 'type' ? 'on' : ''}">⌨️ 屏幕上打字</button><button data-a="mode" data-v="paper" class="${s.mode === 'paper' ? 'on' : ''}">✏️ 写在本子上</button></div></div>`;
-  h += `<button class="rh" data-a="tab" data-v="settings">🔊 每个词读 ${nReps()} 遍${s.mode === 'paper' ? (nGap() ? `，读完隔 ${nGap()} 秒报下一个` : '，写好了自己点下一个') : ''} · <u>改</u></button>`;
+  h += `<div class="modebar"><span>怎么出题</span><div class="seg">${[['hear', '🎧 听英文'], ['hearzh', '👂 听中文'], ['zh', '📝 看中文']].map(([v, n]) => `<button data-a="ask" data-v="${v}" class="${s.ask === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>`;
+  const pace = s.ask === 'zh' ? (s.mode === 'paper' ? (nGap() ? `看中文写，每个词给 ${nGap()} 秒` : '看中文写，写好了自己点下一个') : '看中文写，不出声')
+    : `${s.ask === 'hearzh' ? '读中文，' : ''}每个词读 ${nReps()} 遍${s.mode === 'paper' ? (nGap() ? `，读完隔 ${nGap()} 秒报下一个` : '，写好了自己点下一个') : ''}`;
+  h += `<button class="rh" data-a="tab" data-v="settings">🔊 ${pace} · <u>改</u></button>`;
 
   const run = loadRun();
   if (run) h += `<div class="card resume"><div class="task"><div class="ic">📌</div><div class="tx"><div class="t-title">上次没做完</div><div class="t-sub">${esc(runLabel(run))}${run.day && run.day !== t ? '（' + mdZh(run.day) + '）' : ''}</div></div></div><div class="row" style="margin-top:12px"><button class="btn pri" style="flex:1" data-a="resume">接着做</button><button class="btn sm" data-a="dropRun">不要了</button></div></div>`;
@@ -786,7 +834,7 @@ function weekSay() {
   const off = () => { const b = $('.wq .spk'); if (b) b.classList.remove('on'); };
   stopSpeak(); if (busy || !WEEK || !self.VOICE) return off();
   if (btn) btn.classList.add('on');
-  VOICE.read({ w: WEEK.en, srcs: [{ k: '录音', url: 'audio-en/week-' + WEEK.from + '.m4a', pre: true }], tts: { text: WEEK.en, lang: st.settings.accent === 'uk' ? 'en-GB' : 'en-US', rate: .8 } }, 1, { ok: off, fail() { off(); toast('没放出声音，再点一次试试'); } });
+  VOICE.read({ w: WEEK.en, srcs: [{ k: '录音', url: 'audio-en/week-' + WEEK.from + '.m4a', pre: true, rate: RATE() }], tts: { text: WEEK.en, lang: st.settings.accent === 'uk' ? 'en-GB' : 'en-US', rate: RATE() } }, 1, { ok: off, fail() { off(); toast('没放出声音，再点一次试试'); } });
 }
 // 去英语句子、打字练习、语文听写、数学（各自单独一个页面，进度另外存）
 const yuwenLink = () => `<a class="card task ywl jz" href="juzi.html"><div class="ic">💬</div><div class="tx"><div class="t-title">英语句子 · 听写默写</div><div class="t-sub">3A ${uRange()} 主要句型和范文 · 也按艾宾浩斯复习</div></div><span class="ar">›</span></a>`
@@ -914,8 +962,10 @@ function vSettings() {
   h += `<div class="card">
     <div class="set"><span class="lb">孩子的名字</span><input type="text" data-c="name" value="${esc(s.name)}" placeholder="小朋友" maxlength="12"></div>
     <div class="set"><span class="lb">每天新词</span><div class="step"><button data-a="per" data-d="-1" aria-label="减少">−</button><b>${esc(s.perDay)}</b><button data-a="per" data-d="1" aria-label="增加">+</button></div><span class="ds">按现在的节奏，坚持一个月后每天大约要默 ${s.perDay * (off.length + 1)} 个词（新词 ${esc(s.perDay)} + 复习 ${s.perDay * off.length}）。觉得多就调小。</span></div>
-    <div class="set"><span class="lb" data-sndlog>发音</span><div class="row">${seg('accent', s.accent, [['uk', '英音'], ['us', '美音']])}<button class="btn sm" data-a="hear" data-w="apple">试听</button></div></div>
+    <div class="set"><span class="lb" data-sndlog>发音</span><div class="row">${seg('accent', s.accent, [['uk', '英音'], ['us', '美音']])}<button class="btn sm" data-a="hear" data-w="apple">试听</button></div><span class="ds">英音 / 美音只管自己加的词。</span></div>
+    <div class="set"><span class="lb">英文语速</span>${seg('speed', s.speed, [['slow', '慢'], ['normal', '正常']])}<span class="ds">背单词和英语句子都按这个速度读英文。</span></div>
     <div class="set"><span class="lb">默写方式</span>${seg('mode', s.mode, [['type', '屏幕上打字'], ['paper', '写在本子上']])}<span class="ds">打字：系统自动判对错。本子：系统报词，写完后对答案，家长或孩子自己批。</span></div>
+    <div class="set"><span class="lb">怎么出题</span>${seg('ask', s.ask, [['hear', '听英文'], ['hearzh', '听中文'], ['zh', '看中文']])}<span class="ds">听英文：只读英文，不给中文。听中文：只读中文意思，写出英文，写对了再读一遍英文。看中文：只给中文，不出声（实在想不起来可以点「听一遍」）。</span></div>
     <div class="set"><span class="lb">报词</span><div class="nrows"><div class="nrow">每个词读 ${nin('reps', nReps())} 遍</div><div class="nrow">读完隔 ${nin('gap', nGap())} 秒报下一个</div></div><span class="ds">读几遍填 1 到 10，同一个词两遍之间停 1 秒多。隔几秒填 0 到 120：写在本子上时，读完最后一遍开始数，到点自动报下一个，孩子来不及可以点「等一下」；填 0 就不自动，写好了自己点。屏幕上打字时只按「读几遍」来读。</span></div>
     <div class="set"><span class="lb">音效</span>${seg('sfx', s.sfx, [['true', '开'], ['false', '关']])}</div>
   </div>`;
@@ -1002,21 +1052,24 @@ async function begin(o) {
   const old = loadRun();
   if (old && !(await ask(`上次还有一组没做完（${runLabel(old)}）。不要那一组了，开始新的吗？`, '开始新的', '先不'))) return;
   clearRun();
-  S = Object.assign({ mode: st.settings.mode, li: 0, q: [], cur: 0, pi: 0, typed: '', shift: false, sub: 'ask', first: {}, retry: {}, marks: {}, timer: 0, day: today() }, o);
+  S = Object.assign({ mode: st.settings.mode, ask: st.settings.ask, li: 0, q: [], cur: 0, pi: 0, typed: '', shift: false, sub: 'ask', first: {}, retry: {}, marks: {}, timer: 0, day: today() }, o);
   openSes();
-  prep(S.items.map(x => phUrl(x.w)), () => { if (S.kind === 'new') showLearn(); else initTest(); });
+  prep(() => { if (S.kind === 'new') showLearn(); else initTest(); });
 }
 function resumeRun() {
   const o = loadRun(); if (!o) { render(); return toast('上次的记录找不到了'); }
-  S = Object.assign({ li: 0, q: [], cur: 0, pi: 0, sub: 'ask', first: {}, retry: {}, marks: {} }, o, { typed: '', shift: false, timer: 0 });
+  S = Object.assign({ ask: 'hear', li: 0, q: [], cur: 0, pi: 0, sub: 'ask', first: {}, retry: {}, marks: {} }, o, { typed: '', shift: false, timer: 0 });
   openSes();
-  prep(S.items.map(x => phUrl(x.w)), goOn);
+  prep(goOn);
 }
 function goOn() {
   if (S.phase === 'learn') return showLearn();
   if (S.phase === 'test') {
     if (S.sub === 'right') return nextQ();   // 这个词已经答对了，直接下一个
-    drawSes(); return speak(curItem().w, S.sub === 'ask' ? nReps() : 1);
+    drawSes();
+    if (S.sub !== 'ask') return speak(curItem().w);
+    if (qMode(curItem()) !== 'zh') sayQ(curItem(), nReps());
+    return;
   }
   drawSes();
   if (S.phase === 'paper') paperSay();
@@ -1049,6 +1102,10 @@ function startReview(gid) {
 function startErr() { begin({ kind: 'err', items: getTasks().err.map(id => ({ id, w: st.words[id].w, m: st.words[id].m })) }); }
 const typing = () => !!S && ((S.phase === 'learn' && S.mode === 'type') || (S.phase === 'test' && (S.sub === 'ask' || S.sub === 'copy')));
 const curItem = () => S.items[S.phase === 'paper' ? S.q[S.pi] : S.cur];
+// 这个词怎么出题：hear = 听英文，hearzh = 听中文，zh = 看中文。没有中文的词只能听英文
+const qMode = it => ((S.ask === 'zh' || S.ask === 'hearzh') && askOf(it).say ? S.ask : 'hear');
+// 出题时读的声音：听中文就读中文，别的都读英文
+const sayQ = (it, times, onDone, onFail) => speak(qMode(it) === 'hearzh' ? it : it.w, times, onDone, onFail);
 
 function showLearn() { S.phase = 'learn'; S.cur = S.li; S.typed = ''; S.shift = false; drawSes(); speak(curItem().w); }
 function learnNext() { S.li++; if (S.li >= S.items.length) { S.phase = 'ready'; drawSes(); } else showLearn(); }
@@ -1060,15 +1117,29 @@ function initTest() {
 function nextQ() {
   clearTimeout(S.timer);
   if (!S.q.length) return finish();
-  S.cur = S.q.shift(); S.typed = ''; S.shift = false; S.sub = 'ask';
-  drawSes(); speak(curItem().w, nReps());
+  S.cur = S.q.shift(); S.typed = ''; S.shift = false; S.sub = 'ask'; S.peek = false; S.twin = ''; S.mute = false;
+  drawSes();
+  if (qMode(curItem()) !== 'zh') sayQ(curItem(), nReps()); else stopSpeak();
+}
+// 「听中文」写对了：念一遍英文，真的念完了再出下一个
+function sayRight() {
+  clearTimeout(S.timer); const s = S, c = S.cur;
+  speak(curItem().w, 1, () => { if (S === s && S.phase === 'test' && S.sub === 'right' && S.cur === c) S.timer = setTimeout(nextQ, S.note ? 900 : 400); });
+}
+// 中文意思一样、写成了另一个词：不算错，说一声要写哪个
+function twinOf(it, typed) {
+  if (qMode(it) === 'hear') return '';
+  const q = askOf(it), me = { w: it.w, m: [it.m, q.m].join('；'), say: q.say, tip: q.tip };
+  const list = [...REC.values()].map(x => ({ w: x.w, m: x.m, say: ASK.prompt(ASKD, x).say })).concat(...PACKS.map(p => p.list), Object.values(st.words), st.queue);
+  const t = ASK.twin(me, typed, list); return t ? ASK.twinSay(me, t) : '';
 }
 function judge(ok, typed) {
   const it = S.items[S.cur];
   if (!(S.cur in S.first)) S.first[S.cur] = ok;
   if (ok) {
     S.sub = 'right'; S.note = key(typed) !== key(it.w) ? '注意大小写：' + it.w : '';
-    beep('ok'); drawSes(); S.timer = setTimeout(nextQ, S.note ? 1700 : 850);
+    beep('ok'); drawSes();
+    if (qMode(it) === 'hearzh') sayRight(); else S.timer = setTimeout(nextQ, S.note ? 1700 : 850);
   } else {
     S.sub = 'copy'; S.wrongTyped = typed; S.typed = ''; S.shift = false;
     beep('bad'); drawSes(); speak(it.w);
@@ -1084,6 +1155,8 @@ function confirmTyped() {
     return nextQ();
   }
   if (!a) return shake();
+  const tw = same ? '' : twinOf(it, a);
+  if (tw) { S.twin = tw; S.typed = ''; S.shift = false; drawSes(); return; }
   judge(same, a);
 }
 function press(k, phys) {
@@ -1130,13 +1203,16 @@ function finish() {
   S.phase = 'done'; drawSes(); beep('win');
   if (stars === 3) confetti();
 }
-/* 写在本子上：每个词读 N 遍；隔的秒数不是 0 时，读完开始倒数，到 0 自动报下一个。
+/* 写在本子上：每个词读 N 遍；隔的秒数不是 0 时，读完开始倒数，到 0 自动报下一个。看中文时不读，出题就开始倒数。
    「等一下」停住倒数；最后一个词不倒数（写完自己点「对答案」） */
 const autoOn = () => !!S && S.phase === 'paper' && nGap() > 0 && S.pi < S.q.length - 1;
 function stopAuto() { if (S) { clearInterval(S.cd); S.cd = 0; } }
 function paperSay(times) {
-  stopAuto(); S.cut = false; S.reading = true; paintAuto();
-  speak(curItem().w, times || nReps(), () => { if (!S || S.phase !== 'paper') return; S.reading = false; armAuto(); }, () => { if (S) { S.reading = false; stopAuto(); } });
+  stopAuto();
+  const it = curItem();
+  if (qMode(it) === 'zh' && !times) { stopSpeak(); S.cut = S.reading = S.mute = false; return armAuto(); }
+  S.cut = false; S.reading = true; paintAuto();
+  sayQ(it, times || nReps(), () => { if (!S || S.phase !== 'paper') return; S.reading = false; armAuto(); }, () => { if (S) { S.reading = false; stopAuto(); } });
 }
 function armAuto(left) {
   stopAuto();
@@ -1193,7 +1269,15 @@ function gFor(w, big) {
 const fline = (html, w, cls, big) => `<div class="fl ${cls}" style="--g:${gFor(w, big)}px"><span class="fl-r"><i></i></span><span class="fl-t">${html}</span></div>`;
 const wline = w => `<div class="fl" id="wl" style="--g:${gFor(w)}px"><span class="fl-r"><i></i></span><span class="fl-t" id="typed"></span><span class="caret"></span></div>`;
 // 默写时只给声音：不显示图片和中文，让孩子自己在脑子里过一遍意思
-const hearRow = () => `<div class="hear"><button class="spk lg" data-a="say" aria-label="再听一遍">${I.spk}</button><div class="zh dim">听声音，写单词</div></div>`;
+// 听中文：也只给声音，外加分清意思的小标签；没听清可以看一眼中文，不算错
+const tipTag = it => { const t = askOf(it).tip; return t ? `<div class="qtip">${esc(t)}</div>` : ''; };
+const hearRow = it => {
+  const zh = qMode(it) === 'hearzh';
+  return `<div class="hear${zh ? ' hz' : ''}"><button class="spk lg" data-a="say" aria-label="再听一遍">${I.spk}</button>${zh ? tipTag(it) : ''}<div class="zh dim">${zh ? '听中文，写英文' : '听声音，写单词'}</div>${!zh ? '' : S.peek ? `<div class="zh">${esc(askOf(it).say)}</div>` : '<button class="btn ghost sm" data-a="peek">看一眼中文</button>'}</div>`;
+};
+// 看中文：只给中文，不出声；实在想不起来可以听一遍英文
+const zhRow = it => `<div class="hear"><div class="zh">${esc(askOf(it).say)}</div>${tipTag(it)}<button class="btn sm" data-a="say">🔊 听一遍</button></div>`;
+const qRow = it => (qMode(it) === 'zh' ? zhRow(it) : hearRow(it));
 const askRow = (it, big) => `<div class="ask">${picHtml(it.w, big && innerHeight >= 700 ? 'l' : '')}${it.m ? `<div class="zh">${esc(it.m)}</div>` : '<div class="zh dim">听声音，写单词</div>'}<button class="spk" data-a="say" aria-label="再听一遍">${I.spk}</button></div>`;
 const topBar = (done, total, label) => `<div class="s-top"><button class="x" data-a="quit" aria-label="退出">✕</button><div class="bar"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></div><span class="cnt">${esc(label)}</span></div>`;
 function kbd(off) {
@@ -1226,24 +1310,24 @@ function sReady() {
 function sTest() {
   const it = curItem(), n = S.items.length, done = Object.keys(S.first).length;
   const again = S.sub === 'ask' && (S.cur in S.first);
-  let h = topBar(done, n, done + '/' + n) + `<div class="s-mid"><div class="tag ${S.kind}">${KIND[S.kind]}${again ? ' · 再试一次' : ''}</div>${S.sub === 'ask' ? hearRow() : askRow(it)}<div id="snd"></div>`;
+  let h = topBar(done, n, done + '/' + n) + `<div class="s-mid"><div class="tag ${S.kind}">${KIND[S.kind]}${again ? ' · 再试一次' : ''}</div>${S.sub === 'ask' ? qRow(it) : askRow(it)}<div id="snd"></div>`;
   if (S.sub === 'copy') {
     const d = S.wrongTyped ? diff(S.wrongTyped, it.w) : null;
     h += `<div class="fb bad">${d ? `你写的是 <span class="you">${d.you}</span>，正确的是` : '没关系，看看正确的写法'}</div>${fline(d ? d.ans : esc(it.w), it.w, 'model')}<div class="hint">照着写一遍，等会儿再考你</div>${wline(it.w)}`;
   } else if (S.sub === 'right') {
     h += `${fline(esc(it.w), it.w, 'ok')}<div class="fb good">✓ 写对啦！${S.note ? '<div class="hint">' + esc(S.note) + '</div>' : ''}</div>`;
   } else {
-    h += `${wline(it.w)}${PUNCT.test(it.w) ? '<div class="hint">这是一句话，标点不用打</div>' : ''}<div class="s-act"><button class="btn ghost sm" data-a="idk">不会写，看答案</button><button class="btn ghost sm" data-a="fixSnd">修复声音</button></div>`;
+    h += `${S.twin ? `<div class="qnote">${esc(S.twin)}</div>` : ''}${wline(it.w)}${PUNCT.test(it.w) ? '<div class="hint">这是一句话，标点不用打</div>' : ''}<div class="s-act"><button class="btn ghost sm" data-a="idk">不会写，看答案</button>${qMode(it) === 'zh' ? '' : '<button class="btn ghost sm" data-a="fixSnd">修复声音</button>'}</div>`;
   }
   return h + `</div>` + kbd(S.sub === 'right');
 }
 function sPaper() {
-  const n = S.q.length;
-  return topBar(S.pi, n, (S.pi + 1) + '/' + n) + `<div class="s-mid mid"><div class="tag ${S.kind}">${KIND[S.kind]} · 写在本子上</div><div class="num">第 ${esc(S.pi + 1)} 个</div>${hearRow()}<div class="hint">听清楚，把英文写在本子上，记得写序号<br><button class="btn ghost sm" data-a="fixSnd">修复声音</button></div><div id="snd"></div><div class="auto" id="auto"></div></div><div class="s-bot">${S.pi > 0 ? '<button class="btn" data-a="pprev">上一个</button>' : ''}<button class="btn pri big s-primary" data-a="pnext">${S.pi + 1 < n ? '写好了，下一个' : '全部写完，对答案'}</button></div>`;
+  const n = S.q.length, it = curItem(), k = qMode(it);
+  return topBar(S.pi, n, (S.pi + 1) + '/' + n) + `<div class="s-mid mid"><div class="tag ${S.kind}">${KIND[S.kind]} · 写在本子上</div><div class="num">第 ${esc(S.pi + 1)} 个</div>${qRow(it)}<div class="hint">${k === 'zh' ? '看中文' : k === 'hearzh' ? '听中文' : '听清楚'}，把英文写在本子上，记得写序号${k === 'zh' ? '' : '<br><button class="btn ghost sm" data-a="fixSnd">修复声音</button>'}</div><div id="snd"></div><div class="auto" id="auto"></div></div><div class="s-bot">${S.pi > 0 ? '<button class="btn" data-a="pprev">上一个</button>' : ''}<button class="btn pri big s-primary" data-a="pnext">${S.pi + 1 < n ? '写好了，下一个' : '全部写完，对答案'}</button></div>`;
 }
 function sCheck() {
   const n = S.q.length;
-  return topBar(n, n, '对答案') + `<div class="s-mid top"><h2 style="text-align:center">对答案</h2><p class="hint">一个一个对。写错的点一下，会变成红色。</p><div class="chk">` + S.q.map((idx, k) => { const it = S.items[idx], bad = !!S.marks[idx]; return `<button class="crow ${bad ? 'bad' : ''}" data-a="mark" data-i="${esc(idx)}"><span class="no">${k + 1}</span><span class="en">${esc(it.w)}</span><span class="zm">${esc(it.m)}</span><span class="res">${bad ? '✗ 错了' : '✓ 对'}</span></button>`; }).join('') + `</div></div><div class="s-bot"><button class="btn pri big s-primary" data-a="checked">批改完成</button></div>`;
+  return topBar(n, n, '对答案') + `<div class="s-mid top"><h2 style="text-align:center">对答案</h2><p class="hint">一个一个对。写错的点一下，会变成红色。${S.ask === 'hear' ? '' : '<br>写了意思一样的另一个词，不算错，不用点。'}</p><div class="chk">` + S.q.map((idx, k) => { const it = S.items[idx], bad = !!S.marks[idx]; return `<button class="crow ${bad ? 'bad' : ''}" data-a="mark" data-i="${esc(idx)}"><span class="no">${k + 1}</span><span class="tx"><span class="en">${esc(it.w)}</span><span class="zm">${esc(it.m)}</span></span><span class="res">${bad ? '✗ 错了' : '✓ 对'}</span></button>`; }).join('') + `</div></div><div class="s-bot"><button class="btn pri big s-primary" data-a="checked">批改完成</button></div>`;
 }
 function sDone() {
   const r = S.res, off = st.settings.intervals.length;
@@ -1265,9 +1349,20 @@ function drawSes() {
 const A = {
   tab(el) { view = el.dataset.v; render(true); },
   mode(el) { st.settings.mode = el.dataset.v; save(); render(); },
+  ask(el) { st.settings.ask = el.dataset.v; save(); render(); },
+  speed(el) { st.settings.speed = el.dataset.v; save(); render(); },
+  peek() { if (!S) return; S.peek = true; const el = $('#ses .hear'); if (el) el.outerHTML = hearRow(curItem()); },
+  rnext() { if (S && S.phase === 'test' && S.sub === 'right') nextQ(); },
   goNew() { startNew(); }, goRev(el) { startReview(el.dataset.id); }, goErr() { startErr(); },
-  say() { if (!S || S.phase === 'done') return; if (S.phase === 'paper') { if (S.mute) S.paused = false; paperSay(1); } else speak(curItem().w); },   // 本子上：再听一遍，倒数重新开始
-  fixSnd() { if (!S || !self.VOICE) return; VOICE.fix(); S.paused = false; if (S.phase === 'paper') paperSay(1); else speak(curItem().w); },   // 声音全部换新的，再读这个词；做到哪都不动
+  say() {
+    if (!S || S.phase === 'done') return;
+    S.spare = !!S.mute;
+    if (S.phase === 'paper') { if (S.mute) S.paused = false; paperSay(1); }
+    else if (S.phase === 'test' && S.sub === 'ask') sayQ(curItem());
+    else if (S.phase === 'test' && S.sub === 'right' && qMode(curItem()) === 'hearzh') sayRight();
+    else speak(curItem().w);
+  },   // 本子上：再听一遍，倒数重新开始
+  fixSnd() { if (!S || !self.VOICE) return; S.spare = !!S.mute; VOICE.fix(); S.paused = false; if (S.phase === 'paper') paperSay(1); else if (S.phase === 'test' && S.sub === 'ask') sayQ(curItem()); else speak(curItem().w); },   // 声音全部换新的，再读这个词；做到哪都不动
   prepGo() { const go = S && S.go; if (go) { S.go = null; go(); } },
   autoStop() { if (!S) return; S.paused = true; stopAuto(); paintAuto(); },
   autoGo() { if (!S) return; S.paused = false; if (S.cut) return paperSay(); armAuto(S.left > 0 ? S.left : 0); },
@@ -1280,8 +1375,8 @@ const A = {
   idk() { if (typing() && S.sub === 'ask') judge(false, ''); },
   lnext() { learnNext(); },
   startTest() { initTest(); },
-  pnext() { stopAuto(); S.paused = false; S.left = 0; S.pi++; if (S.pi >= S.q.length) { S.phase = 'check'; stopSpeak(); drawSes(); } else { drawSes(); paperSay(); } },
-  pprev() { if (S.pi > 0) { stopAuto(); S.paused = false; S.left = 0; S.pi--; drawSes(); paperSay(); } },
+  pnext() { stopAuto(); S.paused = false; S.left = 0; S.peek = false; S.pi++; if (S.pi >= S.q.length) { S.phase = 'check'; stopSpeak(); drawSes(); } else { drawSes(); paperSay(); } },
+  pprev() { if (S.pi > 0) { stopAuto(); S.paused = false; S.left = 0; S.peek = false; S.pi--; drawSes(); paperSay(); } },
   mark(el) { const i = el.dataset.i; S.marks[i] = !S.marks[i]; el.classList.toggle('bad', S.marks[i]); el.querySelector('.res').textContent = S.marks[i] ? '✗ 错了' : '✓ 对'; saveRun(); },
   checked() { S.items.forEach((_, i) => { S.first[i] = !S.marks[i]; }); finish(); },
   addWords() {
@@ -1463,12 +1558,13 @@ document.addEventListener('visibilitychange', () => {
     else if (self.VOICE && VOICE.lost()) { S.cut = true; S.reading = false; }   // 不自动报的：回来显示「再读一遍」
     S.load = false; paintSnd(); return;
   }
-  if (!S) render();
+  if (!S) { render(); loadRecs(); }   // 从别的 App 回来：看看有没有换新录音；正在默写就不换
 });
 
 render();
 loadWeek();
-loadGuina();
+learnWords();
+READY = Promise.all([loadGuina(), loadAsk(), loadRecs()]).then(() => { ready = true; });
 })();
 </script>
 </body>

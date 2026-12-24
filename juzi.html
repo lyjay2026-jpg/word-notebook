@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="031466e6">
+<meta name="ver" content="89b09181">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -214,6 +214,7 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 .spk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .spk.lg{width:88px;height:88px} .spk.lg svg{width:40px;height:40px}
 .hear{display:flex;flex-direction:column;align-items:center;gap:10px}
+.qtip{font-size:16px;font-weight:700;background:var(--warm);border:2px solid var(--ink);border-radius:99px;padding:2px 14px}
 .nm{font-size:15px;color:var(--muted);text-align:center} .nm b{font-family:var(--en);color:var(--ink);font-size:19px;font-weight:400;margin:0 3px}
 .itip{align-self:center;font-size:14px;background:var(--warm);border-radius:10px;padding:5px 12px;text-align:center}
 .num{font-family:var(--round);font-size:40px;font-weight:700;line-height:1.1}
@@ -302,10 +303,10 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 <div id="toast" hidden></div>
 
 <script src="js/fresh.js?v=35dfe996"></script>
-<script src="js/juzi-core.js?v=bcf0170c"></script>
+<script src="js/juzi-core.js?v=cbc7dc23"></script>
 <script src="js/cheer.js?v=0954f254"></script>
 <script src="js/sound.js?v=00484c7d"></script>
-<script src="js/voice.js?v=28bbb680"></script>
+<script src="js/voice.js?v=c38e8967"></script>
 <script>
 (() => {
 'use strict';
@@ -484,9 +485,11 @@ function streak() {
 /* ================= 朗读：课本句子用提前做好的音频（audio-en/），放不出来或自己加的句子用设备自带朗读 =================
    怎么放、怎么算读完、没声音怎么修，都在 js/voice.js；这里只管每句用哪段录音。 */
 const recUrl = (it, zh) => (it && it.sid ? (zh ? JZ.zhAudioFile(it.sid) : JZ.audioFile(it.sid)) : '');
+// 英文语速在「单词小本」的设置里选，这里每次读的时候看一眼：慢 = 0.8 倍
+const RATE = () => { try { return JSON.parse(localStorage.getItem('danci-xiaoben-v1')).settings.speed === 'normal' ? 1 : .8; } catch (e) { return .8; } };
 function sayItem(it, zh) {
-  const text = zh ? it.m : (X(it).say || it.w), url = recUrl(it, zh);
-  return { w: text, srcs: url ? [{ k: zh ? '录音（中文）' : '录音', url, pre: true }] : [], tts: { text, lang: zh ? 'zh-CN' : 'en-US', rate: zh ? .9 : .8 }, rep: 1800 };
+  const text = zh ? it.m : (X(it).say || it.w), url = recUrl(it, zh), rate = zh ? 1 : RATE();
+  return { w: text, srcs: url ? [{ k: zh ? '录音（中文）' : '录音', url, pre: true, rate }] : [], tts: { text, lang: zh ? 'zh-CN' : 'en-US', rate: zh ? .9 : rate }, rep: 1800 };
 }
 function stopSpeak() { if (self.VOICE) VOICE.stop(); }
 // 读 times 遍（默认 1 遍）；每一遍都真的出声了才调 onDone。没声音就停住（S.mute），显示「再读一遍」。zh = 读中文意思（「听中文」）
@@ -986,7 +989,8 @@ const sline = (html, w, cls) => `<div class="sl sz${szOf(w)} ${cls || ''}">${htm
 const wline = w => `<div class="sl sz${szOf(w)}" id="wl"><span id="typed"></span><span class="caret"></span></div>`;
 const namesRow = it => { const n = JZ.namesIn(it.w); return n.length ? `<div class="nm">句子里的拼音：${n.map(x => `<b>${esc(x)}</b>`).join('、')}</div>` : ''; };
 // 听英文 / 听中文：只给声音（和人名的拼法），让孩子自己在脑子里过一遍
-const hearRow = it => `<div class="hear"><button class="spk lg" data-a="say" aria-label="再听一遍">${I.spk}</button><div class="zh dim">${qMode(it) === 'hearzh' ? '听中文，写英文句子' : '听句子，写下来'}</div>${namesRow(it)}</div>`;
+// 「他」「她」听起来一样，听中文时加个小标签（句子表里的 who）
+const hearRow = it => `<div class="hear"><button class="spk lg" data-a="say" aria-label="再听一遍">${I.spk}</button>${qMode(it) === 'hearzh' && X(it).who ? `<div class="qtip">${esc(X(it).who)}</div>` : ''}<div class="zh dim">${qMode(it) === 'hearzh' ? '听中文，写英文句子' : '听句子，写下来'}</div>${namesRow(it)}</div>`;
 // 看中文默写：只给中文；实在想不起来可以听一遍
 const zhRow = it => `<div class="hear"><div class="zs big">${esc(it.m)}</div><button class="btn sm" data-a="say">🔊 听一遍</button></div>`;
 const qRow = it => qMode(it) === 'zh' ? zhRow(it) : hearRow(it);

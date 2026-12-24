@@ -26,12 +26,36 @@
 | `file` | 文件名，不带目录。每个字的编码用 `-` 连起来，加 `.m4a`（`js/yuwen-core.js` 的 `audioFile`） |
 | `hash` | 文件内容的 SHA-256，取前 8 位，小写 |
 
+## 背单词的录音（`audio-en/manifest.json`）
+
+背单词页的 340 个词，英文、中文各一个录音，也照这个办法带哈希。格式一样，只是分成两栏：
+
+```json
+{
+  "v": 1,
+  "en": {
+    "read": {"file":"w-read.m4a","hash":"0a1b2c3d"},
+    "a new start": {"file":"p1-1.m4a","hash":"0a1b2c3d"}
+  },
+  "zh": {
+    "read": {"file":"w-read.m4a","hash":"0a1b2c3d"}
+  }
+}
+```
+
+| 字段 | 是什么 |
+| --- | --- |
+| `en` | 英文录音，在 `audio-en/`。课本单词和拓展词是 `w-<词>.m4a`（`js/ask-core.js` 的 `file`：小写，字母数字以外的都换成 `-`），短语还是 `p<单元>-<第几条>.m4a` |
+| `zh` | 中文录音（「听中文」念的那句），在 `audio-zh/`，都是 `w-<词>.m4a` |
+
+键是小写的英文。清单一样由 `npm run audio:manifest` 生成，网页一样用 `{ cache: 'no-cache' }` 拿，正在默写时不换，拿不到就按文件名放。英语句子（`1-3.m4a` 这些）还没有带哈希，要换录音时先把它们也加进来。
+
 ## 换录音的步骤（Codex 也照这个做）
 
-1. 生成录音，放进 `audio/`，文件名规则不变。真人录音照旧用 `npm run voice:record` 放进 `audio-override/`。
-2. 跑 `npm run audio:manifest`。清单由它生成，**不要手写**。少了哪个词的录音，它会报错停下。
+1. 生成录音，放进 `audio/`（背单词的放 `audio-en/`、`audio-zh/`），文件名规则不变。真人录音照旧用 `npm run voice:record` 放进 `audio-override/`。
+2. 跑 `npm run audio:manifest`。两张清单都由它生成，**不要手写**。少了哪个词的录音，它会报错停下。
 3. 跑 `npm test`。录音和清单对不上会报错。
-4. 录音和 `audio/manifest.json` 一起提交。
+4. 录音和清单（`audio/manifest.json`、`audio-en/manifest.json`）一起提交。
 
 两个分支都改了清单、合并时冲突：不用手工挑，合并完录音再跑一次 `npm run audio:manifest`。
 
