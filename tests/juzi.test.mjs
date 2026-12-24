@@ -120,7 +120,7 @@ test('背单词页：首页有英语句子的入口，备份时把句子进度�
   assert.ok(html.includes('href="yuwen.html"') && html.includes('href="shuxue.html"'));
   assert.ok(html.includes("const JKEY = 'juzi-v1'"));
   assert.ok(html.includes('juzi: juziData()'));
-  assert.ok(html.includes('localStorage.setItem(JKEY, JSON.stringify(raw.juzi))'));
+  assert.ok(html.includes("['juzi', JKEY]") && html.includes('Progress.restore(localStorage, changes)'));
   assert.ok(html.includes("const KEY = 'danci-xiaoben-v1'"));
   const code = html.match(/<script>\n([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(() => new Function(code));

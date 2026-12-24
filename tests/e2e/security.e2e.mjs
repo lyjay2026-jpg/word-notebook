@@ -124,7 +124,9 @@ test('备份：下载真实文件，在另一个浏览器上下文中导入并�
   const p = await pageFor(t, 'index.html');
   await p.locator('[data-a="addBook"]').tap();
   await tab(p, 'settings');
-  const other = { 'danci-xiaoben-v1-pics': { apple: '🍎' }, 'juzi-v1': { v: 1, stars: 7 }, 'shuxue-v1': { v: 1, stars: 8 }, 'yuwen-tingxie-v1': { v: 1, stars: 9 } };
+  const other = { 'danci-xiaoben-v1-pics': { apple: '🍎' }, 'juzi-v1': { v: 1, stars: 7, seq: 1, settings: {}, queue: [], groups: [], sents: {}, days: {} },
+  'shuxue-v1': { v: 1, stars: 8, settings: {}, lab: { l: 6, w: 4 }, log: [], seed: 0 },
+  'yuwen-tingxie-v1': { v: 1, stars: 9, settings: {}, sel: ['1'], err: { 山坡: { n: 1, ok: 1, okAt: '2026-12-16', at: '2026-12-15', l: '1' } }, log: [] } };
   await p.evaluate(data => { for (const [k,v] of Object.entries(data)) localStorage.setItem(k, JSON.stringify(v)); }, other);
   await p.reload();
   await tab(p, 'settings');

@@ -160,7 +160,7 @@ test('星星：全对 3 颗，错得不超过五分之一 2 颗，其余 1 颗',
 test('背单词的备份会带上语文听写的进度', () => {
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   assert.match(html, /yuwen: yuwenData\(\)/);
-  assert.match(html, /localStorage\.setItem\(YKEY/);
+  assert.ok(html.includes("['yuwen', YKEY]") && html.includes('Progress.restore(localStorage, changes)'));
   assert.match(html, /const YKEY = 'yuwen-tingxie-v1'/);
   const yw = readFileSync(join(root, 'yuwen.html'), 'utf8');
   assert.match(yw, /const KEY = 'yuwen-tingxie-v1'/);

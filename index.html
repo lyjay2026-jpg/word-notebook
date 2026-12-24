@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="01262470">
+<meta name="ver" content="902ff9ae">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -338,6 +338,7 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 <input type="file" id="picfile" accept="image/*" hidden>
 
 <script src="js/fresh.js?v=35dfe996"></script>
+<script src="js/progress.js?v=96b1c73c"></script>
 <script src="js/cheer.js?v=0954f254"></script>
 <script src="js/sound.js?v=00484c7d"></script>
 <script src="js/voice.js?v=28bbb680"></script>
@@ -525,10 +526,6 @@ function shuxueData() { try { return JSON.parse(localStorage.getItem(SKEY)) || n
    计算页读到格式不对的进度会停掉保存，所以导入前按它的 load() 同样查一遍，不对就不写，留着原来的 */
 const CKEY = 'jisuan-v1';
 function jisuanData() { try { return JSON.parse(localStorage.getItem(CKEY)) || null; } catch (e) { return null; } }
-function jisuanOk(d) {
-  if (!d || d.v !== 1 || !d.reviews || typeof d.reviews !== 'object') return false;
-  const y = d.day; return !y || !!(Array.isArray(y.qs) && y.qs.length === 12 && y.qs[y.i] && Array.isArray(y.values));
-}
 /* 英语句子（juzi.html）的进度：一样只管备份 */
 const JKEY = 'juzi-v1';
 function juziData() { try { return JSON.parse(localStorage.getItem(JKEY)) || null; } catch (e) { return null; } }
@@ -536,11 +533,6 @@ function juziData() { try { return JSON.parse(localStorage.getItem(JKEY)) || nul
    打字页读到格式不对的也会停掉保存，所以导入前按 js/dazi-core.js 的 valid() 同样查一遍 */
 const DKEY = 'dazi-v1';
 function daziData() { try { return JSON.parse(localStorage.getItem(DKEY)) || null; } catch (e) { return null; } }
-function daziOk(d) {
-  const o = x => !!x && typeof x === 'object' && !Array.isArray(x);
-  return o(d) && d.v === 1 && o(d.best) && Object.values(d.best).every(o) && (d.settings === undefined || o(d.settings)) && Array.isArray(d.arts)
-    && d.arts.every(a => o(a) && /^my-\d+$/.test(a.id) && typeof a.title === 'string' && typeof a.text === 'string' && (a.lang === 'en' || (a.lang === 'zh' && typeof a.pinyin === 'string')));
-}
 function picOf(w) { const k = w.toLowerCase(), c = pics[k]; return c === '-' ? '' : (c || EMO[k] || ''); }
 function picHtml(w, cls) {
   const p = picOf(w); if (!p) return '';
@@ -1433,19 +1425,25 @@ document.addEventListener('keydown', e => {
 });
 $('#file').addEventListener('change', e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 16 * 1024 * 1024) return toast('备份太大了，原来的进度没变');
   const rd = new FileReader();
   rd.onload = async () => {
     try {
-      const raw = JSON.parse(rd.result), d = raw && raw.st ? raw.st : raw;
-      if (!d || !Array.isArray(d.groups) || !Array.isArray(d.queue) || typeof d.words !== 'object') throw 0;
-      if (!(await ask('用备份里的内容替换现在的全部数据？', '替换', '不了', true))) return;
-      st = adopt(d); pics = (raw.st && raw.pics && typeof raw.pics === 'object') ? raw.pics : {}; save(); savePics();
-      // 新备份里带着语文听写的进度；以前的备份没有这一项，就不动现在的语文进度
-      if (raw.yuwen && typeof raw.yuwen === 'object') { try { localStorage.setItem(YKEY, JSON.stringify(raw.yuwen)); } catch (e2) {} }
-      if (raw.shuxue && typeof raw.shuxue === 'object') { try { localStorage.setItem(SKEY, JSON.stringify(raw.shuxue)); } catch (e2) {} }
-      if (jisuanOk(raw.jisuan)) { try { localStorage.setItem(CKEY, JSON.stringify(raw.jisuan)); } catch (e2) {} }
-      if (raw.juzi && typeof raw.juzi === 'object') { try { localStorage.setItem(JKEY, JSON.stringify(raw.juzi)); } catch (e2) {} }
-      if (daziOk(raw.dazi)) { try { localStorage.setItem(DKEY, JSON.stringify(raw.dazi)); } catch (e2) {} }
+      const raw = JSON.parse(rd.result);
+      if (!Progress.safe(raw) || (raw.app !== undefined && raw.app !== 'danci-xiaoben')) throw 0;
+      const data = raw.st === undefined ? { st: raw } : raw;
+      const changes = [];
+      for (const [field, key] of [['st', KEY], ['pics', PKEY], ['yuwen', YKEY], ['shuxue', SKEY], ['jisuan', CKEY], ['juzi', JKEY], ['dazi', DKEY]]) {
+        const value = data[field];
+        // 旧备份没有这一科，或者导出时还没练过（null），都保留本机进度。
+        if (field !== 'st' && (value === undefined || (field !== 'pics' && value === null))) continue;
+        if (!Progress.valid(field, value)) throw 0;
+        changes.push({ key, field, value: JSON.stringify(value), old: localStorage.getItem(key) });
+      }
+      if (!(await ask('用备份里的内容替换现在的进度？', '替换', '不了', true))) return;
+      Progress.restore(localStorage, changes);
+      st = adopt(data.st);
+      if (data.pics) pics = data.pics;
       render(true); toast('已恢复备份');
     } catch (err) { toast('这个文件不是单词小本的备份'); }
   };

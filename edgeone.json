@@ -5,7 +5,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-epiNVTNDsxhhlsMELn0gncluDUC0FhEnSRRPc/SoLX4=' 'sha256-On7Rj+CTYkNaxCdONBN4N8DjLoVOW+P7JAXzktUuhGQ=' 'sha256-5liNRSauAbsoWhlXCM2EH1QeH3fr/Q6KK00N6PuuIW8=' 'sha256-bd8B60E3MPtKh6nbH/j8GxwHfLNMlkdq/gWeYGbihb0=' 'sha256-WkOs28kNXOFqFl+gpIsFGUbIJehy2olY3gulL7LgJOY=' 'sha256-4QbGUut7Uk/0HZglQmwqigbytnGjaaand6ukcbQibbg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob: https://dict.youdao.com; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-CaLoETc+v9UIg9xHtNf0nb896iEAOKBfbqBHkjO3fYE=' 'sha256-On7Rj+CTYkNaxCdONBN4N8DjLoVOW+P7JAXzktUuhGQ=' 'sha256-5liNRSauAbsoWhlXCM2EH1QeH3fr/Q6KK00N6PuuIW8=' 'sha256-bd8B60E3MPtKh6nbH/j8GxwHfLNMlkdq/gWeYGbihb0=' 'sha256-WkOs28kNXOFqFl+gpIsFGUbIJehy2olY3gulL7LgJOY=' 'sha256-4QbGUut7Uk/0HZglQmwqigbytnGjaaand6ukcbQibbg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob: https://dict.youdao.com; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'"
         },
         {
           "key": "X-Content-Type-Options",
