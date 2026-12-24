@@ -6,10 +6,10 @@
   'use strict';
 
   /* ---------- 句子表 ----------
-     文件：{ units: [{ u: 1, name, sents: [{ en, zh, core?, alt?, tip?, say? }], essay: [...] }] }
+     文件：{ units: [{ u: 1, name, sents: [{ en, zh, core?, alt?, tip?, say?, who? }], essay: [...] }] }
      每句一个编号：1-3 = Unit 1 主要句型第 3 句，1-f2 = Unit 1 范文第 2 句。朗读音频按编号起名。 */
   const uLabel = (u, essay) => 'Unit ' + u + (essay ? ' 范文' : '');
-  const item = (U, s, id, essay) => ({ sid: id, w: s.en, m: s.zh, u: uLabel(U.u, essay), core: !!s.core, alt: s.alt || [], tip: s.tip || '', say: s.say || '' });
+  const item = (U, s, id, essay) => ({ sid: id, w: s.en, m: s.zh, u: uLabel(U.u, essay), core: !!s.core, alt: s.alt || [], tip: s.tip || '', say: s.say || '', who: s.who || '' });
   // 按单元分好的几块：Unit 1、Unit 1 范文、Unit 2……
   function sections(data) {
     const out = [];

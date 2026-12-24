@@ -59,7 +59,7 @@ const idea = (more = {}) => ({ id: randomUUID(), type: 'idea', module: KINDS.mod
 test('首页：收集箱在最后一张，副标题是「加课文 · 提意见」；这台设备没交过东西就不去问服务器，也没有红点', async () => {
   const at = site.net.log.length, p = await open(browser, site.url, { 'shouji-key-v1': FAMILY });
   const cards = await p.locator('a.ywl').evaluateAll(a => a.map(x => x.getAttribute('href')));
-  assert.deepEqual(cards, ['juzi.html', 'dazi.html', 'yuwen.html', 'jisuan.html', 'shuxue.html', 'shouji.html'], '入口一个不少，收集箱在最后');
+  assert.deepEqual(cards, ['juzi.html', 'juxing.html', 'dazi.html', 'yuwen.html', 'jisuan.html', 'shuxue.html', 'shouji.html'], '入口一个不少，收集箱在最后');
   assert.equal(await p.text('.sj .tx'), '收集箱 加课文 · 提意见'); assert.equal(await p.locator('.sj .dot').count(), 0);
   await p.waitForTimeout(400); assert.ok(!site.net.log.slice(at).some(u => u.startsWith('api/')), '存着以前的口令也不去问'); assert.ok(site.net.log.length > at); assert.deepEqual(p.errs, []);
   await p.context().close();

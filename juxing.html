@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="ver" content="c72c8331">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="英语句型">
+<meta name="theme-color" content="#FFF7E8">
+<title>英语句型</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F9D57'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='700' text-anchor='middle' fill='%23fff' font-family='Arial'%3E%3F%3C/text%3E%3C/svg%3E">
+<!--
+  英语句型：改成一般疑问句、对划线部分提问、同义句。每天 6 题，错题第 1、2、4、7 天再出。
+  题库在 data/english-3a-juxing.json，加单元只改它；出题、判对错、错题排期在 js/juxing-core.js。
+  进度存在这台设备的浏览器里（juxing-v1），「单词小本」导出备份时一起带上。
+-->
+<style>
+:root{
+  --paper:#FFF7E8; --card:#fff; --ink:#23304A; --muted:#6B7489; --soft:#EFE6D3;
+  --line:#8FC1EC; --base:#F08C8C;
+  --pri:#FF9A4D; --warm:#FFE9C7; --ok:#1F9D57; --okbg:#DFF5E8; --bad:#D63A40; --badbg:#FFE4E2; --star:#FFC83D; --sky:#E1F1FF;
+  --zh:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --round:"Yuanti SC","YouYuan",var(--zh);
+  --en:"Chalkboard SE","Comic Sans MS","Comic Neue","Andika","Century Gothic",ui-rounded,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--zh);color:var(--ink);background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+body.in-ses{overflow:hidden}
+button{font-family:inherit;color:inherit;touch-action:manipulation}
+h1,h2,h3{font-family:var(--round);margin:0}
+p{margin:0}
+
+/* ---------- 页面骨架 ---------- */
+#app{max-width:720px;margin:0 auto;padding:18px 16px calc(32px + env(safe-area-inset-bottom))}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.back{display:inline-block;font-size:14px;font-weight:700;color:var(--muted);text-decoration:none;padding:2px 0 4px}
+.hi{font-family:var(--round);font-size:25px;font-weight:700;line-height:1.25}
+.dt{color:var(--muted);font-size:14px;margin-top:2px}
+.chips{display:flex;gap:6px;flex-shrink:0}
+.chip{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.pg{font-size:25px;margin-bottom:6px}
+.pg small{font-size:14px;color:var(--muted);font-weight:500;margin-left:6px}
+.lead{color:var(--muted);font-size:14.5px;margin-bottom:14px}
+.sec{font-family:var(--round);font-size:15px;font-weight:700;color:var(--muted);margin:24px 2px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;box-shadow:0 4px 0 var(--ink);margin-bottom:16px}
+.card h3{font-size:18px;margin-bottom:6px}
+.tip{font-size:13.5px;color:var(--muted)}
+.m{color:var(--muted);font-weight:400}
+.late{color:var(--bad);font-weight:700}
+.warn{background:var(--badbg);border:2px solid var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+
+.btn{font-family:var(--round);font-size:17px;font-weight:700;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:10px 18px;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .06s,box-shadow .06s;white-space:nowrap}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--pri)}
+.btn.big{font-size:19px;padding:13px 22px;flex:1}
+.btn.sm{font-size:14px;padding:5px 12px;border-radius:10px;box-shadow:0 3px 0 var(--ink)}
+.btn.ghost{box-shadow:none;border-color:transparent;background:none;color:var(--muted);text-decoration:underline;font-weight:500}
+.btn.ghost:active{transform:none}
+.btn.danger{color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--pri)}
+.modebar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.modebar span{font-size:14px;color:var(--muted);font-weight:600;min-width:4.5em}
+.modebar+.rh{margin-top:4px}
+
+/* ---------- 今天的任务 ---------- */
+.task{display:flex;align-items:center;gap:12px}
+.card.resume{background:#FFFBEB;border-color:var(--pri)} .resume .ic{background:var(--warm)}
+.task .ic{width:48px;height:48px;border-radius:13px;border:2px solid var(--ink);display:grid;place-items:center;font-size:23px;flex-shrink:0}
+.task.rev .ic{background:var(--sky)} .task.err .ic{background:var(--badbg)} .task.new .ic{background:var(--warm)}
+.task .tx{flex:1;min-width:0}
+.t-title{font-family:var(--round);font-weight:700;font-size:17px;line-height:1.3}
+.t-sub{font-size:13.5px;color:var(--muted);margin-top:2px}
+.t-words{font-family:var(--en);font-size:14px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task.done{box-shadow:none;border-style:dashed;background:rgba(255,255,255,.55);padding:11px 16px;margin-bottom:10px}
+.task.done .ic{width:36px;height:36px;font-size:17px;background:var(--okbg);color:var(--ok);font-weight:700}
+.task.done .t-title{font-size:15.5px}
+.allok{text-align:center;background:var(--okbg)}
+.allok .emo{font-size:44px;line-height:1.1}
+.allok h2{font-size:21px;margin:4px 0}
+.next{font-size:14.5px;color:var(--muted);text-align:center;margin-top:6px}
+.ob{text-align:center}
+.ob .emo,.mid .emo{font-size:52px;line-height:1.1}
+.ob h2{margin:6px 0 10px;font-size:22px}
+.ob ol{text-align:left;padding-left:22px;margin:0 0 16px;font-size:15.5px}
+.ob li{margin-bottom:8px}
+
+/* ---------- 默写 / 学习界面 ---------- */
+#ses{position:fixed;inset:0;z-index:20;background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;display:flex;justify-content:center;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+.s-wrap{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.s-top{display:flex;align-items:center;gap:10px}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:17px;line-height:1;cursor:pointer;flex-shrink:0;padding:0}
+.bar{flex:1;height:16px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.cnt{font-weight:700;font-size:14.5px;min-width:44px;text-align:right}
+.s-mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px;overflow-y:auto;padding:10px 2px}
+.s-mid.mid{align-items:center;text-align:center}
+.s-mid.top{justify-content:flex-start}
+.s-bot{display:flex;gap:10px;padding-top:8px}
+.tag{align-self:center;font-size:13px;font-weight:700;background:var(--sky);border:2px solid var(--ink);border-radius:99px;padding:1px 12px}
+.tag.new{background:var(--warm)} .tag.err{background:var(--badbg)}
+.qtip{font-size:16px;font-weight:700;background:var(--warm);border:2px solid var(--ink);border-radius:99px;padding:2px 14px}
+.itip{align-self:center;font-size:14px;background:var(--warm);border-radius:10px;padding:5px 12px;text-align:center}
+.num{font-family:var(--round);font-size:40px;font-weight:700;line-height:1.1}
+.hint{text-align:center;font-size:14.5px;color:var(--muted)}
+.fb{text-align:center;font-size:16px;font-weight:700}
+.fb.good{color:var(--ok);font-size:19px} .fb.bad{color:var(--bad)}
+.you{font-family:var(--en);font-size:18px;color:var(--ink);font-weight:400} .you s{color:var(--bad)}
+.s-act{text-align:center}
+
+/* 句子写在横线上，长了自动换行 */
+.sl{--fs:28px;--lh:50px;font-family:var(--en);font-size:var(--fs);line-height:var(--lh);padding:4px 14px 8px;min-height:calc(var(--lh) + 14px);
+  background:#fff repeating-linear-gradient(to bottom,transparent 0 calc(var(--lh) - 13px),var(--line) calc(var(--lh) - 13px) calc(var(--lh) - 11px),transparent calc(var(--lh) - 11px) var(--lh)) 0 4px;
+  border:2px solid var(--ink);border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;flex-shrink:0}
+.sl.sz2{--fs:24px;--lh:44px} .sl.sz3{--fs:20px;--lh:38px}
+.sl.model{background-color:#FFFBEB} .sl.model b{font-weight:400;color:var(--bad);background:var(--badbg);border-radius:4px}
+.sl.ok{border-color:var(--ok);color:var(--ok);background-color:var(--okbg)}
+.sl .caret{display:inline-block;width:3px;height:1.05em;background:var(--pri);border-radius:2px;vertical-align:-.15em;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.shake{animation:shake .32s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+/* 自带键盘：不弹系统键盘，就不会有联想词提示拼写 */
+.kb{display:flex;flex-direction:column;gap:7px;padding-top:8px}
+.kb.off{opacity:.45;pointer-events:none}
+.kr{display:flex;justify-content:center;gap:5px}
+.kr.r2{padding:0 5%}
+.k{flex:1;min-width:0;height:46px;border:2px solid var(--ink);border-radius:9px;background:#fff;box-shadow:0 3px 0 var(--ink);font-family:var(--en);font-size:22px;padding:0;cursor:pointer}
+.k.down{transform:translateY(2px);box-shadow:0 1px 0 var(--ink);background:var(--warm)}
+.k-fn{flex:1.5;background:var(--soft);font-family:var(--zh);font-size:19px}
+.k-sp{flex:5;font-family:var(--zh);font-size:15px;color:var(--muted)}
+.k-ok{flex:3.2;background:var(--pri);font-family:var(--round);font-size:18px;font-weight:700}
+.k-sm{flex:1.3}
+.kb.up .k-l{text-transform:uppercase} .kb.up [data-k=shift]{background:var(--star)}
+
+/* 本子上默写的批改 */
+.chk{display:flex;flex-direction:column;gap:7px}
+.crow{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:12px;background:var(--okbg);padding:9px 12px;font-size:15px;cursor:pointer;text-align:left;width:100%}
+.crow.bad{background:var(--badbg)}
+.crow .no{width:22px;color:var(--muted);font-weight:700;flex-shrink:0}
+.crow .tx{flex:1;min-width:0}
+.crow .en{display:block;font-family:var(--en);font-size:17px;line-height:1.4}
+.crow .zm{display:block;color:var(--muted);font-size:13px}
+.crow .res{font-weight:700;color:var(--ok);white-space:nowrap} .crow.bad .res{color:var(--bad)}
+
+/* 结果页 */
+.stars{font-size:54px;line-height:1.1;letter-spacing:6px}
+.stars span{display:inline-block;animation:pop .45s backwards}
+.stars span:nth-child(2){animation-delay:.18s} .stars span:nth-child(3){animation-delay:.36s}
+.stars .no{filter:grayscale(1);opacity:.28}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}}
+.res-h{font-size:26px;margin-top:6px}
+.cheer{font-family:var(--round);font-size:18px;font-weight:700;color:var(--ok);margin:4px 0 2px;line-height:1.4;text-align:center}
+.res-p{font-size:17px}
+.cf{position:fixed;top:-24px;width:10px;height:14px;z-index:30;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-size:14.5px;z-index:40;max-width:86vw;text-align:center}
+
+/* ---------- 句型题 ---------- */
+.units button{min-width:44px;min-height:44px;padding:8px 6px}
+.card h3+.units,.card h3+.seg{margin-top:4px}
+.extra{display:flex;gap:10px;flex-wrap:wrap}
+.extra .btn{flex:1 1 200px;font-size:16px;padding:12px 10px}
+.t-sub b{color:var(--bad)}
+.q{font-family:var(--en);font-size:32px;line-height:1.45;text-align:center;overflow-wrap:anywhere}
+.q.sz2{font-size:28px} .q.sz3{font-size:24px}
+.q u{text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:3px;text-underline-offset:6px}
+.qz{font-size:16px;color:var(--muted);text-align:center}
+.qrow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px}
+.qm{color:var(--pri);font-weight:700;-webkit-text-stroke:.6px var(--pri)}
+.tag.yn{background:var(--sky)} .tag.wh{background:var(--warm)} .tag.same{background:var(--okbg)}
+.itip.big{font-size:16.5px;line-height:1.5;padding:7px 14px} .itip b{color:var(--bad)}
+.s-act{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px}
+.sl.model b{font-weight:700}
+.crow .qs{display:block;color:var(--muted);font-family:var(--en);font-size:14px} .crow .qs u{text-decoration-color:var(--bad);text-underline-offset:3px}
+.crow .alt{display:block;color:var(--muted);font-family:var(--en);font-size:14px}
+.crow .how2{display:none;font-size:14px;margin-top:3px} .crow.bad .how2{display:block}
+
+/* 方法卡 */
+.mc{width:100%;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:18px 14px}
+.mc h2{font-size:22px;margin-bottom:10px}
+.mc .from{font-family:var(--en);font-size:19px;color:var(--muted)} .mc .from u{text-decoration-color:var(--bad);text-underline-offset:4px}
+.wds{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 9px;min-height:64px;align-items:center;margin:14px 0 10px}
+.wd{font-family:var(--en);font-size:29px;line-height:1.3;border-radius:10px;padding:3px 5px;border:2px solid transparent;background:none;color:inherit}
+.wd.ul{text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:3px;text-underline-offset:6px}
+.wd.hot{background:var(--star);border-color:var(--ink);animation:hop .5s .15s} .wd.hot .qm{color:var(--ink);-webkit-text-stroke:0}
+.btn:disabled{opacity:.4;cursor:default}
+.wd.tap{border-color:var(--ink);background:#fff;box-shadow:0 3px 0 var(--ink);padding:5px 12px;cursor:pointer;min-height:48px}
+.wd.tap.no{background:var(--badbg);animation:shake .32s} .wd.tap.yes{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.wd.pun{margin-left:-7px}
+@keyframes hop{0%,100%{translate:0 0}40%{translate:0 -9px}}
+.mc .say2{font-size:18px;font-weight:700;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:8px} .dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:#fff} .dots i.on{background:var(--pri)}
+@media (max-height:800px){ .s-mid{gap:7px;padding:6px 2px} .itip.big{font-size:15.5px;padding:5px 12px} .q{font-size:29px} .q.sz2{font-size:26px} .q.sz3{font-size:22px} }
+@media (max-width:480px){ .q{font-size:27px} .q.sz2{font-size:24px} .q.sz3{font-size:21px} .wd{font-size:24px} .units button{min-width:34px;padding:8px 2px} .units{display:flex} .units button{flex:1} }
+@media (max-height:700px){ .k{height:40px;font-size:20px} .kb{gap:6px} .sl{--fs:24px;--lh:44px} .sl.sz2{--fs:21px;--lh:38px} .sl.sz3{--fs:18px;--lh:33px} }
+@media (max-width:420px){ .hi{font-size:22px} .task .btn{padding:9px 14px} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+
+/* 确认框：画在页面里（浏览器自带的弹窗在有的手机内置浏览器里不出来，会直接当成「取消」） */
+#dlg{position:fixed;inset:0;z-index:60;background:rgba(35,48,74,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg-box{width:100%;max-width:360px;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:18px 16px 16px;animation:dlgIn .16s ease-out}
+#dlg-msg{font-size:17px;line-height:1.6;margin:0 0 16px}
+.dlg-row{display:flex;gap:10px}
+.dlg-row .btn{flex:1;min-height:52px;font-size:17px;white-space:normal;padding:8px 10px}
+.dlg-row .btn.warn{background:var(--bad);color:#fff}
+@keyframes dlgIn{from{transform:scale(.94);opacity:0}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="ses" hidden></div>
+<div id="dlg" hidden><div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="dlg-msg"><p id="dlg-msg"></p><div class="dlg-row"><button class="btn" id="dlg-no" type="button"></button><button class="btn pri" id="dlg-yes" type="button"></button></div></div></div>
+<div id="toast" hidden></div>
+
+<script src="js/fresh.js?v=35dfe996"></script>
+<script src="js/juzi-core.js?v=9d6b2e68"></script>
+<script src="js/juxing-core.js?v=37c93459"></script>
+<script src="js/cheer.js?v=89041656"></script>
+<script src="js/sound.js?v=00484c7d"></script>
+<script>
+(() => {
+'use strict';
+
+/* ================= 小工具 ================= */
+const $ = s => document.querySelector(s);
+/* 确认框（代替浏览器自带的 confirm）：返回 Promise，点右边的按钮是 true。
+   开着的时候键盘只认 Enter（= 右边）和 Esc（= 左边），不会打进默写的格子里 */
+let dlgEnd = null;
+function ask(msg, yes, no, warn) {
+  if (dlgEnd) dlgEnd(false);
+  return new Promise(res => {
+    const d = $('#dlg'), y = $('#dlg-yes'), n = $('#dlg-no');
+    $('#dlg-msg').textContent = msg; y.textContent = yes || '确定'; n.textContent = no || '取消';
+    y.classList.toggle('warn', !!warn); y.classList.toggle('pri', !warn);
+    const key = e => { e.stopImmediatePropagation(); if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); end(e.key === 'Enter'); } };
+    const end = v => { if (dlgEnd !== end) return; dlgEnd = null; d.hidden = true; y.onclick = n.onclick = d.onclick = null; document.removeEventListener('keydown', key, true); res(v); };
+    dlgEnd = end;
+    y.onclick = () => end(true); n.onclick = () => end(false);
+    d.onclick = e => { if (e.target === d) end(false); };   // 点框外面 = 左边的按钮
+    document.addEventListener('keydown', key, true);
+    d.hidden = false;
+  });
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return /^\d{4}-\d\d-\d\d$/.test(v) ? v : null; })();
+const today = () => { if (FAKE) return FAKE; const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+const mdZh = s => { const a = s.split('-').map(Number); return a[1] + '月' + a[2] + '日'; };
+const wk = s => { const a = s.split('-').map(Number); return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][new Date(a[0], a[1] - 1, a[2]).getDay()]; };
+const TYPES = JX.TYPES, SHORT = JX.NAME;
+// 问号用颜色标出来
+const qm = html => html.replace(/\?/g, '<span class="qm">?</span>');
+// 题目：方括号里的字画下划线，不显示方括号
+const qHtml = q => JX.parts(q).map(p => (p.ul ? '<u>' + esc(p.s) + '</u>' : esc(p.s))).join('');
+
+/* ================= 题库 ================= */
+let ALL = [], BY = {}, UNITS = [], TIPS = {}, dataErr = false;
+function loadData() {
+  dataErr = false;
+  fetch('data/english-3a-juxing.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    ALL = JX.items(d); BY = {}; ALL.forEach(x => { BY[x.id] = x; }); UNITS = d.units.map(U => U.u); TIPS = d.tips;
+    render();
+    const o = loadRun(); if (o && o.open && o.day === today()) resumeRun();   // 做到一半刷新了、关掉了：直接回到那一题
+  }).catch(() => { dataErr = true; render(); });
+}
+
+/* ================= 数据（只存在这台设备的浏览器里） ================= */
+const KEY = 'juxing-v1', RKEY = KEY + '-run';
+let canSave = true;
+function load() {
+  try {
+    localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t');
+    const raw = localStorage.getItem(KEY); if (raw === null) return JX.DEF();
+    const d = JSON.parse(raw); if (JX.valid(d)) return Object.assign(JX.DEF(), d);
+  } catch (e) {}
+  canSave = false;   // 存不了，或者读出来的格式不对：不往里写，免得把原来的盖掉
+  return JX.DEF();
+}
+function save() { if (!canSave) return; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { canSave = false; } }
+let st = load();
+// 孩子的名字、音效开关在「单词小本」的设置里
+const DANCI = (() => { try { return JSON.parse(localStorage.getItem('danci-xiaoben-v1')).settings || {}; } catch (e) { return {}; } })();
+if (self.SND) SND.use(() => DANCI.sfx !== false);
+function beep(kind) {
+  if (!self.SND) return;   // 小模块没加载到，只是不响，别的照常
+  SND.play(actx => {
+    const now = actx.currentTime;
+    const notes = kind === 'ok' ? [[880, 0], [1175, .09]] : kind === 'bad' ? [[185, 0]] : [[523, 0], [659, .11], [784, .22], [1047, .33]];
+    notes.forEach(([f, dl]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === 'bad' ? 'triangle' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, now + dl); g.gain.exponentialRampToValueAtTime(.14, now + dl + .02); g.gain.exponentialRampToValueAtTime(.0001, now + dl + .26);
+      o.connect(g); g.connect(actx.destination); o.start(now + dl); o.stop(now + dl + .3);
+    });
+  });
+}
+
+
+/* 做到一半的这一轮：每一步都存。刷新、锁屏、退出都不丢 */
+const RUN_FIELDS = ['day', 'only', 'unit', 'mode', 'ids', 'i', 'phase', 'sub', 'tries', 'typed', 'wrongTyped', 'note', 'first', 'marks', 'card', 'open'];
+function saveRun() {
+  if (!S || S.phase === 'done' || !canSave) return;
+  const o = { v: 1 }; RUN_FIELDS.forEach(k => { if (S[k] !== undefined) o[k] = S[k]; });
+  try { localStorage.setItem(RKEY, JSON.stringify(o)); } catch (e) {}
+}
+const clearRun = () => { try { localStorage.removeItem(RKEY); } catch (e) {} };
+function loadRun() {
+  let o; try { o = JSON.parse(localStorage.getItem(RKEY)); } catch (e) { return null; }
+  const ob = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  if (!ob(o) || o.v !== 1 || !Array.isArray(o.ids) || !o.ids.length || !o.ids.every(id => BY[id]) || !['card', 'ask', 'paper', 'check'].includes(o.phase)) return null;
+  if (!['type', 'paper'].includes(o.mode) || !Number.isInteger(o.i) || o.i < 0 || o.i >= o.ids.length || !ob(o.first) || !ob(o.marks) || !/^\d{4}-\d\d-\d\d$/.test(o.day)) return null;
+  if (!['ask', 'copy', 'right'].includes(o.sub) || typeof o.typed !== 'string' || (o.only && !TYPES.includes(o.only))) return null;
+  if (o.phase === 'card' && !(ob(o.card) && TYPES.includes(o.card.t) && Number.isInteger(o.card.step) && o.card.step >= 0 && o.card.step <= 3)) return null;
+  return o;
+}
+const runLabel = o => `${o.only ? '加练' + SHORT[o.only] : '今天的 6 题'} · ${o.mode === 'paper' ? '本子上' : '屏幕上打字'} · ${o.phase === 'check' ? '写完了，还没对答案' : `做到第 ${o.i + 1}/${o.ids.length} 题`}`;
+
+/* ================= 首页 ================= */
+function render(toTop) {
+  $('#app').innerHTML = vHome();
+  if (toTop) window.scrollTo(0, 0);
+}
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2400);
+}
+const seg = (act, cur, opts, cls) => `<div class="seg ${cls || ''}">` + opts.map(([v, n]) => `<button data-a="${act}" data-v="${esc(v)}" class="${cur === v ? 'on' : ''}">${esc(n)}</button>`).join('') + `</div>`;
+function vHome() {
+  const t = today(), done = st.days[t] || [], main = done.find(x => !x.k && x.d === t), run = ALL.length ? loadRun() : null;
+  let h = `<header class="hd"><div><a class="back" href="./">‹ 背单词</a><div class="hi">英语句型</div><div class="dt">${DANCI.name ? esc(DANCI.name) + ' · ' : ''}${mdZh(t)} ${wk(t)}</div></div><div class="chips"><span class="chip" title="星星">⭐ ${esc(st.stars)}</span></div></header>`;
+  if (!canSave) h += `<div class="warn">这个浏览器现在存不了进度（可能开了无痕模式）。换成普通模式再用，不然关掉就没了。</div>`;
+  if (dataErr) return h + `<div class="card ob"><div class="emo">📶</div><h2>题目没有加载出来</h2><p style="margin-bottom:14px">检查一下网络，再试一次。</p><button class="btn pri" data-a="reload">再试一次</button></div>`;
+  if (!ALL.length) return h + `<p class="lead">题目加载中…</p>`;
+  h += `<div class="card"><h3>${st.unit ? '学到第几单元' : '先选一选：学到第几单元了？'}</h3>${seg('unit', st.unit, UNITS.map(u => [u, u]), 'units')}</div>`;
+  h += `<div class="modebar"><span>写在哪里</span>${seg('mode', st.mode, [['type', '⌨️ 屏幕上打字'], ['paper', '✏️ 写在本子上']])}</div>`;
+  if (run) h += `<div class="card resume" style="margin-top:16px"><div class="task"><div class="ic">📌</div><div class="tx"><div class="t-title">上次没做完</div><div class="t-sub">${esc(runLabel(run))}${run.day !== t ? '（' + mdZh(run.day) + '）' : ''}</div></div></div><div class="row" style="margin-top:12px"><button class="btn pri" style="flex:1" data-a="resume">接着做</button><button class="btn sm" data-a="dropRun">不要了</button></div></div>`;
+  const due = ALL.filter(x => x.u <= st.unit && st.reviews[x.id] && st.reviews[x.id].due <= t).length;
+  if (main) h += `<div class="card allok" style="margin-top:16px"><div class="emo">🎉</div><h2>今天的 ${esc(main.n)} 题做完了</h2><p>一次做对 ${esc(main.r)} 题 ${'⭐'.repeat(main.s)}</p><p style="margin-top:10px"><button class="btn sm" data-a="start">再做 6 题</button></p></div>`;
+  else h += `<div class="card task new" style="margin-top:16px"><div class="ic">🔄</div><div class="tx"><div class="t-title">今天的 ${JX.DAILY} 题</div><div class="t-sub">${due ? `先练上次做错的 <b>${due}</b> 题` : '三种题都有'}</div></div><button class="btn pri" data-a="start">开始</button></div>`;
+  h += `<div class="sec">单独练一种</div><div class="extra">${TYPES.map(k => `<button class="btn" data-a="start" data-v="${k}">${SHORT[k]}</button>`).join('')}</div>`;
+  return h;
+}
+
+/* ================= 做题 ================= */
+let S = null;
+const typing = () => !!S && S.phase === 'ask' && S.sub !== 'right';
+const curItem = () => BY[S.ids[S.i]];
+async function start(only) {
+  if (!st.unit) { toast('先选学到第几单元'); const u = $('.units'); u.classList.remove('shake'); void u.offsetWidth; u.classList.add('shake'); return; }
+  const old = loadRun();
+  if (old && !(await ask(`上次还有没做完的（${runLabel(old)}）。不要了，开始新的吗？`, '开始新的', '先不'))) return;
+  clearRun();
+  const ids = JX.pick(ALL, st, today(), st.unit, only); if (!ids.length) return;
+  st.n++; save();
+  S = { day: today(), only: only || '', unit: st.unit, mode: st.mode, ids, i: 0, phase: 'ask', sub: 'ask', tries: 0, typed: '', shift: false, wrongTyped: '', note: '', first: {}, marks: {}, card: null, open: true, timer: 0 };
+  openSes(); showQ();
+}
+function resumeRun() {
+  const o = loadRun(); if (!o) { render(); return toast('上次的记录找不到了'); }
+  S = Object.assign({ tries: 0, wrongTyped: '', note: '', card: null }, o, { open: true, shift: false, timer: 0 });
+  openSes();
+  if (S.phase === 'ask' && S.sub === 'right') return nextQ();   // 这一题已经做对了，直接下一题
+  drawSes();
+}
+// 出第 i 题。这一类第一次出现，先看方法卡
+function showQ() {
+  S.sub = 'ask'; S.tries = 0; S.typed = ''; S.shift = false; S.wrongTyped = ''; S.note = '';
+  const t = curItem().t;
+  if (!st.cards[t]) { S.phase = 'card'; S.card = { t, step: 0, first: true }; }
+  else S.phase = S.mode === 'paper' ? 'paper' : 'ask';
+  drawSes();
+}
+function nextQ() { clearTimeout(S.timer); if (S.i + 1 >= S.ids.length) return finish(); S.i++; showQ(); }
+// 第一次就做错的进错题；做对的到期错题排下一次
+function record(id, ok) { if (id in S.first) return; S.first[id] = ok; JX.mark(st, id, ok, today()); save(); }
+function answer(ok, typed, note) {
+  const it = curItem();
+  record(it.id, ok);
+  if (ok) { S.sub = 'right'; S.note = note || ''; beep('ok'); drawSes(); S.timer = setTimeout(nextQ, S.note ? 3000 : 1500); return; }
+  beep('bad'); S.tries++; S.wrongTyped = typed;
+  if (S.tries >= 2) { S.sub = 'copy'; S.typed = ''; S.shift = false; }   // 第二次错：给答案，照着写一遍
+  drawSes(); if (S.tries < 2) shake(true);
+}
+function confirmTyped() {
+  const it = curItem(), a = JZ.norm(S.typed), r = JX.judge(a, it);
+  if (S.sub === 'copy') { if (r.ok) { beep('ok'); nextQ(); } else shake(); return; }
+  if (!a) return shake();
+  answer(r.ok, a, r.note);
+}
+function press(k, phys) {
+  if (!typing()) return;
+  if (k === 'enter') return confirmTyped();
+  if (k === 'del') S.typed = S.typed.slice(0, -1);
+  else if (k === 'shift') S.shift = !S.shift;
+  else if (S.typed.length < 160) {
+    if (k === ' ' && (!S.typed || S.typed.endsWith(' '))) return;
+    S.typed += (!phys && S.shift) ? k.toUpperCase() : k;
+    if (!phys) S.shift = false;
+  }
+  paintLine();
+}
+// 句首自动大写：还没打的时候，⇧ 自动按下
+function autoShift() { if (S && !S.phys && !S.typed) S.shift = true; }
+function paintLine() {
+  const t = $('#typed'); if (t) t.textContent = S.typed;
+  const kb = $('.kb'); if (kb) kb.classList.toggle('up', !!S.shift);
+}
+function shake(quiet) {
+  const w = $('#wl'); if (!w) return;
+  w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); if (!quiet) beep('bad');
+}
+function finish() {
+  const t = today(), list = S.ids.map(id => ({ t: BY[id].t, ok: !!S.first[id] })), n = list.length, r = list.filter(x => x.ok).length, s = JX.starsFor(n, r);
+  (st.days[t] || (st.days[t] = [])).push({ d: S.day, k: S.only, r, n, s });
+  st.stars += s; save(); clearRun();
+  S.res = { r, n, s, weak: JX.weak(list) };
+  S.phase = 'done'; drawSes(); beep('win');
+  if (s === 3) confetti();
+}
+function openSes() { if (!(history.state && history.state.ses)) pushSesState(); }
+/* 手机的返回手势 / 返回键：做题的过程中不直接离开，先问一句 */
+let popSelf = 0;
+function pushSesState() { try { history.pushState({ ses: 1 }, ''); } catch (e) {} }
+function dropSesState() { try { if (history.state && history.state.ses) { popSelf++; history.back(); } } catch (e) {} }
+async function askQuit() {
+  if (!S) return;
+  if (S.phase === 'done') return endSes();
+  if (await ask(`先退出吗？刚才做的已经存好了（${runLabel(S)}）。下次回来点「接着做」，从这里接着来。`, '先退出', '接着做')) { if (S) { S.open = false; saveRun(); endSes(); } }
+}
+window.addEventListener('popstate', () => {
+  if (popSelf) { popSelf--; return; }
+  if (!S) return;
+  pushSesState();   // 先留在原地，等回答
+  askQuit();
+});
+function endSes() {
+  dropSesState(); clearTimeout(S.timer); S = null;
+  const el = $('#ses'); el.hidden = true; el.innerHTML = '';
+  document.body.classList.remove('in-ses'); render(true);
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const cols = ['#FF9A4D', '#FFC83D', '#1F9D57', '#8FC1EC', '#F08C8C'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('i'); c.className = 'cf';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${cols[i % 5]};animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 4200);
+  }
+}
+
+/* ---------- 界面拼装 ---------- */
+const szOf = w => w.length <= 24 ? 1 : w.length <= 56 ? 2 : 3;
+const sline = (html, w, cls) => `<div class="sl sz${szOf(w)} ${cls || ''}">${html}</div>`;
+const wline = w => `<div class="sl sz${szOf(w)}" id="wl"><span id="typed"></span><span class="caret"></span></div>`;
+const topBar = (done, total, label) => `<div class="s-top"><button class="x" data-a="quit" aria-label="退出">✕</button><div class="bar"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></div><span class="cnt">${esc(label)}</span></div>`;
+const kbd = (off, w) => {
+  const row = s => s.split('').map(c => `<button class="k k-l" data-k="${c}">${c}</button>`).join('');
+  const digits = JZ.digitsIn(w || '').map(d => `<button class="k k-sm" data-k="${d}">${d}</button>`).join('');
+  return `<div class="kb ${off ? 'off' : ''}"><div class="kr">${row('qwertyuiop')}</div><div class="kr r2">${row('asdfghjkl')}</div><div class="kr"><button class="k k-fn" data-k="shift" aria-label="大写">⇧</button>${row('zxcvbnm')}<button class="k k-fn" data-k="del" aria-label="删除">⌫</button></div><div class="kr"><button class="k k-sm" data-k="'">'</button>${digits}<button class="k k-sp" data-k=" ">空格</button><button class="k k-ok" data-k="enter">确定</button></div></div>`;
+};
+const tagRow = it => `<div class="tag ${it.t}">${SHORT[it.t]}</div>`;
+// 题目大字，中文小字；同义句旁边放提示词
+const qRow = it => `<div class="qrow"><div class="q sz${szOf(it.q)}">${qHtml(it.q)}</div>${it.t === 'same' ? `<div class="qtip">${esc(it.k)}</div>` : ''}</div><div class="qz">${esc(it.zh)}</div>`;
+const hints = it => JX.hint(it, TIPS).map(x => `<div class="itip big">💡 ${esc(x)}</div>`).join('');
+function sAsk() {
+  const it = curItem(), n = S.ids.length;
+  let h = topBar(S.i, n, (S.i + 1) + '/' + n) + `<div class="s-mid">${tagRow(it)}${qRow(it)}`;
+  if (S.sub === 'copy') {
+    const d = JX.diff(S.wrongTyped, it.w);
+    h += `<div class="fb bad">${S.wrongTyped ? `你写的是 <span class="you">${esc(S.wrongTyped)}</span><br>` : ''}正确的是</div>${sline(d.map(x => { const s = qm(esc(x.s)); return S.wrongTyped && x.bad ? '<b>' + s + '</b>' : s; }).join(' '), it.w, 'model')}<div class="hint">照着打一遍</div>${wline(it.w)}`;
+  } else if (S.sub === 'right') {
+    const w = JX.wrote(S.typed, it);
+    h += `${sline(qm(esc(w)), w, 'ok')}<div class="fb good">✓ 写对啦！${S.note ? '<div class="hint">' + esc(S.note) + '</div>' : ''}</div>`;
+  } else {
+    h += `${S.tries ? hints(it) : ''}${wline(it.w)}<div class="hint">${S.tries ? '再改一改' : '标点不用打，空格要打'}</div><div class="s-act"><button class="btn sm" data-a="how">看方法</button><button class="btn ghost sm" data-a="idk">${S.tries ? '不会写，看答案' : '不会写'}</button></div>`;
+  }
+  return h + `</div>` + kbd(S.sub === 'right', [it.w, ...it.alt].join(' '));
+}
+function sPaper() {
+  const it = curItem(), n = S.ids.length;
+  return topBar(S.i, n, (S.i + 1) + '/' + n) + `<div class="s-mid mid"><div class="num">第 ${S.i + 1} 题</div>${tagRow(it)}${qRow(it)}<div class="hint">把答案写在本子上，记得写序号。</div><button class="btn sm" data-a="how">看方法</button></div><div class="s-bot">${S.i > 0 ? '<button class="btn" data-a="pprev">上一题</button>' : ''}<button class="btn pri big s-primary" data-a="pnext">${S.i + 1 < n ? '写好了，下一题' : '全部写完，对答案'}</button></div>`;
+}
+function sCheck() {
+  const n = S.ids.length;
+  return topBar(n, n, '对答案') + `<div class="s-mid top"><h2 style="text-align:center">对答案</h2><p class="hint">一题一题对，大小写和标点也要看。<br>写错的点一下，会变成红色，看着答案改一改。</p><div class="chk">` + S.ids.map((id, k) => { const it = BY[id], bad = !!S.marks[id]; return `<button class="crow ${bad ? 'bad' : ''}" data-a="mark" data-id="${esc(id)}"><span class="no">${k + 1}</span><span class="tx"><span class="qs">${qHtml(it.q)}</span><span class="en">${qm(esc(it.w))}</span>${it.alt.map(a => `<span class="alt">也对：${qm(esc(a))}</span>`).join('')}<span class="how2">💡 ${JX.hint(it, TIPS).map(esc).join('<br>')}</span></span><span class="res">${bad ? '✗ 错了' : '✓ 对'}</span></button>`; }).join('') + `</div></div><div class="s-bot"><button class="btn pri big s-primary" data-a="checked">批改完成</button></div>`;
+}
+function cheerLine(o, kind) { if (!o.cheer && self.CHEER) o.cheer = CHEER.pick(kind); return o.cheer ? `<p class="cheer">${esc(o.cheer)}</p>` : ''; }
+function sDone() {
+  const r = S.res, title = r.s === 3 ? '太棒了，全对！' : r.s === 2 ? '很不错！' : '继续加油！';
+  return `<div class="s-mid mid"><div class="stars">${[1, 2, 3].map(i => `<span class="${i <= r.s ? '' : 'no'}">⭐</span>`).join('')}</div><h2 class="res-h">${title}</h2>${cheerLine(r, r.r === r.n ? 'perfect' : 'some')}<p class="res-p">${r.n} 题，一次做对 <b>${r.r}</b> 题</p>${r.weak.length ? `<p class="res-p">要多练：<b>${r.weak.map(t => SHORT[t]).join('、')}</b></p>` : ''}</div><div class="s-bot"><button class="btn pri big s-primary" data-a="close">回到首页</button></div>`;
+}
+
+/* ---------- 方法卡：一个例子分三步变过去，最后自己点一下 ---------- */
+const isPun = s => /^[.?]$/.test(s);
+const wdHtml = (w, hot) => w.map(([k, s, ul]) => `<span class="wd${ul ? ' ul' : ''}${isPun(s) ? ' pun' : ''}${hot.includes(k) ? ' hot' : ''}" data-w="${esc(k)}">${qm(esc(s))}</span>`).join('');
+const fromHtml = w => w.map(([, s, ul]) => (ul ? '<u>' + esc(s) + '</u>' : esc(s))).join(' ').replace(' .', '.').replace('</u> <u>', ' ');
+function sCard() {
+  const c = S.card, C = JX.CARDS[c.t], tap = c.step === 3, own = c.first ? '' : hints(curItem());
+  let b;
+  if (tap) b = `<div class="say2">${esc(C.tap.ask)}</div><div class="wds" id="wds">${C.tap.q.split(' ').map((s, i) => (isPun(s) ? `<span class="wd pun">${qm(esc(s))}</span>` : `<button class="wd tap${c.ok && s === C.tap.ok ? ' yes' : ''}" data-a="tapw" data-i="${i}">${esc(s)}</button>`)).join('')}</div><div class="fb good" id="tapok">${c.ok ? '✓ 对了！' + qm(esc(C.tap.done)) : ''}</div>`;
+  else { const s = C.steps[c.step]; b = `<div class="from">${fromHtml(C.from)}</div>${s.tip ? `<div style="margin-top:8px"><span class="qtip">${esc(C.tip)}</span></div>` : ''}<div class="wds" id="wds">${wdHtml(s.w, s.hot)}</div><div class="say2">${esc(s.say)}</div>`; }
+  const n = S.ids.length, back = c.first ? '' : '<button class="btn" data-a="cardBack">回到题目</button>';
+  const go = tap ? (c.first ? `<button class="btn pri big s-primary" data-a="cardGo" ${c.ok ? '' : 'disabled'}>开始做题</button>` : '<button class="btn big" data-a="cardAgain">再看一遍</button>') : '<button class="btn pri big s-primary" data-a="cardNext">下一步</button>';
+  return topBar(S.i, n, (S.i + 1) + '/' + n) + `<div class="s-mid mid">${own}<div class="mc"><h2>${SHORT[c.t]}</h2>${b}<div class="dots">${[0, 1, 2, 3].map(i => `<i class="${i <= c.step ? 'on' : ''}"></i>`).join('')}</div></div></div><div class="s-bot">${back}${go}</div>`;
+}
+// 编号一样的词，从老位置滑到新位置
+function slide(draw) {
+  const old = new Map(Array.from(document.querySelectorAll('#wds [data-w]')).map(e => [e.dataset.w, e.getBoundingClientRect()]));
+  draw();
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  document.querySelectorAll('#wds [data-w]').forEach(e => {
+    const a = old.get(e.dataset.w), b = e.getBoundingClientRect(); if (!e.animate) return;
+    if (!a) { e.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'ease-out' }); return; }
+    const x = a.left - b.left; if (Math.abs(x) < 1) return;
+    // 往前搬的词从上面跳过去，别的词平着让开
+    e.animate(x > 0 ? [{ transform: `translate(${x}px,0)` }, { transform: `translate(${x / 2}px,-34px)` }, { transform: 'none' }] : [{ transform: `translate(${x}px,0)` }, { transform: 'none' }], { duration: 800, easing: 'ease-in-out' });
+  });
+}
+function drawSes() {
+  const el = $('#ses'); el.hidden = false; document.body.classList.add('in-ses');
+  if (typing()) autoShift();
+  el.innerHTML = `<div class="s-wrap">` + ({ card: sCard, ask: sAsk, paper: sPaper, check: sCheck, done: sDone })[S.phase]() + `</div>`;
+  paintLine();
+  if (S.phase !== 'done') saveRun();
+}
+
+/* ================= 事件 ================= */
+const A = {
+  reload() { loadData(); render(); },
+  unit(el) { st.unit = +el.dataset.v; save(); render(); },
+  mode(el) { st.mode = el.dataset.v; save(); render(); },
+  start(el) { start(el.dataset.v); },
+  resume() { resumeRun(); },
+  async dropRun() { if (!(await ask('上次没做完的不要了？', '不要了', '留着', true))) return; clearRun(); render(); },
+  quit() { askQuit(); }, close() { endSes(); },
+  idk() { if (typing() && S.sub === 'ask') answer(false, ''); },
+  how() { if (!S || S.phase === 'card') return; S.card = { t: curItem().t, step: 0 }; S.phase = 'card'; drawSes(); },
+  cardNext() { S.card.step++; slide(drawSes); },
+  cardAgain() { S.card.step = 0; S.card.ok = false; drawSes(); },
+  cardBack() { S.card = null; S.phase = S.mode === 'paper' ? 'paper' : 'ask'; drawSes(); },
+  cardGo() { if (!S.card.ok) return; st.cards[S.card.t] = true; save(); S.card = null; S.phase = S.mode === 'paper' ? 'paper' : 'ask'; drawSes(); },
+  tapw(el) {
+    const T = JX.CARDS[S.card.t].tap; if (S.card.ok) return;
+    if (el.textContent === T.ok) { S.card.ok = true; beep('ok'); drawSes(); return; }
+    beep('bad'); el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); setTimeout(() => el.classList.remove('no'), 700);
+  },
+  pnext() { if (S.i + 1 >= S.ids.length) { S.phase = 'check'; drawSes(); } else { S.i++; showQ(); } },
+  pprev() { if (S.i > 0) { S.i--; showQ(); } },
+  mark(el) { const id = el.dataset.id; S.marks[id] = !S.marks[id]; el.classList.toggle('bad', S.marks[id]); el.querySelector('.res').textContent = S.marks[id] ? '✗ 错了' : '✓ 对'; saveRun(); },
+  checked() { S.ids.forEach(id => record(id, !S.marks[id])); finish(); }
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && !el.disabled && A[el.dataset.a]) A[el.dataset.a](el, e); });
+document.addEventListener('pointerdown', e => {
+  const k = e.target.closest('[data-k]'); if (!k || !S) return;
+  e.preventDefault(); k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 110);
+  S.phys = false; press(k.dataset.k, false); if (S && k.dataset.k !== 'shift') { autoShift(); paintLine(); }
+});
+document.addEventListener('keydown', e => {
+  if (!S || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (!typing()) { if (k === 'Enter') { const b = $('#ses .s-primary'); if (b) { e.preventDefault(); b.click(); } } return; }
+  S.phys = true;
+  if (k === 'Enter') press('enter'); else if (k === 'Backspace') press('del');
+  else if (k.length === 1 && /[a-zA-Z0-9' \-,.?!]/.test(k)) press(k, true); else return;
+  e.preventDefault();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveRun(); else if (!S) render(); });
+window.addEventListener('pagehide', saveRun);
+
+render();
+loadData();
+})();
+</script>
+</body>
+</html>

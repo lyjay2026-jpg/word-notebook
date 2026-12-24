@@ -50,12 +50,13 @@ test('不放孩子的个人信息', () => {
   assert.doesNotMatch(raw, /学号|班级|姓名|陈/);
 });
 
-test('每条短语都有做好的朗读（audio-en/p…），来源记在 picks-en.json 里', () => {
-  const picks = JSON.parse(readFileSync(join(root, 'tools/voice/picks-en.json'), 'utf8'));
+test('每条短语都有做好的朗读（audio-en/p…），来源记在 picks-word-en.json 里（没重录的还在 picks-en.json）', () => {
+  const [old, now] = ['picks-en.json', 'picks-word-en.json'].map(f => JSON.parse(readFileSync(join(root, 'tools/voice', f), 'utf8'))), picks = { ...old, ...now };
   for (const x of PH) {
     const f = join(root, 'audio-en', x.id + '.m4a');
     assert.ok(existsSync(f) && statSync(f).size > 3000, '缺朗读：' + x.id);
-    assert.ok(picks[x.id], 'picks-en.json 里没有 ' + x.id);
+    assert.ok(picks[x.id], '没有记录 ' + x.id);
+    assert.ok(!(old[x.id] && now[x.id]), x.id + ' 两边都记了，旧的那条该删');
   }
   assert.deepEqual(Object.keys(picks).filter(k => /^p\d/.test(k)).sort(), PH.map(x => x.id).sort());
 });
@@ -66,10 +67,10 @@ test('单词页：读进来、两张卡、加入按钮、短语先放做好的�
   assert.ok(HTML.includes("vBook(per, have) + vMore('words', per, have) + vMore('phrases', per, have)"));
   assert.ok(HTML.includes('📗 拓展单词') && HTML.includes('📙 短语'));
   assert.ok(HTML.includes('addMore(el) {') && HTML.includes('addMoreAll(el) {'));
-  assert.ok(HTML.includes("const phUrl = w => PH_AUDIO[norm(w).toLowerCase()] || '';"));
-  assert.ok(HTML.includes("srcs: [local, rest ? null : yd].filter(Boolean)"), '先放做好的音频，再走有道');
+  assert.ok(HTML.includes("ASK.recUrl(MAN, k) || PH_AUDIO[k] || 'audio-en/' + ASK.file(k)"), '照清单放做好的录音，清单没拿到就按文件名');
+  assert.ok(HTML.includes("if (url) return { w, srcs: [{ k: '录音', url, pre: true, rate }]"), '有录音的词不走有道');
   assert.ok(HTML.includes("${num ? `<div class=\"kr\">${row('1234567890')}</div>` : ''}"));
-  assert.ok(HTML.includes("loadGuina();"));
+  assert.ok(HTML.includes("READY = Promise.all([loadGuina(), loadAsk(), loadRecs()])"), "打开页面就读：拓展词和短语、中文念法、录音清单");
 });
 
 test('判对错：No.1 写成 No1、No 1 都算对；标点和省略号不用写', () => {

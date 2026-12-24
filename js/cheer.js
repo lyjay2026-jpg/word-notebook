@@ -1,5 +1,5 @@
 /* 学完、默写完、听写完、做完题以后说的一句鼓励的话。
-   背单词、英语句子、语文听写、数学四个页面共用：改这里，四个页面都跟着变。
+   背单词、英语句子、英语句型、语文听写、数学五个页面共用：改这里，五个页面都跟着变。
    每次随机挑一句，不和上一句重复。 */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();

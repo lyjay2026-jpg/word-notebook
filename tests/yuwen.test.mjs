@@ -182,7 +182,7 @@ test('报词节奏：两个页面都有「读几遍」「隔几秒」，老用�
   const en = readFileSync(join(root, 'index.html'), 'utf8');
   assert.match(en, /name: '', reps: 1, gap: 0 \}/, '背单词默认读 1 遍、不自动');
   assert.match(en, /data-n="\$\{k\}"/);
-  assert.match(en, /speak\(curItem\(\)\.w, nReps\(\)\)/, '打字默写也按读几遍');
+  assert.match(en, /drawSes\(\);\s+if \(qMode\(curItem\(\)\) !== 'zh'\) sayQ\(curItem\(\), nReps\(\)\); else stopSpeak\(\);/, '打字默写也按读几遍；看中文时不出声');
   const yw = readFileSync(join(root, 'yuwen.html'), 'utf8');
   assert.match(yw, /reps: 2, gap: 0,/, '语文默认读 2 遍、不自动');
   assert.match(yw, /data-n="\$\{k\}"/);
@@ -192,11 +192,12 @@ test('报词节奏：两个页面都有「读几遍」「隔几秒」，老用�
 test('英文默写只给声音：问的时候不显示图片和中文', () => {
   const en = readFileSync(join(root, 'index.html'), 'utf8');
   const paper = en.slice(en.indexOf('function sPaper()'), en.indexOf('function sCheck()'));
-  assert.match(paper, /hearRow\(\)/);
+  assert.match(paper, /qRow\(it\)/);
   assert.doesNotMatch(paper, /askRow|it\.m|picHtml/);
-  assert.match(en, /S\.sub === 'ask' \? hearRow\(\) : askRow\(it\)/, '打字默写：答之前只听，答完再看意思');
-  const hear = en.slice(en.indexOf('const hearRow'), en.indexOf('const askRow'));
-  assert.doesNotMatch(hear, /it\.m|picHtml/);
+  assert.match(en, /S\.sub === 'ask' \? qRow\(it\) : askRow\(it\)/, '打字默写：答之前只看题，答完再看意思');
+  const hear = en.slice(en.indexOf('const hearRow'), en.indexOf('const zhRow'));
+  assert.match(hear, /const zh = qMode\(it\) === 'hearzh'/); assert.match(hear, /zh && S\.peek|S\.peek/, '听中文时点了「看一眼中文」才显示中文');
+  assert.doesNotMatch(hear, /it\.m\b|picHtml|esc\(it\.w\)/);
 });
 
 test('写到一半退出：存下来，下次原样接着写', () => {

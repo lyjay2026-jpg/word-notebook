@@ -29,9 +29,9 @@ function ipad(o = {}) {
       if (bad) { this.t = setTimeout(() => this.onerror && this.onerror(), 2); return new Promise(() => {}); }
       this.paused = false;
       this.t = setTimeout(() => {
-        if (this.src !== src) return; this.duration = .5; this.onplaying && this.onplaying(); P.heard.push(src);
+        if (this.src !== src) return; this.duration = P.dur || .5; this.onplaying && this.onplaying(); P.heard.push(src);
         if (P.cutIn) { P.cutIn = false; this.currentTime = .2; this.paused = true; return this.onpause && this.onpause(); }
-        this.t = setTimeout(() => { this.currentTime = .5; this.ended = this.paused = true; this.onpause && this.onpause(); this.onended && this.onended(); }, 5);
+        this.t = setTimeout(() => { this.currentTime = this.duration; this.ended = this.paused = true; this.onpause && this.onpause(); this.onended && this.onended(); }, P.dur ? P.dur * 60 / (this.playbackRate || 1) : 5);
       }, 2);
       return Promise.resolve();
     }
@@ -76,6 +76,13 @@ test('正常：一次点击以后，定时器里一个接一个地读，都用�
 test('读几遍就真的放几遍，全部读完才算完', async () => {
   const P = ipad(); P.tap();
   assert.equal(await P.read('山坡', 3), '读完了'); assert.equal(P.heard.length, 3);
+});
+
+test('放慢读：快慢和「声调不变」都设上，等的时间跟着变长，不会读到一半当成卡住；读中文时改回原来的快慢', async () => {
+  const P = ipad({ dur: 20 }); P.tap(); const it = P.item('slow'); it.srcs[0].rate = .8;   // 假的 1 秒 = 60 毫秒：放慢后 1.5 秒，不除以语速的话 1.38 秒就停了
+  assert.equal(await P.read(it), '读完了'); const a = P.players[0];
+  assert.deepEqual([a.playbackRate, a.defaultPlaybackRate, a.preservesPitch, a.webkitPreservesPitch], [.8, .8, true, true]); assert.equal(P.heard.length, 1, '没有重读'); assert.equal(P.V.logs().length, 1); assert.ok(P.V.logs()[0].ok);
+  P.dur = 1; assert.equal(await P.read('中文'), '读完了'); assert.deepEqual([a.playbackRate, a.defaultPlaybackRate], [1, 1]);
 });
 
 test('开始前下载好的录音，中途断网照样有声', async () => {

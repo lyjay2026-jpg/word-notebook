@@ -1,0 +1,189 @@
+{
+  "v": 1,
+  "about": "英语句型题库：yn 改成一般疑问句，wh 对划线部分提问（方括号里是划线的），same 同义句。k 是方法（same 是提示词），a 第一个是标准答案，后面是也算对的写法。编号按「单元-类型序号」自动生成，如 1-yn1。加单元只改这里",
+  "tips": {
+    "yn": {
+      "be": "有 is / am / are，搬到最前面。",
+      "can": "把 can 搬到最前面。",
+      "there": "把 is / are 搬到最前面，some 变成 any。",
+      "do": "没有 is、am、are、can，请 Do 放最前面。",
+      "does": "说的是他、她、它或一个人，请 Does 放最前面，动词变回原样（likes → like，has → have）。"
+    },
+    "wh": {
+      "what": "问「什么」用 What。",
+      "who": "问「谁」用 Who。",
+      "who1": "「谁」在句子最前面，直接换成 Who，后面不变。",
+      "where": "问「地方」用 Where。",
+      "when": "问「时间」用 When。",
+      "how": "问「怎么样、怎么去」用 How。",
+      "colour": "问「颜色」用 What colour。",
+      "do": "问「做的事」用 What，后面补 do（like 后面用 doing）。",
+      "doing": "问「正在做的事」用 What … doing。"
+    }
+  },
+  "units": [
+    {
+      "u": 1,
+      "yn": [
+        {"k": "be", "q": "This is James.", "zh": "这是 James。", "a": ["Is this James?"]},
+        {"k": "be", "q": "He's from New Zealand.", "zh": "他来自新西兰。", "a": ["Is he from New Zealand?"]},
+        {"k": "can", "q": "I can make a plan and follow it.", "zh": "我可以订一个计划，并照着做。", "a": ["Can you make a plan and follow it?", "Can I make a plan and follow it?"]},
+        {"k": "do", "q": "I want to speak English well.", "zh": "我想把英语说好。", "a": ["Do you want to speak English well?", "Do I want to speak English well?"]}
+      ],
+      "wh": [
+        {"k": "who", "q": "This is [James].", "zh": "这是 James。", "a": ["Who is this?", "Who is he?"]},
+        {"k": "where", "q": "He's from [New Zealand].", "zh": "他来自新西兰。", "a": ["Where is he from?", "Where does he come from?"]},
+        {"k": "what", "q": "I want to be [a good football player].", "zh": "我想成为一名好的足球运动员。", "a": ["What do you want to be?", "What do I want to be?"]}
+      ],
+      "same": [
+        {"k": "用 name", "q": "I'm Shenshen.", "zh": "我是 Shenshen。", "a": ["My name is Shenshen."]},
+        {"k": "用 comes", "q": "He's from New Zealand.", "zh": "他来自新西兰。", "a": ["He comes from New Zealand."]},
+        {"k": "用 time to", "q": "It's time for school.", "zh": "该上学了。", "a": ["It's time to go to school."]}
+      ]
+    },
+    {
+      "u": 2,
+      "yn": [
+        {"k": "be", "q": "I'm good at English.", "zh": "我擅长英语。", "a": ["Are you good at English?", "Am I good at English?"]},
+        {"k": "be", "q": "He is good at running.", "zh": "他擅长跑步。", "a": ["Is he good at running?"]},
+        {"k": "be", "q": "She is good at telling stories.", "zh": "她擅长讲故事。", "a": ["Is she good at telling stories?"]}
+      ],
+      "wh": [
+        {"k": "what", "q": "I'm good at [using the computer].", "zh": "我擅长用电脑。", "a": ["What are you good at?", "What am I good at?"]},
+        {"k": "what", "q": "He is good at [running].", "zh": "他擅长跑步。", "a": ["What is he good at?"]},
+        {"k": "who1", "q": "[Xiaopu] is good at playing football.", "zh": "Xiaopu 擅长踢足球。", "a": ["Who is good at playing football?"]}
+      ],
+      "same": [
+        {"k": "用 can … well", "q": "He is good at running.", "zh": "他擅长跑步。", "a": ["He can run well."]},
+        {"k": "用 can … well", "q": "She is good at telling stories.", "zh": "她擅长讲故事。", "a": ["She can tell stories well."]},
+        {"k": "用 matter", "q": "What's wrong?", "zh": "怎么了？", "a": ["What's the matter?"]}
+      ]
+    },
+    {
+      "u": 3,
+      "yn": [
+        {"k": "be", "q": "It's a sunflower.", "zh": "它是一棵向日葵。", "a": ["Is it a sunflower?"]},
+        {"k": "be", "q": "This is my school garden.", "zh": "这是我们学校的花园。", "a": ["Is this your school garden?", "Is this my school garden?"]},
+        {"k": "do", "q": "I like the sunflower.", "zh": "我喜欢向日葵。", "a": ["Do you like the sunflower?", "Do I like the sunflower?"]},
+        {"k": "do", "q": "Bees help the plants.", "zh": "蜜蜂帮助植物。", "a": ["Do bees help the plants?"]},
+        {"k": "does", "q": "It has green leaves.", "zh": "它长着绿色的叶子。", "a": ["Does it have green leaves?"]}
+      ],
+      "wh": [
+        {"k": "what", "q": "This is [a carrot plant].", "zh": "这是一棵胡萝卜。", "a": ["What is this?", "What is it?"]},
+        {"k": "colour", "q": "It is [orange].", "zh": "它是橙色的。", "a": ["What colour is it?", "What color is it?"]},
+        {"k": "who1", "q": "[Xinxin] likes strawberries.", "zh": "Xinxin 喜欢草莓。", "a": ["Who likes strawberries?"]},
+        {"k": "doing", "q": "I'm [watering the plants].", "zh": "我在给植物浇水。", "a": ["What are you doing?", "What am I doing?"]}
+      ],
+      "same": [
+        {"k": "用 lots of", "q": "I can see many flowers.", "zh": "我能看到很多花。", "a": ["I can see lots of flowers."]}
+      ]
+    },
+    {
+      "u": 4,
+      "yn": [
+        {"k": "be", "q": "This is ice.", "zh": "这是冰。", "a": ["Is this ice?"]},
+        {"k": "there", "q": "There are some water drops on the leaves.", "zh": "叶子上有一些水滴。", "a": ["Are there any water drops on the leaves?", "Are there some water drops on the leaves?"]},
+        {"k": "does", "q": "It comes from the ice.", "zh": "它是冰变来的。", "a": ["Does it come from the ice?"]}
+      ],
+      "wh": [
+        {"k": "where", "q": "The ice comes from [water vapour and water].", "zh": "冰来自水蒸气和水。", "a": ["Where does the ice come from?", "Where is the ice from?"]},
+        {"k": "where", "q": "The water drops go [into the sea].", "zh": "水滴流进海里。", "a": ["Where do the water drops go?"]}
+      ],
+      "same": [
+        {"k": "用 Water 开头", "q": "When it is hot, water becomes water vapour.", "zh": "天热的时候，水变成水蒸气。", "a": ["Water becomes water vapour when it is hot."]}
+      ]
+    },
+    {
+      "u": 5,
+      "yn": [
+        {"k": "be", "q": "I'm a good helper.", "zh": "我是个好帮手。", "a": ["Are you a good helper?", "Am I a good helper?"]},
+        {"k": "can", "q": "I can help with cooking.", "zh": "我能帮忙做饭。", "a": ["Can you help with cooking?", "Can I help with cooking?"]},
+        {"k": "do", "q": "I like helping people.", "zh": "我喜欢帮助别人。", "a": ["Do you like helping people?", "Do I like helping people?"]}
+      ],
+      "wh": [
+        {"k": "doing", "q": "Mum is [cooking].", "zh": "妈妈在做饭。", "a": ["What is Mum doing?"]},
+        {"k": "do", "q": "I can [clean the table].", "zh": "我会擦桌子。", "a": ["What can you do?", "What can I do?"]},
+        {"k": "where", "q": "Shanghai No.1 School is [over there].", "zh": "上海第一学校在那边。", "a": ["Where is Shanghai No.1 School?"]}
+      ],
+      "same": [
+        {"k": "用 Please 开头", "q": "Take my seat, please.", "zh": "请坐我的座位吧。", "a": ["Please take my seat."]},
+        {"k": "用 to them", "q": "I can give them my old toys.", "zh": "我可以把旧玩具送给他们。", "a": ["I can give my old toys to them."]},
+        {"k": "用 give others", "q": "I can give my seat to others.", "zh": "我会给别人让座。", "a": ["I can give others my seat."]}
+      ]
+    },
+    {
+      "u": 6,
+      "yn": [
+        {"k": "be", "q": "We're tired.", "zh": "我们很累。", "a": ["Are you tired?", "Are we tired?"]},
+        {"k": "can", "q": "I can ask my friend.", "zh": "我可以问问我的朋友。", "a": ["Can you ask your friend?", "Can I ask my friend?"]},
+        {"k": "do", "q": "I want to try the big wheel.", "zh": "我想去坐摩天轮。", "a": ["Do you want to try the big wheel?", "Do I want to try the big wheel?"]}
+      ],
+      "wh": [
+        {"k": "how", "q": "I feel [happy].", "zh": "我感觉很开心。", "a": ["How do you feel?", "How do I feel?"]},
+        {"k": "where", "q": "My English book is [on the table].", "zh": "我的英语书在桌子上。", "a": ["Where is your English book?", "Where is my English book?"]},
+        {"k": "do", "q": "They want to [try the big wheel].", "zh": "他们想去坐摩天轮。", "a": ["What do they want to do?"]}
+      ],
+      "same": [
+        {"k": "用 unhappy", "q": "I'm sad.", "zh": "我很难过。", "a": ["I'm unhappy."]},
+        {"k": "用 don't … happy", "q": "I feel unhappy.", "zh": "我不开心。", "a": ["I don't feel happy."]}
+      ]
+    },
+    {
+      "u": 7,
+      "yn": [
+        {"k": "be", "q": "His dream job is a chef.", "zh": "他梦想当一名厨师。", "a": ["Is his dream job a chef?"]},
+        {"k": "do", "q": "They live and work on the Tiangong Space Station.", "zh": "他们在天宫空间站上生活和工作。", "a": ["Do they live and work on the Tiangong Space Station?"]},
+        {"k": "does", "q": "Yaoyao likes singing.", "zh": "Yaoyao 喜欢唱歌。", "a": ["Does Yaoyao like singing?"]},
+        {"k": "does", "q": "Food brings people together.", "zh": "美食让人们相聚在一起。", "a": ["Does food bring people together?"]}
+      ],
+      "wh": [
+        {"k": "what", "q": "My dream job is [a writer].", "zh": "我梦想当一名作家。", "a": ["What is your dream job?", "What is my dream job?"]},
+        {"k": "do", "q": "They like [singing and dancing].", "zh": "他们喜欢唱歌跳舞。", "a": ["What do they like doing?", "What do they like?"]},
+        {"k": "where", "q": "They live and work [on the Tiangong Space Station].", "zh": "他们在天宫空间站上生活和工作。", "a": ["Where do they live and work?"]},
+        {"k": "who1", "q": "[Minmin] likes cooking.", "zh": "Minmin 喜欢做饭。", "a": ["Who likes cooking?"]}
+      ],
+      "same": [
+        {"k": "用 dream job", "q": "What do you want to be?", "zh": "你想成为什么样的人？", "a": ["What's your dream job?"]},
+        {"k": "用 wants to be", "q": "His dream job is a chef.", "zh": "他梦想当一名厨师。", "a": ["He wants to be a chef."]},
+        {"k": "用 dream job", "q": "I want to be a police officer.", "zh": "我想当一名警察。", "a": ["My dream job is a police officer."]},
+        {"k": "用 hard", "q": "It's very difficult to be an astronaut.", "zh": "当一名航天员很不容易。", "a": ["It's very hard to be an astronaut."]}
+      ]
+    },
+    {
+      "u": 8,
+      "yn": [
+        {"k": "be", "q": "The library is on the right.", "zh": "图书馆在右边。", "a": ["Is the library on the right?"]},
+        {"k": "can", "q": "I can find the way to the library.", "zh": "我能找到去图书馆的路。", "a": ["Can you find the way to the library?", "Can I find the way to the library?"]},
+        {"k": "there", "q": "There is a new library in the city.", "zh": "城里有一座新图书馆。", "a": ["Is there a new library in the city?"]}
+      ],
+      "wh": [
+        {"k": "where", "q": "The library is [on Garden Road].", "zh": "图书馆在花园路上。", "a": ["Where is the library?"]},
+        {"k": "how", "q": "We can get to the library [by bus].", "zh": "我们可以坐公交车去图书馆。", "a": ["How can you get to the library?", "How can we get to the library?"]},
+        {"k": "do", "q": "I can [read books] there.", "zh": "我可以在那里看书。", "a": ["What can you do there?", "What can I do there?"]}
+      ],
+      "same": [
+        {"k": "用 The city 开头", "q": "There is a new library in the city.", "zh": "城里有一座新图书馆。", "a": ["The city has a new library.", "The city has got a new library."]},
+        {"k": "用 lots of", "q": "You can read many interesting books there.", "zh": "你可以在那里读很多有趣的书。", "a": ["You can read lots of interesting books there."]},
+        {"k": "用 find the way", "q": "We are lost.", "zh": "我们迷路了。", "a": ["We can't find the way."]},
+        {"k": "用 How can I get to", "q": "Excuse me, where is the library?", "zh": "请问，图书馆在哪里？", "a": ["Excuse me, how can I get to the library?", "How can I get to the library?"]}
+      ]
+    },
+    {
+      "u": 9,
+      "yn": [
+        {"k": "be", "q": "The Spring Festival is Chinese New Year.", "zh": "春节是中国新年。", "a": ["Is the Spring Festival Chinese New Year?"]},
+        {"k": "be", "q": "It's in January or February.", "zh": "它在一月或二月。", "a": ["Is it in January or February?"]},
+        {"k": "can", "q": "I can get hongbao.", "zh": "我能拿到红包。", "a": ["Can you get hongbao?", "Can I get hongbao?"]}
+      ],
+      "wh": [
+        {"k": "when", "q": "We are coming [next Friday].", "zh": "我们下周五来。", "a": ["When are you coming?", "When are we coming?"]},
+        {"k": "when", "q": "The Spring Festival is [in January or February].", "zh": "春节在一月或二月。", "a": ["When is the Spring Festival?"]},
+        {"k": "what", "q": "My favourite festival is [the Spring Festival].", "zh": "我最喜欢的节日是春节。", "a": ["What is your favourite festival?", "What is my favourite festival?", "Which is your favourite festival?"]}
+      ],
+      "same": [
+        {"k": "用 Chinese New Year", "q": "My favourite festival is the Spring Festival.", "zh": "我最喜欢的节日是春节。", "a": ["My favourite festival is Chinese New Year."]},
+        {"k": "用 I'm happy 开头", "q": "It's great to see you again.", "zh": "很高兴再次见到你们。", "a": ["I'm happy to see you again."]}
+      ]
+    }
+  ]
+}
