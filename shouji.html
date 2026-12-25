@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="196eeb27">
+<meta name="ver" content="4a2b89d7">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,6 +131,7 @@ details p{word-break:break-all;margin-top:4px}
 <div id="toast" role="status" hidden></div>
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-msg" hidden><div class="card"><p id="dlg-msg"></p><div class="r"><button class="btn" id="dlg-no"></button><button class="btn pri" id="dlg-yes"></button></div></div></div>
 <script src="js/fresh.js?v=35dfe996"></script>
+<script src="js/modules.js?v=8b110b86"></script>
 <script src="js/shouji-core.js?v=1a084e67"></script>
 <script src="js/dazi-core.js?v=919dab6e"></script>
 <script src="js/juzi-core.js?v=9d6b2e68"></script>
@@ -145,10 +146,10 @@ details p{word-break:break-all;margin-top:4px}
 'use strict';
 const C = SHOUJI, esc = C.esc, $ = s => document.querySelector(s);
 const store = (() => { try { return localStorage; } catch (e) { return null; } })();
-/* 选项要和后端 cloud-functions/_lib/inbox.js 的 KINDS 一样（测试会查） */
+/* 选项要和后端 cloud-functions/_lib/inbox.js 的 KINDS 一样（测试会查）。「哪个地方」不在这里写：照 js/modules.js，加了新练习自己就有 */
 const KINDS = {
   photo: [['归纳纸', '📄'], ['语文课文', '📖'], ['单词、词语', '🔤'], ['其他', '📦']],
-  modules: ['背单词', '英语句子', '语文听写', '计算练习', '周长', '打字练习', '其他'],
+  modules: MODULES.places(),
   problems: ['没声音', '读得不对', '内容有错', '打不开', '想加东西', '其他']
 };
 const TOP = { photo: 9, idea: 3 };

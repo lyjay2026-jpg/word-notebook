@@ -18,7 +18,10 @@ for (const [width, height] of [[1024, 768], [768, 1024], [390, 844]]) {
           const names = await p.evaluate(() => {
             const small = new Set();
             if (document.documentElement.scrollWidth > innerWidth + 1) small.add('横向溢出');
-            for (const b of document.querySelectorAll('button[data-a], a.btn, a.back, .ck, input[type=text], summary')) {
+            // 首页「本周一句」的喇叭是家长特意要做小的（34，见修正记录 2026-12-09），不跟着放大
+            const weekly = document.querySelector('.wq .spk');
+            if (weekly && weekly.getBoundingClientRect().width !== 34) small.add('本周一句的喇叭不是 34：' + weekly.getBoundingClientRect().width);
+            for (const b of document.querySelectorAll('button[data-a]:not(.wq .spk), a.btn, a.back, .ck, input[type=text], summary')) {
               const { width, height } = b.getBoundingClientRect();
               if (width && height && Math.min(width, height) < 44) small.add(b.dataset.a || b.tagName);
             }

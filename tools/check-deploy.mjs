@@ -9,7 +9,7 @@ const blocked = /^(?:\.git|node_modules|package(?:-lock)?\.json)$|^\.env|\.(?:md
 const blockedDir = /^(?:tools|tests|audio-old)$/i;
 const playwrightConfig = /(?:^|[._-])playwright.*config|^\.?playwrightrc(?:\.|$)/i;
 
-const BACKEND = ['cloud-functions/api/inbox/index.js', 'cloud-functions/api/inbox/photo.js', 'cloud-functions/_lib/inbox.js', 'cloud-functions/_lib/pages-blob.cjs'];
+const BACKEND = ['cloud-functions/api/inbox/index.js', 'cloud-functions/api/inbox/photo.js', 'cloud-functions/_lib/inbox.js', 'cloud-functions/_lib/places.js', 'cloud-functions/_lib/pages-blob.cjs'];
 
 function check(root) {
   const bad = [];

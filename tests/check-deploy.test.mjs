@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { PAGES } from '../tools/stamp.mjs';
 // 真的页面和 edgeone.json（CSP 要对得上），再放上收集箱的后端（有 shouji.html 就得带着）
-const BACKEND = ['cloud-functions/api/inbox/index.js', 'cloud-functions/api/inbox/photo.js', 'cloud-functions/_lib/inbox.js', 'cloud-functions/_lib/pages-blob.cjs'];
+const BACKEND = ['cloud-functions/api/inbox/index.js', 'cloud-functions/api/inbox/photo.js', 'cloud-functions/_lib/inbox.js', 'cloud-functions/_lib/places.js', 'cloud-functions/_lib/pages-blob.cjs'];
 function pages(out) {
   for (const name of [...PAGES, 'edgeone.json']) copyFileSync(new URL('../' + name, import.meta.url), join(out, name));
   for (const f of BACKEND) { mkdirSync(dirname(join(out, f)), { recursive: true }); writeFileSync(join(out, f), ''); }

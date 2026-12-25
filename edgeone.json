@@ -5,7 +5,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-uC/OPiiY86DA3ZJd/W/bOTF3UpoUqpwrQ7s5NT75U94=' 'sha256-h6CjuAatmIVS9p1b/kjvo3Xeb09ucUgHwanLBmLGNEM=' 'sha256-a6vgbEl08tDsaitD8VkuXr4xf2ZPi8IS1VG6kUFjNec=' 'sha256-pNkL//gd8bejih9CPAhbY80DtZ0IDLQL0t+z6Dh2lqQ=' 'sha256-4Qqwi3Y/rh+czFfqdZVxV7rGokMSAIX/oLbTk06Ve3w=' 'sha256-DB3UiLQ3xnrVsYZPmtO/GVudbhLMYZrRgbI5nehrQvI=' 'sha256-8bSgRjqePniA6brwwUNXqZaa5+hQico72mEtEuwkfSs=' 'sha256-ttGrWyWB0IGJrpjIdJzZFGhwge50AqDxth12AjpO+Y0=' 'sha256-6RRnks5ZF4C6EagZ2lXzO+DwydhHvKfx2efMdMTyYnw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob: https://dict.youdao.com; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-uC/OPiiY86DA3ZJd/W/bOTF3UpoUqpwrQ7s5NT75U94=' 'sha256-h6CjuAatmIVS9p1b/kjvo3Xeb09ucUgHwanLBmLGNEM=' 'sha256-a6vgbEl08tDsaitD8VkuXr4xf2ZPi8IS1VG6kUFjNec=' 'sha256-pNkL//gd8bejih9CPAhbY80DtZ0IDLQL0t+z6Dh2lqQ=' 'sha256-DB3UiLQ3xnrVsYZPmtO/GVudbhLMYZrRgbI5nehrQvI=' 'sha256-4Qqwi3Y/rh+czFfqdZVxV7rGokMSAIX/oLbTk06Ve3w=' 'sha256-8bSgRjqePniA6brwwUNXqZaa5+hQico72mEtEuwkfSs=' 'sha256-wG5p4FoQm+rPxGUkESckIkAp6fKUr01mIbTQP1MVJM0=' 'sha256-6RRnks5ZF4C6EagZ2lXzO+DwydhHvKfx2efMdMTyYnw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob: https://dict.youdao.com; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -26,6 +26,69 @@
         {
           "key": "X-Frame-Options",
           "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/js/*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/vendor/*.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/audio/*.m4a",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/audio-override/*.m4a",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/audio-en/w-*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/audio-en/p*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/audio-zh/w-*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     }
