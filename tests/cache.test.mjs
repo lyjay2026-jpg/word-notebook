@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAGES } from '../tools/stamp.mjs';
-import { LONG, cacheOf } from '../tools/check-live.mjs';
+import { FRESH, LONG, cacheOf } from '../tools/check-live.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), read = f => readFileSync(join(root, f), 'utf8');
 const config = JSON.parse(read('edgeone.json')), cache = path => cacheOf(config, path);
@@ -34,7 +34,14 @@ test('没有版本号的不存：网页、清单、数据、英语句子的录�
   assert.ok(sentences.length > 100);
   const fresh = ['/', ...PAGES.map(p => '/' + p), '/audio/manifest.json', '/audio-en/manifest.json', ...readdirSync(join(root, 'data')).map(f => '/data/' + f),
     ...sentences.flatMap(f => ['/audio-en/' + f, '/audio-zh/' + f]), '/hanzi/4e00.json', '/img/kuromi.png', '/vendor/hanzi-writer-LICENSE.txt', '/api/inbox', '/api/inbox/photo', '/edgeone.json'];
-  for (const p of fresh) assert.equal(cache(p), '', p + ' 没有版本号，内容换了网址不变，不能让浏览器一直存着');
+  for (const p of fresh) assert.ok(['', FRESH].includes(cache(p)), p + ' 没有版本号，内容换了网址不变，不能让浏览器一直存着');
+});
+
+// 2026-12-25 在线上查到的：平台看文件名里有数字（english-3a-juzi.json、week-2026-12-07.m4a），就当成带哈希的，让浏览器存一年
+test('名字里带数字、平台会猜错的：数据文件和本周一句的录音，明写「每次都问」', () => {
+  for (const f of readdirSync(join(root, 'data'))) assert.equal(cache('/data/' + f), FRESH, f);
+  for (const f of readdirSync(join(root, 'audio-en')).filter(f => f.startsWith('week-'))) assert.equal(cache('/audio-en/' + f), FRESH, f);
+  assert.match(FRESH, /max-age=0/);
 });
 
 test('存一年的录音，除了清单里的，只有重复的短语（清单用的是另一个文件）', () => {

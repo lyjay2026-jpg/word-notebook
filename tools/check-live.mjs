@@ -32,7 +32,7 @@ export async function checkLive(site, o = {}) {
 }
 /* ---------- 缓存和 CSP：带版本号的脚本、录音要让浏览器存一年；网页、清单、数据、没带版本号的录音不能存；
    网页的 CSP 不能有 unsafe-inline，网页里那段脚本的哈希要在同一次回答的 CSP 里（不在，浏览器不运行它，页面打不开） ---------- */
-export const LONG = 'public, max-age=31536000, immutable';
+export const LONG = 'public, max-age=31536000, immutable', FRESH = 'public, max-age=0, must-revalidate';   // FRESH：明写「每次都问」，给平台按文件名会猜错的那几种用
 // edgeone.json 的 source 只比网址的路径（? 后面的不看）；* 匹配任意内容，一条规则最多一个
 const hit = (source, path) => { const i = source.indexOf('*'); return i < 0 ? path === source : path.length >= source.length - 1 && path.startsWith(source.slice(0, i)) && path.endsWith(source.slice(i + 1)); };
 // 照规则，这个路径的 Cache-Control 是什么；没写就是 ''，用平台默认的「每次都问服务器」
