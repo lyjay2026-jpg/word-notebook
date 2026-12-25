@@ -9,7 +9,9 @@ before(async () => { site = await serve(); browser = await launch(); });
 after(async () => { await browser?.close(); site?.close(); });
 
 const DAY = '?today=2026-12-17', C = 'jisuan-v1';
-const others = { 'juzi-v1': { v: 1, stars: 7 }, 'shuxue-v1': { v: 1, stars: 8 }, 'yuwen-tingxie-v1': { v: 1, stars: 9 } };
+const others = { 'juzi-v1': { v: 1, stars: 7, seq: 1, settings: {}, queue: [], groups: [], sents: {}, days: {} },
+  'shuxue-v1': { v: 1, stars: 8, settings: {}, lab: { l: 6, w: 4 }, log: [], seed: 0 },
+  'yuwen-tingxie-v1': { v: 1, stars: 9, settings: {}, sel: ['1'], err: { 山坡: { n: 1, ok: 1, okAt: '2026-12-16', at: '2026-12-15', l: '1' } }, log: [] } };
 
 async function home(t, store) {
   const p = await open(browser, site.url + 'index.html' + DAY, store);
@@ -90,13 +92,24 @@ test('以前的备份没有计算这一项：照样恢复，不报错，计算�
   assert.match(await p.text('[data-a="start"]'), /接着做第 2 题/);
 });
 
-test('备份里的计算进度坏了：别的照样恢复，原来的计算进度不能被盖掉', async t => {
+const snapshot = p => p.evaluate(() => ({ ...localStorage }));
+async function rejectFile(p, data) {
+  const original = await snapshot(p);
+  await p.evaluate(() => { document.querySelector('#toast').hidden = true; });
+  await importFile(p, data);
+  await p.waitForSelector('#toast:not([hidden]), #dlg-yes:visible', { timeout: 3000 });
+  assert.equal(await p.locator('#dlg-yes').isVisible(), false);
+  assert.match(await p.text('#toast'), /备份|没导入/);
+  assert.deepEqual(await snapshot(p), original);
+}
+
+test('备份里的计算进度坏了：整份拒绝，保留全部原进度', async t => {
   const p = await home(t), mine = await practise(p), file = await exportFile(p);
   const day = { ...mine.day };
   const broken = ['坏的', 5, [], {}, { ...mine, v: 2 }, { ...mine, reviews: null }, { ...mine, day: { ...day, qs: day.qs.slice(1) } }, { ...mine, day: { ...day, i: 12 } }, { ...mine, day: { ...day, values: null } }];
   let n = 30;
   for (const jisuan of broken) {
-    await restore(p, { ...file, st: { ...file.st, stars: ++n }, jisuan }, n);
+    await rejectFile(p, { ...file, st: { ...file.st, stars: ++n }, jisuan });
     assert.deepEqual(await p.get(C), mine, JSON.stringify(jisuan).slice(0, 60));
   }
   // 首页不肯写的，确实是计算页也不认的（它读到会停掉保存）
@@ -129,12 +142,13 @@ test('打字练习的成绩和自己加的文章：导出，到另一台设备�
   assert.match(await b.text('#app'), /Hi.*春天/); assert.equal(await b.locator('#warn').isVisible(), false);
 });
 
-test('以前的备份没有打字这一项，或者这一项坏了：别的照样恢复，打字的进度留着', async t => {
+test('以前的备份可以缺打字，打字数据坏了则整份拒绝', async t => {
   const p = await home(t, { [D]: typed }), file = await exportFile(p), { dazi, ...old } = file;
   let n = 40;
   await restore(p, { ...old, st: { ...file.st, stars: ++n } }, n); assert.deepEqual(await p.get(D), typed);
-  const art = typed.arts[0], broken = ['坏的', 5, [], {}, null, { ...typed, v: 2 }, { ...typed, best: [] }, { ...typed, best: { 'zh-1': 5 } }, { ...typed, arts: {} }, { ...typed, settings: 5 }, { ...typed, arts: [5] }, { ...typed, arts: [{ ...art, id: '"><b>' }] }, { ...typed, arts: [{ ...art, title: 5 }] }, { ...typed, arts: [{ ...art, lang: 'fr' }] }, { ...typed, arts: [{ ...art, pinyin: undefined }] }];
-  for (const x of broken) { await restore(p, { ...file, st: { ...file.st, stars: ++n }, dazi: x }, n); assert.deepEqual(await p.get(D), typed, JSON.stringify(x).slice(0, 60)); }
+  await restore(p, { ...old, st: { ...file.st, stars: ++n }, dazi: null }, n);
+  const art = typed.arts[0], broken = ['坏的', 5, [], {}, { ...typed, v: 2 }, { ...typed, best: [] }, { ...typed, best: { 'zh-1': 5 } }, { ...typed, arts: {} }, { ...typed, settings: 5 }, { ...typed, arts: [5] }, { ...typed, arts: [{ ...art, id: '"><b>' }] }, { ...typed, arts: [{ ...art, title: 5 }] }, { ...typed, arts: [{ ...art, lang: 'fr' }] }, { ...typed, arts: [{ ...art, pinyin: undefined }] }];
+  for (const x of broken) { await rejectFile(p, { ...file, st: { ...file.st, stars: ++n }, dazi: x }); assert.deepEqual(await p.get(D), typed, JSON.stringify(x).slice(0, 60)); }
   // 首页不肯写的，确实是打字页也不认的
   await p.goto(site.url + 'dazi.html');
   assert.deepEqual(await p.evaluate(([list, ok]) => [...list.map(DZ.valid), DZ.valid(ok)], [broken, typed]), [...broken.map(() => false), true]);
@@ -153,12 +167,13 @@ test('英语句型的进度：导出、清空、导入，全部回来，打开�
   assert.deepEqual(await a.get(X), jx); assert.match(await a.text('#app'), /7/); assert.deepEqual(a.errs, []);
 });
 
-test('以前的备份没有英语句型这一项，或者这一项坏了：别的照样恢复，英语句型的进度留着', async t => {
+test('以前的备份可以缺英语句型，英语句型坏了则整份拒绝', async t => {
   const p = await home(t, { [X]: jx }), file = await exportFile(p), { juxing, ...old } = file;
   let n = 60;
   await restore(p, { ...old, st: { ...file.st, stars: ++n } }, n); assert.deepEqual(await p.get(X), jx);
-  const r = jx.reviews['1-yn1'], broken = ['坏的', 5, [], {}, null, { ...jx, v: 2 }, { ...jx, unit: '3' }, { ...jx, mode: 'x' }, { ...jx, stars: null }, { ...jx, days: { a: 5 } }, { ...jx, seen: [] }, { ...jx, reviews: { a: 5 } }, { ...jx, reviews: { a: { ...r, stage: 4 } } }, { ...jx, reviews: { a: { ...r, due: '"><b>' } } }];
-  for (const x of broken) { await restore(p, { ...file, st: { ...file.st, stars: ++n }, juxing: x }, n); assert.deepEqual(await p.get(X), jx, JSON.stringify(x).slice(0, 60)); }
+  await restore(p, { ...old, st: { ...file.st, stars: ++n }, juxing: null }, n); assert.deepEqual(await p.get(X), jx);
+  const r = jx.reviews['1-yn1'], broken = ['坏的', 5, [], {}, { ...jx, v: 2 }, { ...jx, unit: '3' }, { ...jx, mode: 'x' }, { ...jx, stars: null }, { ...jx, days: { a: 5 } }, { ...jx, seen: [] }, { ...jx, reviews: { a: 5 } }, { ...jx, reviews: { a: { ...r, stage: 4 } } }, { ...jx, reviews: { a: { ...r, due: '"><b>' } } }];
+  for (const x of broken) { await rejectFile(p, { ...file, st: { ...file.st, stars: ++n }, juxing: x }); assert.deepEqual(await p.get(X), jx, JSON.stringify(x).slice(0, 60)); }
   // 首页不肯写的，确实是英语句型页也不认的
   await p.goto(site.url + 'juxing.html');
   assert.deepEqual(await p.evaluate(([list, ok]) => [...list.map(JX.valid), JX.valid(ok)], [broken, jx]), [...broken.map(() => false), true]);
@@ -169,4 +184,69 @@ test('首页「英语句子」下面就是「英语句型」，点进去能回�
   await p.act('tab', '[data-v="home"]');
   assert.match(await p.text('a[href="juxing.html"]'), /🔄 ?英语句型 ?改成问句 · 对划线部分提问 · 同义句/);
   await p.locator('a[href="juxing.html"]').click(); await p.locator('[data-a="start"]').first().waitFor(); await p.locator('.back').click(); await p.locator('a[href="juxing.html"]').waitFor(); assert.deepEqual(p.errs, []);
+});
+
+test('20 种坏备份逐字保留所有进度，旧版星星、日期和错词原样恢复', async t => {
+  const a = await home(t, others), file = await exportFile(a);
+  const g = { id: 'g2', date: '2026-12-31', wids: ['w1'], stage: 0, last: '2026-12-31', due: '2027-01-01', hist: [{ d: '2026-12-31', n: 1, r: 1 }] };
+  Object.assign(file.st, { seq: 3, stars: 32, groups: [g], words: { w1: { w: 'apple', m: '苹果', gid: g.id, last: g.date, right: 1, wrong: 0, err: null } } });
+  const p = await home(t, { ...others, [D]: typed, 'danci-xiaoben-v1': { ...file.st, stars: 50 } });
+  const y = file.yuwen, s = file.st;
+  for (const bad of [
+    { yuwen: {} }, { yuwen: [] }, { yuwen: { ...y, v: 2 } }, { yuwen: { ...y, stars: -1 } },
+    { yuwen: { ...y, err: [] } }, { yuwen: { ...y, err: { 山坡: {} } } }, { yuwen: { ...y, sel: [null] } },
+    { yuwen: { ...y, log: [null] } }, { yuwen: { ...y, groups: [{}] } }, { yuwen: { ...y, queue: [5] } },
+    { st: { ...s, words: null } }, { st: { ...s, settings: { perDay: 0 } } }, { st: { ...s, queue: [null] } },
+    { st: { ...s, groups: [{ ...g, due: '2027-02-29' }] } }, { st: { ...s, days: [] } },
+    { pics: { apple: {} } }, { juzi: { ...file.juzi, sents: [] } }, { shuxue: { ...file.shuxue, log: [{}] } },
+    { st: { ...s, extra: JSON.parse('['.repeat(80) + '0' + ']'.repeat(80)) } }, { st: { ...s, constructor: {} } }
+  ]) await rejectFile(p, { ...file, ...bad });
+  await restore(p, file, 32);
+  assert.deepEqual(await p.get('danci-xiaoben-v1'), file.st);
+  for (const [k, v] of Object.entries(others)) assert.deepEqual(await p.get(k), v);
+  assert.deepEqual(await p.get(D), typed);
+});
+
+test('给 prototype 这个词配了图：导出，到另一台设备导入，图还在', async t => {
+  const P = 'danci-xiaoben-v1-pics', pics = { prototype: '🧪', apple: '🍎' };
+  const a = await home(t, { [P]: pics }), file = await exportFile(a);
+  assert.deepEqual(file.pics, pics);
+  const b = await home(t);
+  await restore(b, file);
+  assert.deepEqual(await b.get(P), pics);
+});
+
+test('写到语文时空间不足，逐字还原单词、图片和原本不存在的键', async t => {
+  const p = await home(t, others), file = await exportFile(p);
+  file.st.stars = 80;
+  file.pics = { pear: '🍐' };
+  file.yuwen.stars = 40;
+  const before = await snapshot(p);
+  await p.evaluate(() => {
+    const put = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === 'yuwen-tingxie-v1') throw new DOMException('满了', 'QuotaExceededError');
+      return put.call(this, k, v);
+    };
+  });
+  await importFile(p, file);
+  await p.locator('#dlg-yes').click();
+  await p.locator('#toast').waitFor();
+  assert.deepEqual(await snapshot(p), before);
+  assert.match(await p.text('#toast'), /语文.*没导入.*原来的进度没变/);
+  assert.deepEqual((await exportFile(p)).st, { ...file.st, stars: 0 });
+});
+
+test('确认前另一标签页已保存，提示具体科目并保留新进度', async t => {
+  const p = await home(t, others), file = await exportFile(p);
+  const other = await p.context().newPage();
+  await other.goto(site.url + 'yuwen.html' + DAY);
+  await importFile(p, { ...file, st: { ...file.st, stars: 100 } });
+  await p.locator('#dlg-yes').waitFor();
+  await other.evaluate(d => localStorage.setItem('yuwen-tingxie-v1', JSON.stringify(d)), { ...file.yuwen, stars: 22 });
+  const saved = await snapshot(p);
+  await p.locator('#dlg-yes').click();
+  await p.locator('#toast').waitFor();
+  assert.match(await p.text('#toast'), /语文.*没导入/);
+  assert.deepEqual(await snapshot(p), saved);
 });

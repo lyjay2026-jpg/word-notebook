@@ -79,7 +79,7 @@ test('340 个词：听中文、看中文，题目上都不露答案，也不和�
         const w = r0.items[r0.q[i]].w, btn = document.querySelector('[data-a="peek"]'); if (btn) btn.click();
         const t = document.querySelector('#ses').innerText, zhs = document.querySelector('.hear').innerText;
         if ((' ' + bare(t) + ' ').includes(' ' + bare(w) + ' ')) out.push(w + '：' + t); if (!/[一-龥]/.test(zhs.replace('听中文，写英文', '').replace('听一遍', ''))) out.push(w + ' 没有中文');
-        document.querySelector('[data-a="pnext"]').click();
+        const next = document.querySelector('[data-a="pnext"]'); next.disabled = false; next.click();   // 新题的按钮先挡一下防连点（250 毫秒），这条不测连点，直接放开
       }
       return out;
     }, { k: K, zh: ask === 'zh' });

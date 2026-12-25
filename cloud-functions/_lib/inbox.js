@@ -10,11 +10,12 @@
    Blob 没有「不存在才写」（SDK 注明 onlyIfNew 不起作用），所以不用计数器：
    先记一笔再数笔数，超了就撤掉，同时传也不会超。日期都按上海时间，用服务器的钟。 */
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { PLACES } from './places.js';
 
 export const MAX = { bytes: 1258291, body: 65536, text: 500, perItem: { photo: 9, idea: 3 }, photosDay: 40, itemsDay: 20, ipHour: 10, ids: 100, photos: 500, page: 50, log: 20 };   // bytes 是 1.2MB
 export const KINDS = {
   photo: ['归纳纸', '语文课文', '单词、词语', '其他'],
-  modules: ['背单词', '英语句子', '语文听写', '计算练习', '周长', '打字练习', '其他'],
+  modules: PLACES,   // 「哪个地方」：名单在 js/modules.js，npm run stamp 生成 places.js，这里不另写
   problems: ['没声音', '读得不对', '内容有错', '打不开', '想加东西', '其他']
 };
 export const STATUS = ['new', 'doing', 'done'];

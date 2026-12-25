@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="4ed860b5">
+<meta name="ver" content="7dce92ae">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34,7 +34,7 @@ p{margin:0}
 
 #app{max-width:720px;margin:0 auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
-.back{display:inline-flex;align-items:center;min-height:36px;font-size:14.5px;font-weight:700;color:var(--muted);text-decoration:none;border:2px solid var(--soft);border-radius:999px;padding:2px 12px;background:#fff;margin-bottom:8px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:700;color:var(--muted);text-decoration:none;border:2px solid var(--soft);border-radius:999px;padding:2px 12px;background:#fff;margin-bottom:8px}
 .hi{font-family:var(--round);font-size:25px;font-weight:700;line-height:1.25}
 .dt{color:var(--muted);font-size:14px;margin-top:2px}
 .chips{display:flex;gap:6px;flex-shrink:0;padding-top:44px}
@@ -52,7 +52,7 @@ p{margin:0}
 .btn.sm{font-size:14.5px;padding:5px 12px;min-height:44px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .seg{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
-.seg button{flex:1;border:0;background:none;min-height:46px;padding:6px 12px;font-size:15.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg button{flex:1;min-width:44px;border:0;background:none;min-height:46px;padding:6px 12px;font-size:15.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .seg button+button{border-left:2px solid var(--ink)}
 .seg button.on{background:var(--pri)}
 .set{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:12px 0;flex-wrap:wrap}
@@ -94,7 +94,7 @@ p{margin:0}
 
 /* ---------- 变长方形 ---------- */
 .seg.five{margin-bottom:10px}
-.seg.five button{padding:6px 2px;font-size:15px;min-height:42px}
+.seg.five button{padding:6px 2px;font-size:15px;min-height:44px}
 .cR{color:var(--bad)}
 .tried{font-size:15px;color:var(--muted);text-align:center;margin-top:4px}
 
@@ -970,6 +970,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (!S || S.done || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.repeat && e.key === 'Enter') { e.preventDefault(); return; }
   if (S.state === 'ask' || S.state === 'hint') {
     if (/^\d$/.test(e.key)) { A.key({ dataset: { v: e.key } }); e.preventDefault(); }
     else if (e.key === 'Backspace') { A.key({ dataset: { v: '⌫' } }); e.preventDefault(); }

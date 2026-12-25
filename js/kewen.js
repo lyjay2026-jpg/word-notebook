@@ -13,7 +13,7 @@
 .proof .w{display:inline-flex;margin-right:9px}
 .proof .nl{flex-basis:100%;height:0}
 .proof .p{font-size:24px;line-height:36px;margin-right:9px;color:var(--muted);overflow-wrap:anywhere;min-width:0}
-.zi{border:2px solid transparent;border-radius:9px;background:none;padding:1px 3px 3px;cursor:pointer;text-align:center;min-width:34px;font-family:inherit;color:inherit}
+.zi{border:2px solid transparent;border-radius:9px;background:none;padding:1px 3px 3px;cursor:pointer;text-align:center;min-width:44px;font-family:inherit;color:inherit}
 .zi i{display:block;font-style:normal;font-size:15px;line-height:20px;color:#3C5F8A}
 .zi b{display:block;font-weight:500;font-size:25px;line-height:34px}
 .zi.poly{background:#FFE58A}

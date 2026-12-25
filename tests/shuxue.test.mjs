@@ -119,7 +119,7 @@ test('背单词的备份会带上数学进度；首页有数学入口', async ()
   const { readFileSync } = await import('node:fs');
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   assert.match(html, /shuxue: shuxueData\(\)/);
-  assert.match(html, /localStorage\.setItem\(SKEY/);
+  assert.ok(html.includes("['shuxue', SKEY]") && html.includes('Progress.restore(localStorage, changes)'));
   assert.match(html, /const SKEY = 'shuxue-v1'/);
   assert.match(html, /href="shuxue\.html"/);
   const sx = readFileSync(join(root, 'shuxue.html'), 'utf8');

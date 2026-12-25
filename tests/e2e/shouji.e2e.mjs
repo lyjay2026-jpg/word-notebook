@@ -282,6 +282,17 @@ test('服务器不收时说得出原因，照片还在；「不要了」要再�
   await p.act('drop'); await p.locator('#dlg-no').click(); assert.equal(await p.locator('#pend .card').count(), 1); await p.act('drop'); await p.locator('#dlg-yes').click(); await until(() => p.locator('#pend .card').count().then(c => !c), 3000, '去掉'); assert.equal(await p.evaluate(async () => (await SHOUJI.makeBox(indexedDB).all()).length), 0); await p.context().close();
 });
 
+test('提意见：「哪个地方」有「英语句型」，排在「英语句子」后面；选它交上去，交过的列表、后台、管理页都写着它；手机上不用左右滑', async () => {
+  wipe(); const p = await IDEA(browser, { width: 390, height: 844 });
+  assert.deepEqual(await p.locator('#form [data-k="module"]').evaluateAll(a => a.map(x => x.dataset.v)), ['背单词', '英语句子', '英语句型', '语文听写', '计算练习', '周长', '打字练习', '其他']);
+  await kind(p, '英语句型', 'module'); assert.equal(await p.text('#form [data-k="module"].on'), '英语句型');
+  await kind(p, '内容有错'); await p.locator('#note').fill('第 3 题的答案不对'); await p.act('submit');
+  await until(async () => /英语句型 · 内容有错/.test(await p.text('#list')), 8000, '交好，列表里有'); assert.equal(items(), 1);
+  assert.equal(JSON.parse(await store.get(store.keys('items/')[0])).module, '英语句型');
+  await flat(p, '提意见'); assert.deepEqual(p.errs, []); await p.context().close();
+  const m = await MINE(); await m.locator('.it').waitFor(); assert.match(await m.text('.it'), /英语句型 · 内容有错.*第 3 题的答案不对/); assert.deepEqual(m.errs, []); await m.context().close();
+});
+
 test('口令不进首页的备份；页面上的选项和后端收的一样；管理页不让搜索、首页没有它的入口', async () => {
   const mine = randomUUID(), p = await open(browser, site.url, { 'shouji-key-v1': FAMILY, 'shouji-admin-key-v1': ADMIN, 'shouji-mine-v1': [mine] }); await p.act('tab', '[data-v="settings"]'); const [d] = await Promise.all([p.waitForEvent('download'), p.act('exportData')]), text = readFileSync(await d.path(), 'utf8'); assert.ok(!text.includes(FAMILY) && !text.includes(ADMIN)); assert.ok(!text.includes(mine), '交过的编号也不进备份：拿到备份的人看不了这台设备交的东西'); assert.equal(await p.locator('a[href*="admin"]').count(), 0); await p.context().close();
   const h = await PHOTO(), vals = k => h.locator(`[data-k="${k}"]`).evaluateAll(a => a.map(x => x.dataset.v)); assert.deepEqual(await vals('kind'), KINDS.photo); await h.act('home'); await toIdea(h); assert.deepEqual(await vals('module'), KINDS.modules); assert.deepEqual(await vals('kind'), KINDS.problems); await h.context().close();

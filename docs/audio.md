@@ -50,6 +50,10 @@
 
 键是小写的英文。清单一样由 `npm run audio:manifest` 生成，网页一样用 `{ cache: 'no-cache' }` 拿，正在默写时不换，拿不到就按文件名放。英语句子（`1-3.m4a` 这些）还没有带哈希，要换录音时先把它们也加进来。
 
+## 浏览器存多久（`edgeone.json`）
+
+带哈希去拿的录音（两张清单里的：`audio/*.m4a`、`audio-override/*.m4a`、`audio-en/w-*`、`audio-en/p*`、`audio-zh/w-*`）让浏览器存一年，再听不用问服务器。清单、英语句子的录音（`1-3.m4a` 这些）、本周一句的录音网址不带哈希，不存，每次都问。新加一类录音：带哈希的把路径加进 `edgeone.json` 存一年的规则，`tests/cache.test.mjs` 和部署后的 `npm run check:live` 会查对不对。
+
 ## 换录音的步骤（Codex 也照这个做）
 
 1. 生成录音，放进 `audio/`（背单词的放 `audio-en/`、`audio-zh/`），文件名规则不变。真人录音照旧用 `npm run voice:record` 放进 `audio-override/`。

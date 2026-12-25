@@ -36,6 +36,14 @@ async function setup(t) {
   return { p, check };
 }
 
+// 数字字段损坏时，导入应拒绝整份备份。本机已有的旧记录仍单独检查显示。
+async function rejected(p, file) {
+  const before = await p.evaluate(() => ({ ...localStorage }));
+  await p.locator('#file').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await p.locator('#toast').waitFor();
+  assert.equal(await p.locator('#dlg-yes').isVisible(), false);
+  assert.deepEqual(await p.evaluate(() => ({ ...localStorage })), before);
+}
 async function restore(p, file) {
   await p.locator('#file').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await p.locator('#dlg-yes').tap();
@@ -98,7 +106,10 @@ test('备份中的计数、复习间隔、长宽和本机声音日志也不能�
   }
   file.shuxue = { v: 1, stars: text, lab: { l: text, w: text }, log: [{ d: day, first: text, n: text, stars: 1 }] };
   file.yuwen = { v: 1, stars: text, err: { 山坡: { n: text, ok: 0, at: day, l: '1' } }, log: [{ d: day, n: text, bad: text }] };
-  await restore(p, file);
+  await rejected(p, file);
+  await p.evaluate(d => {
+    for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v));
+  }, { 'danci-xiaoben-v1': file.st, 'juzi-v1': file.juzi, 'shuxue-v1': file.shuxue, 'yuwen-tingxie-v1': file.yuwen });
   await p.evaluate(ms => localStorage.setItem('sound-log-v1', JSON.stringify([{ t: 1, w: '山坡', ms }])), text);
   const visit = async page => {
     await p.goto(site.url + page + '?today=' + day);
@@ -142,8 +153,8 @@ test('备份里的计算进度：首页、做题、结果都原样显示标签�
   const seen = [];
   const visit = async (jisuan, play) => {
     await p.goto(site.url + 'index.html#settings');
-    await restore(p, { ...backup({ id: 'w1', w: 'apple', m: '苹果', u: '' }), jisuan });
-    assert.deepEqual(await p.get('jisuan-v1'), jisuan, '进度确实写进去了');
+    await rejected(p, { ...backup({ id: 'w1', w: 'apple', m: '苹果', u: '' }), jisuan });
+    await p.evaluate(d => localStorage.setItem('jisuan-v1', JSON.stringify(d)), jisuan);
     await p.goto(calcUrl); await p.locator('header').waitFor();
     if (play) { await p.act('start'); await p.locator('[data-view="play"]').waitFor(); }
     const shown = await p.text('#app');

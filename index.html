@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="dc745474">
+<meta name="ver" content="cc483de7">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,6 +27,7 @@ html,body{margin:0;min-height:100%}
 body{font-family:var(--zh);color:var(--ink);background:var(--paper) radial-gradient(#EADDC4 1px,transparent 1.3px) 0 0/22px 22px;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
 body.in-ses{overflow:hidden}
 button{font-family:inherit;color:inherit;touch-action:manipulation}
+button[data-a],summary,.ck,input[type=text]{min-width:44px;min-height:44px}
 h1,h2,h3{font-family:var(--round);margin:0}
 p{margin:0}
 
@@ -273,7 +274,7 @@ input.nin:focus{outline:3px solid var(--pri);outline-offset:1px}
 .wq-zh{font-family:var(--round);font-size:19px;font-weight:700;line-height:1.3;margin:0}
 .wq-en{font-family:var(--en);font-size:15px;line-height:1.35;margin:2px 0 0}
 .wq-by{font-size:12px;color:var(--muted);margin:2px 0 0}
-.wq .spk{width:34px;height:34px;box-shadow:0 2px 0 var(--ink)} .wq .spk svg{width:18px;height:18px}
+.wq .spk{width:34px;height:34px;min-width:0;min-height:0;box-shadow:0 2px 0 var(--ink)} .wq .spk svg{width:18px;height:18px}
 .wq .spk:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
 .wq .spk.on{background:var(--pri)}
 .ywl.sx{margin-top:0;background:#F0F7FF}
@@ -344,6 +345,7 @@ img.pic{object-fit:cover;border:2px solid var(--ink);background:#fff}
 <input type="file" id="picfile" accept="image/*" hidden>
 
 <script src="js/fresh.js?v=35dfe996"></script>
+<script src="js/progress.js?v=2cd0f38f"></script>
 <script src="js/ask-core.js?v=cfc0007f"></script>
 <script src="js/cheer.js?v=89041656"></script>
 <script src="js/sound.js?v=00484c7d"></script>
@@ -476,7 +478,8 @@ const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.get
 const parse = s => { const a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
 const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return fmt(d); };
 const diffDays = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
-const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return /^\d{4}-\d\d-\d\d$/.test(v) ? v : null; })();
+const validDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return validDay(v) ? v : null; })();
 const today = () => FAKE || fmt(new Date());
 const WK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const wk = s => WK[parse(s).getDay()];
@@ -548,10 +551,6 @@ function shuxueData() { try { return JSON.parse(localStorage.getItem(SKEY)) || n
    计算页读到格式不对的进度会停掉保存，所以导入前按它的 load() 同样查一遍，不对就不写，留着原来的 */
 const CKEY = 'jisuan-v1';
 function jisuanData() { try { return JSON.parse(localStorage.getItem(CKEY)) || null; } catch (e) { return null; } }
-function jisuanOk(d) {
-  if (!d || d.v !== 1 || !d.reviews || typeof d.reviews !== 'object') return false;
-  const y = d.day; return !y || !!(Array.isArray(y.qs) && y.qs.length === 12 && y.qs[y.i] && Array.isArray(y.values));
-}
 /* 英语句子（juzi.html）的进度：一样只管备份 */
 const JKEY = 'juzi-v1';
 function juziData() { try { return JSON.parse(localStorage.getItem(JKEY)) || null; } catch (e) { return null; } }
@@ -560,19 +559,9 @@ function juziData() { try { return JSON.parse(localStorage.getItem(JKEY)) || nul
    打字页读到格式不对的也会停掉保存，所以导入前按 js/dazi-core.js 的 valid() 同样查一遍 */
 const DKEY = 'dazi-v1';
 function daziData() { try { return JSON.parse(localStorage.getItem(DKEY)) || null; } catch (e) { return null; } }
-function daziOk(d) {
-  const o = x => !!x && typeof x === 'object' && !Array.isArray(x);
-  return o(d) && d.v === 1 && o(d.best) && Object.values(d.best).every(o) && (d.settings === undefined || o(d.settings)) && Array.isArray(d.arts)
-    && d.arts.every(a => o(a) && /^my-\d+$/.test(a.id) && typeof a.title === 'string' && typeof a.text === 'string' && (a.lang === 'en' || (a.lang === 'zh' && typeof a.pinyin === 'string')));
-}
-/* 英语句型（juxing.html）的进度：一样只管备份。导入前按 js/juxing-core.js 的 valid() 同样查一遍 */
+/* 英语句型（juxing.html）的进度：一样只管备份 */
 const XKEY = 'juxing-v1';
 function juxingData() { try { return JSON.parse(localStorage.getItem(XKEY)) || null; } catch (e) { return null; } }
-function juxingOk(d) {
-  const o = x => !!x && typeof x === 'object' && !Array.isArray(x);
-  return o(d) && d.v === 1 && Number.isInteger(d.unit) && ['type', 'paper'].includes(d.mode) && Number.isFinite(d.stars) && o(d.cards) && o(d.seen) && o(d.days) && Object.values(d.days).every(Array.isArray)
-    && o(d.reviews) && Object.values(d.reviews).every(r => o(r) && /^\d{4}-\d\d-\d\d$/.test(r.due) && Number.isInteger(r.stage) && r.stage >= 0 && r.stage < 4);
-}
 function picOf(w) { const k = w.toLowerCase(), c = pics[k]; return c === '-' ? '' : (c || EMO[k] || ''); }
 function picHtml(w, cls) {
   const p = picOf(w); if (!p) return '';
@@ -597,7 +586,7 @@ function markWord(w, ok, t) {
   w.last = t;
   if (ok) {
     w.right = (w.right || 0) + 1;
-    if (w.err) { w.err.streak++; if (w.err.streak >= 3) w.err = null; else w.err.due = addDays(t, w.err.streak === 1 ? 2 : 4); }
+    if (w.err && w.err.due <= t) { w.err.streak++; if (w.err.streak >= 3) w.err = null; else w.err.due = addDays(t, w.err.streak === 1 ? 2 : 4); }
   } else {
     w.wrong = (w.wrong || 0) + 1;
     w.err = { streak: 0, due: addDays(t, 1) };
@@ -1199,7 +1188,8 @@ function shake() {
   w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); beep('bad');
 }
 function finish() {
-  const t = today(), total = S.items.length, wrongs = [];
+  const now = today(), t = validDay(S.day) && S.day > now ? S.day : now;
+  const total = S.items.length, wrongs = [];
   let right = 0;
   S.items.forEach((it, i) => { if (S.first[i]) right++; else wrongs.push(it); });
   const stars = right === total ? 3 : right / total >= .8 ? 2 : 1;
@@ -1518,7 +1508,14 @@ const C = {
   name(el) { st.settings.name = el.value.trim(); save(); },
   custom(el) { if (el.value.trim()) setIntervals(el.value); }
 };
-document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && A[el.dataset.a]) A[el.dataset.a](el, e); });
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled || !A[el.dataset.a]) return;
+  A[el.dataset.a](el, e);
+  // 连点两下时，第二下不能点中新题或「批改完成」。
+  const next = el.matches('.s-primary') && $('#ses .s-primary');
+  if (next && !next.disabled && next !== el) { next.disabled = true; setTimeout(() => { next.disabled = false; }, 250); }
+});
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.c; if (k && C[k]) C[k](e.target); });
 document.addEventListener('input', e => {
   if (e.target.id === 'inp') preview(); else if (e.target.id === 'errInp') errDraft = e.target.value;
@@ -1539,6 +1536,7 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('keydown', e => {
   if (!S || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.repeat && e.key === 'Enter') { e.preventDefault(); return; }
   const k = e.key;
   if (!typing()) { if (k === 'Enter') { const b = $('#ses .s-primary'); if (b) { e.preventDefault(); b.click(); } } return; }
   if (k === 'Enter') press('enter'); else if (k === 'Backspace') press('del');
@@ -1547,22 +1545,37 @@ document.addEventListener('keydown', e => {
 });
 $('#file').addEventListener('change', e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 16 * 1024 * 1024) return toast('备份太大了，原来的进度没变');
   const rd = new FileReader();
+  rd.onerror = () => toast('文件没读出来，请重新选一次');
   rd.onload = async () => {
+    const names = { st: '单词', pics: '单词图片', yuwen: '语文', shuxue: '周长', jisuan: '计算', juzi: '英语句子', juxing: '英语句型', dazi: '打字' };
+    let part;
     try {
-      const raw = JSON.parse(rd.result), d = raw && raw.st ? raw.st : raw;
-      if (!d || !Array.isArray(d.groups) || !Array.isArray(d.queue) || typeof d.words !== 'object') throw 0;
-      if (!(await ask('用备份里的内容替换现在的全部数据？', '替换', '不了', true))) return;
-      st = adopt(d); pics = (raw.st && raw.pics && typeof raw.pics === 'object') ? raw.pics : {}; save(); savePics();
-      // 新备份里带着语文听写的进度；以前的备份没有这一项，就不动现在的语文进度
-      if (raw.yuwen && typeof raw.yuwen === 'object') { try { localStorage.setItem(YKEY, JSON.stringify(raw.yuwen)); } catch (e2) {} }
-      if (raw.shuxue && typeof raw.shuxue === 'object') { try { localStorage.setItem(SKEY, JSON.stringify(raw.shuxue)); } catch (e2) {} }
-      if (jisuanOk(raw.jisuan)) { try { localStorage.setItem(CKEY, JSON.stringify(raw.jisuan)); } catch (e2) {} }
-      if (raw.juzi && typeof raw.juzi === 'object') { try { localStorage.setItem(JKEY, JSON.stringify(raw.juzi)); } catch (e2) {} }
-      if (juxingOk(raw.juxing)) { try { localStorage.setItem(XKEY, JSON.stringify(raw.juxing)); } catch (e2) {} }
-      if (daziOk(raw.dazi)) { try { localStorage.setItem(DKEY, JSON.stringify(raw.dazi)); } catch (e2) {} }
+      const raw = JSON.parse(rd.result);
+      if (!Progress.safe(raw) || (raw.app !== undefined && raw.app !== 'danci-xiaoben')) throw 0;
+      if (!raw || (raw.st === undefined && !Array.isArray(raw.queue))) throw 0;
+      const data = raw.st === undefined ? { st: raw } : raw;
+      const changes = [];
+      for (const [field, key] of [['st', KEY], ['pics', PKEY], ['yuwen', YKEY], ['shuxue', SKEY], ['jisuan', CKEY], ['juzi', JKEY], ['juxing', XKEY], ['dazi', DKEY]]) {
+        const value = data[field];
+        // 旧备份没有这一科，或者导出时还没练过（null），都保留本机进度。
+        if (field !== 'st' && (value === undefined || (field !== 'pics' && value === null))) continue;
+        if (!Progress.valid(field, value)) return toast(names[field] + '的备份格式不对，整份都没导入');
+        part = field;
+        changes.push({ key, field, value: JSON.stringify(value), old: localStorage.getItem(key) });
+      }
+      if (!(await ask('用备份里的内容替换现在的进度？', '替换', '不了', true))) return;
+      Progress.restore(localStorage, changes);
+      st = adopt(data.st);
+      if (data.pics) pics = data.pics;
       render(true); toast('已恢复备份');
-    } catch (err) { toast('这个文件不是单词小本的备份'); }
+    } catch (err) {
+      if (!part) return toast('这个文件不是单词小本的备份');
+      const why = err.changed ? '另一页刚保存过' : '请检查剩余空间';
+      const result = err.incomplete ? '有些进度没能还原，请找家长帮忙' : '原来的进度没变，' + why;
+      toast(names[err.field || part] + '没导入，' + result);
+    }
   };
   rd.readAsText(f);
 });
