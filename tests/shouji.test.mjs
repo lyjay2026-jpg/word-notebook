@@ -64,6 +64,20 @@ test('以前家里发的链接（带 #k=口令）：照样打开，地址栏里�
   assert.match(page, /makeApi\(\{ fetch: \(u, o\) => fetch\(u, o\) \}\)/, '交东西不带口令');
 });
 
+test('旧网址（github.io）只有网页、没有后台：给出新网址上的收集箱；新网址、试用地址、本机都不用搬', () => {
+  assert.equal(S.moved({ hostname: 'lyjay2026-jpg.github.io' }), 'https://sandyisthebest.cn/shouji.html');
+  assert.equal(S.moved({ hostname: 'LYJAY2026-JPG.GITHUB.IO' }), 'https://sandyisthebest.cn/shouji.html');
+  for (const hostname of ['sandyisthebest.cn', 'www.sandyisthebest.cn', 'word-notebook-20kinqq5.edgeone.dev', '127.0.0.1', 'localhost', 'github.io.sandyisthebest.cn', 'notgithub.io', '', undefined]) assert.equal(S.moved({ hostname }), '', String(hostname));
+});
+
+test('从旧网址点过来的链接（#idea、#photo）：说出要打开哪一页，再从地址栏去掉；别的 # 不动', () => {
+  const H = { urls: [], replaceState(a, b, u) { this.urls.push(u); } };
+  assert.equal(S.landing({ hash: '#idea', pathname: '/shouji.html', search: '' }, H), 'idea'); assert.deepEqual(H.urls, ['/shouji.html']);
+  assert.equal(S.landing({ hash: '#photo', pathname: '/shouji.html', search: '?x=1' }, H), 'photo'); assert.equal(H.urls[1], '/shouji.html?x=1');
+  for (const hash of ['', '#', '#ideas', '#my-3', '#k=idea', '#idea&x', '#IDEA']) assert.equal(S.landing({ hash, pathname: '/shouji.html', search: '' }, H), '', hash);
+  assert.equal(H.urls.length, 2);
+});
+
 test('这台设备交过的：只记编号，最多 100 个，重复的不多记；存坏了、乱写的都当没有', () => {
   const st = mem(), ids = Array.from({ length: 105 }, () => randomUUID());
   assert.deepEqual(S.mine(st), []); assert.deepEqual(S.mine(null), []);
