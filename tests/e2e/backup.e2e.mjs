@@ -207,6 +207,15 @@ test('20 种坏备份逐字保留所有进度，旧版星星、日期和错词�
   assert.deepEqual(await p.get(D), typed);
 });
 
+test('给 prototype 这个词配了图：导出，到另一台设备导入，图还在', async t => {
+  const P = 'danci-xiaoben-v1-pics', pics = { prototype: '🧪', apple: '🍎' };
+  const a = await home(t, { [P]: pics }), file = await exportFile(a);
+  assert.deepEqual(file.pics, pics);
+  const b = await home(t);
+  await restore(b, file);
+  assert.deepEqual(await b.get(P), pics);
+});
+
 test('写到语文时空间不足，逐字还原单词、图片和原本不存在的键', async t => {
   const p = await home(t, others), file = await exportFile(p);
   file.st.stars = 80;

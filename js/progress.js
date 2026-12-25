@@ -10,7 +10,8 @@ const Progress = (() => {
   function safe(x, depth = 0) {
     if (depth > 24) return false;
     if (!x || typeof x !== 'object') return typeof x !== 'number' || Number.isFinite(x);
-    return Object.keys(x).every(k => !['__proto__', 'constructor', 'prototype'].includes(k) && safe(x[k], depth + 1));
+    // 单词图片按单词存，prototype、constructor 也是单词：可以当键，下面只能是字或数，不能再套一层。
+    return Object.keys(x).every(k => k !== '__proto__' && (!['constructor', 'prototype'].includes(k) || !x[k] || typeof x[k] !== 'object') && safe(x[k], depth + 1));
   }
   function settings(s) {
     return obj(s) && (s.perDay === undefined || (count(s.perDay) && s.perDay > 0))
