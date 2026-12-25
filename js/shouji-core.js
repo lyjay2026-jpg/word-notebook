@@ -34,6 +34,13 @@
   // 家里以前收到的链接带着 #k=口令：现在用不着了，照样能打开，只把它从地址栏去掉
   function dropKey(loc, history) { if (!/[#&]k=/.test(loc.hash || '')) return false; history.replaceState(null, '', loc.pathname + loc.search); return true; }
 
+  /* ---------- 旧网址 ---------- */
+  // 旧网址（GitHub Pages）只放得了网页，没有收集箱的后台，交什么都交不上去：给出新网址上的收集箱。别的网址给 ''
+  const LIVE = 'https://sandyisthebest.cn/shouji.html';
+  function moved(loc) { return /\.github\.io$/i.test(loc.hostname || '') ? LIVE : ''; }
+  // 从旧网址点过来的链接带着 #idea（提意见）或 #photo（拍照发过来）：说出要打开哪一页，再从地址栏去掉
+  function landing(loc, history) { const m = /^#(idea|photo)$/.exec(loc.hash || ''); if (!m) return ''; history.replaceState(null, '', loc.pathname + loc.search); return m[1]; }
+
   /* ---------- 这台设备交过的 ---------- */
   function mine(store) { let a = []; try { a = JSON.parse(get(store, MINE)); } catch (e) {} return (Array.isArray(a) ? a : []).filter(x => typeof x === 'string' && UUID.test(x)).slice(-TOP); }
   // 点「交上去」的时候就记：就算回答没收到，下次也找得到这一条
@@ -137,5 +144,5 @@
     return (Array.isArray(a) ? a : []).slice(-20).map(x => { const d = new Date(+(x && x.t) || 0); return x && [`${d.getMonth() + 1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`, x.p, x.w, x.k, x.ok ? '有声' : '没声', (+x.ms || 0) + ' 毫秒', x.c && '通道 ' + x.c, x.err].filter(Boolean).join(' · ').slice(0, 300); }).filter(Boolean);
   }
 
-  return { say, esc, sounds, seenAt, KEY, SEEN, MINE, LONG, QUALITY, BIG, okKey, keyFromUrl, keyFromText, dropKey, mine, remember, newsOf, makeApi, makeBox, send, fit, squeeze, uuid, dayOf, fileName, hasNews, seen };
+  return { say, esc, sounds, seenAt, KEY, SEEN, MINE, LONG, QUALITY, BIG, okKey, keyFromUrl, keyFromText, dropKey, moved, landing, mine, remember, newsOf, makeApi, makeBox, send, fit, squeeze, uuid, dayOf, fileName, hasNews, seen };
 });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="e6971e67">
+<meta name="ver" content="f50bf05d">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -91,6 +91,9 @@ details p{word-break:break-all;margin-top:4px}
 .okc{background:var(--okbg)}
 .it .top b{overflow-wrap:anywhere;min-width:0}
 .last{text-align:center;margin-top:6px}
+.move{text-align:center}
+.move p{font-size:17px;margin-bottom:14px}
+.move .btn{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
 /* 点词去听写：一个词一个按钮，上面是校对过的拼音 */
 .pickw{display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:10px}
 .pickw .nl{flex-basis:100%;height:0}
@@ -128,7 +131,7 @@ details p{word-break:break-all;margin-top:4px}
 <div id="toast" role="status" hidden></div>
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-msg" hidden><div class="card"><p id="dlg-msg"></p><div class="r"><button class="btn" id="dlg-no"></button><button class="btn pri" id="dlg-yes"></button></div></div></div>
 <script src="js/fresh.js?v=35dfe996"></script>
-<script src="js/shouji-core.js?v=d8dadc1a"></script>
+<script src="js/shouji-core.js?v=1a084e67"></script>
 <script src="js/dazi-core.js?v=919dab6e"></script>
 <script src="js/juzi-core.js?v=9d6b2e68"></script>
 <script src="js/kewen.js?v=4073e841"></script>
@@ -151,6 +154,8 @@ const KINDS = {
 const TOP = { photo: 9, idea: 3 };
 
 C.dropKey(location, history);   // 以前家里发的链接带着 #k=口令：现在用不着了，照样打开，只把地址栏里的去掉
+// 旧网址（github.io）没有后台，交不上去：far 是新网址上的收集箱，「提意见」和拍照上传只画一个去那边的按钮。到了那边，to 说直接打开哪一页
+const far = C.moved(location), to = C.landing(location, history);
 const api = C.makeApi({ fetch: (u, o) => fetch(u, o) }), raw = C.makeBox(indexedDB);
 // 设备存不下（空间满了、无痕模式）也照样能交，只是要提醒别关网页
 let cant = false;
@@ -162,7 +167,7 @@ const db = DZ.open(store || { getItem: () => null, setItem() { throw new Error('
 const blank = type => ({ id: C.uuid(crypto), at: Date.now(), editing: true, item: { type, kind: '', module: '', note: '' }, photos: [] });
 /* tab：加课文 kewen / 提意见 idea。kv：加课文里现在在哪一步
    home 填名字和文字 / proof 校对拼音 / saved 存好了 / words 点词去听写 / sents 看拆好的句子 / photo 拍照发过来 */
-let tab = 'kewen', kv = 'home', form = { photo: blank('photo'), idea: blank('idea') }, pend = [], busy = false, now = '', done = 0, adding = 0, items = null, listWhy = '', since = 0;
+let tab = to === 'idea' ? 'idea' : 'kewen', kv = to === 'photo' ? 'photo' : 'home', form = { photo: blank('photo'), idea: blank('idea') }, pend = [], busy = false, now = '', done = 0, adding = 0, items = null, listWhy = '', since = 0;
 let W = { title: '', text: '', lang: '' }, cur = '', P = null, E = null;
 const ft = () => (tab === 'idea' ? 'idea' : 'photo');                    // 现在这张表交的是哪一种
 const formOn = () => tab === 'idea' || kv === 'photo';                  // 表和「交过的」在不在画面上
@@ -218,7 +223,8 @@ function draw(top) {
   const v = $('#view'), back = t => `<button class="backb" data-a="home">‹ ${t}</button>`;
   const cols = (l, sec, id) => `<div class="cols"><div>${l}</div><div><div class="sec">${sec}</div><div id="${id}"></div></div></div>`;
   $('#tab').hidden = tab === 'kewen' && kv !== 'home' && kv !== 'saved';
-  if (tab === 'idea') { v.innerHTML = cols('<div class="card" id="form"></div>', '交过的', 'list'); drawForm(); drawList(); }
+  if (far && formOn()) v.innerHTML = (tab === 'idea' ? '' : back('回到加课文')) + (tab === 'idea' ? moveHtml('idea', '交不了意见', '去新网址提意见') : moveHtml('photo', '传不了照片', '去新网址传照片'));
+  else if (tab === 'idea') { v.innerHTML = cols('<div class="card" id="form"></div>', '交过的', 'list'); drawForm(); drawList(); }
   else if (kv === 'photo') { v.innerHTML = back('回到加课文') + cols('<div class="card" id="form"></div>', '交过的', 'list'); drawForm(); drawList(); }
   else if (kv === 'proof') v.innerHTML = `<button class="backb" data-a="proofBack">‹ ${W.id ? '不改了' : '改文字'}</button>` + KEWEN.proofHtml(W);
   else if (kv === 'words') v.innerHTML = back('回去') + wordsHtml();
@@ -230,6 +236,7 @@ function draw(top) {
   if (top) scrollTo(0, 0);
   document.body.dataset.ready = '1';
 }
+const moveHtml = (page, cant, go) => `<div class="card move"><p>这个旧网址${cant}，请到新网址。</p><a class="btn pri" href="${esc(far)}#${page}">${go}</a></div>`;
 const hasNews = () => !!items && items.some(it => it.up > since && it.up > it.at);
 function drawTabs() {
   $('#tab').innerHTML = [['kewen', '📖 加课文'], ['idea', '💬 提意见']].map(([v, t]) => `<button data-a="tab" data-v="${v}" class="${tab === v ? 'on' : ''}" aria-pressed="${tab === v}">${t}${v === 'idea' && tab !== 'idea' && hasNews() ? '<i class="dot" role="img" aria-label="有新回复"></i>' : ''}</button>`).join('');

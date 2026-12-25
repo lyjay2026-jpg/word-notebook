@@ -118,6 +118,39 @@ test('以前家里发的带 #k= 的链接照样打开：不提口令，地址栏
   assert.equal(items(), 2);
 });
 
+/* 旧网址：把本地的网页放到 github.io 的名字下打开。那边只有网页，问后台一律 404，和真的 GitHub Pages 一样 */
+const OLD = 'https://lyjay2026-jpg.github.io/word-notebook/', NEW = 'https://sandyisthebest.cn/shouji.html';
+async function oldSite(size) {
+  const cx = await browser.newContext({ viewport: size || { width: 820, height: 1180 }, hasTouch: true, locale: 'zh-CN' }), asked = [];
+  await cx.route(OLD + '**', async r => {
+    const path = r.request().url().slice(OLD.length);
+    if (/^api\//.test(path)) { asked.push(path); return r.fulfill({ status: 404, contentType: 'text/html', body: '<h1>404</h1>' }); }
+    return r.fulfill({ response: await r.fetch({ url: site.url + path }) });
+  });
+  const p = await open(cx, OLD + 'shouji.html'); p.asked = asked; return p;
+}
+test('旧网址：「提意见」和拍照上传不画交不上去的表，只有一句话和去新网址的按钮；不去问后台；「加课文」照常；手机上不用左右滑', { timeout: 6e4 }, async () => {
+  const p = await oldSite(); assert.equal(await p.evaluate(() => location.hostname), 'lyjay2026-jpg.github.io');
+  assert.deepEqual(await p.locator('[data-a="tab"]').allInnerTexts(), ['📖 加课文', '💬 提意见']); assert.ok(await p.locator('#add #txt').isVisible(), '「加课文」照常');
+  await p.act('tab', '[data-v="idea"]'); const a = p.locator('#view .move a.btn');
+  await until(() => a.count(), 3000, '去新网址的按钮'); assert.equal(await a.getAttribute('href'), NEW + '#idea'); assert.equal(await a.innerText(), '去新网址提意见'); assert.match(await p.text('#view'), /这个旧网址交不了意见/);
+  assert.equal(await p.locator('#form, #note, #list, [data-a="submit"]').count(), 0, '交不上去的表不画'); await flat(p, '旧网址「提意见」');
+  await p.act('tab', '[data-v="kewen"]'); await p.locator('.last [data-a="photo"]').click();
+  await until(() => a.count(), 3000, '去新网址的按钮'); assert.equal(await a.getAttribute('href'), NEW + '#photo'); assert.equal(await a.innerText(), '去新网址传照片'); assert.match(await p.text('#view'), /这个旧网址传不了照片/);
+  assert.equal(await p.locator('#form, #file, #list, [data-a="submit"]').count(), 0, '传不上去的表不画'); await flat(p, '旧网址拍照上传');
+  await p.act('home'); await p.locator('#ttl').fill('My day'); await p.locator('#txt').fill('I get up at seven. I go to school by bus.'); await p.act('next'); await p.locator('#saved').waitFor();
+  assert.equal((await p.get('dazi-v1')).arts[0].title, 'My day', '旧网址上课文照样存在这台设备上');
+  assert.deepEqual(p.asked, [], '旧网址上不去问后台'); assert.deepEqual(p.errs, []); await p.context().close();
+});
+
+test('从旧网址点过来：#idea 直接打开「提意见」能交，#photo 直接打开拍照上传；地址栏里的去掉', async () => {
+  wipe(); const p = await open(browser, site.url + 'shouji.html#idea'); await p.locator('#form [data-k="module"]').first().waitFor();
+  assert.equal(await p.evaluate(() => location.href), site.url + 'shouji.html'); assert.equal(await p.locator('[data-a="tab"][data-v="idea"]').getAttribute('aria-pressed'), 'true');
+  await kind(p, '其他', 'module'); await kind(p, '其他'); await p.locator('#note').fill('从旧网址过来的'); await p.act('submit'); await until(() => items() === 1, 8000, '交好'); assert.deepEqual(p.errs, []); await p.context().close();
+  const q = await open(browser, site.url + 'shouji.html#photo'); await q.locator('#form [data-k="kind"]').first().waitFor();
+  assert.equal(await q.evaluate(() => location.href), site.url + 'shouji.html'); assert.match(await q.text('.backb'), /回到加课文/); assert.equal(await q.locator('.move').count(), 0, '新网址上不画去新网址的按钮'); assert.deepEqual(q.errs, []); await q.context().close();
+});
+
 test('验收 2：换一个浏览器打开，看不到别人交的；没有 ADMIN_KEY 去取全部列表、看照片、改进度、回复、删除，都是 401', { timeout: 6e4 }, async () => {
   wipe(); const a = await PHOTO(); await kind(a, '归纳纸'); await pickAll(a, files(1)); await a.locator('#note').fill('甲家的悄悄话'); await a.act('submit');
   await until(async () => /归纳纸 · 1 张/.test(await a.text('#list')), 20000, '甲交好'); const [id] = await mineOf(a);
