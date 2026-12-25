@@ -409,6 +409,21 @@ test('求几倍先列除法算式，倍字只填入答句；乘法可交换因�
   await fits(p,'完成答句');
 });
 
+test('计算练习跨过午夜，做错或复习的日期按作答日算', async t => {
+  const p = await open(t);
+  await p.goto(site.url + 'jisuan.html?today=2027-01-01');
+  await tap(p, 'start');
+  const dates = await p.evaluate(() => {
+    st.day = newDay('2026-12-31');
+    const [miss, review] = st.day.qs;
+    schedule(miss, true);
+    st.reviews[review.type] = { due: '2026-12-31', stage: 0 };
+    schedule({ ...review, review: true }, false);
+    return [st.reviews[miss.type].due, st.reviews[review.type].due];
+  });
+  assert.deepEqual(dates, ['2027-01-02', '2027-01-02']);
+});
+
 test('按错题类型换数字，第 1、2、4、7 天各复习一次，漏做顺延，再错重排', { timeout: 90000 }, async t => {
   const p = await open(t);
   await tap(p, 'start');
@@ -440,4 +455,22 @@ test('按错题类型换数字，第 1、2、4、7 天各复习一次，漏做�
   await p.evaluate(s => localStorage.setItem('jisuan-v1', JSON.stringify(s)), stored);
   assert.equal(await review(20), '2026-12-21');
   assert.equal(await review(21, true), '2026-12-22');
+});
+
+test('时间回拨不替换上次的题单，跨年、闰日照常开始', async t => {
+  const p = await open(t, portrait, 31);
+  await tap(p, 'start');
+  const goto = async date => { await p.goto(site.url + 'jisuan.html?today=' + date); await p.waitForSelector('[data-a="start"]'); };
+  for (const day of ['2027-01-01', '2028-02-29']) {
+    await goto(day);
+    await tap(p, 'start');
+    await tap(p, 'key', '1');
+    const saved = await state(p);
+    assert.equal(saved.day.date, day);
+    await goto('2026-12-31');
+    await p.evaluate(() => act('start'));
+    assert.deepEqual(await state(p), saved);
+    assert.equal(await p.locator('[data-a=start]').isDisabled(), true);
+    assert.match(await p.locator('body').innerText(), /日期/);
+  }
 });

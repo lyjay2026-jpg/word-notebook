@@ -1,6 +1,8 @@
 // 打包后检查实际上传目录（包括隐藏项），只检查，不修改。用法见 docs/deploy.md。
-import { existsSync, lstatSync, readdirSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
+
+import { PAGES, withCsp } from './stamp.mjs';
 
 // package.json 也不能传：命令行工具会把它当成普通网页文件放出去，谁都能打开（后端要用的 SDK 拷在 cloud-functions/_lib 里，用不着它）
 const blocked = /^(?:\.git|node_modules|package(?:-lock)?\.json)$|^\.env|\.(?:md|map)$/i;
@@ -34,6 +36,14 @@ function check(root) {
   if (existsSync(join(root, 'shouji.html'))) {
     const less = BACKEND.filter(p => !existsSync(join(root, p)));
     if (less.length) throw new Error('收集箱的后端没有打包进来\n' + less.map(p => '  ' + p).join('\n'));
+  }
+  const read = name => readFileSync(join(root, name), 'utf8');
+  try {
+    const raw = read('edgeone.json');
+    const expected = withCsp(JSON.parse(raw), PAGES.map(read));
+    if (JSON.stringify(expected) !== JSON.stringify(JSON.parse(raw))) throw new Error();
+  } catch {
+    throw new Error('页面或 edgeone.json 缺失，或 CSP 哈希不符，请运行 npm run stamp 后重新打包');
   }
   console.log(`部署前检查通过，共 ${files} 个文件，目录 ${root}`);
 }

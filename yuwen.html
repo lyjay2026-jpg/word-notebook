@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="c8eaea26">
+<meta name="ver" content="f3795835">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34,7 +34,7 @@ p{margin:0}
 /* ---------- 页面骨架 ---------- */
 #app{max-width:720px;margin:0 auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
-.back{display:inline-flex;align-items:center;min-height:36px;font-size:14.5px;font-weight:700;color:var(--muted);text-decoration:none;border:2px solid var(--soft);border-radius:999px;padding:2px 12px;background:#fff;margin-bottom:8px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:700;color:var(--muted);text-decoration:none;border:2px solid var(--soft);border-radius:999px;padding:2px 12px;background:#fff;margin-bottom:8px}
 .hi{font-family:var(--round);font-size:25px;font-weight:700;line-height:1.25}
 .dt{color:var(--muted);font-size:14px;margin-top:2px}
 .chips{display:flex;gap:6px;flex-shrink:0;padding-top:44px}
@@ -55,7 +55,7 @@ p{margin:0}
 .btn:disabled,.btn.pri:disabled{background:var(--soft);color:var(--muted);transform:none;cursor:default}
 .btn.pri{background:var(--pri)}
 .btn.big{font-size:19px;padding:12px 20px;flex:1;min-height:54px}
-.btn.sm{font-size:14px;padding:5px 12px;min-height:38px;border-radius:10px;box-shadow:0 3px 0 var(--ink)}
+.btn.sm{font-size:14px;padding:5px 12px;min-height:44px;border-radius:10px;box-shadow:0 3px 0 var(--ink)}
 .btn.ghost{box-shadow:none;border-color:transparent;background:none;color:var(--muted);text-decoration:underline;font-weight:500}
 .btn.ghost:active{transform:none}
 .btn.danger{color:var(--bad)}
@@ -136,12 +136,12 @@ details.grp summary .ud{font-family:var(--zh);font-size:13.5px;font-weight:700;c
 .zw .meta .good{color:var(--ok);font-weight:700}
 .say,.del{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:16px;line-height:1;cursor:pointer;flex-shrink:0;display:grid;place-items:center;padding:0}
 .say{background:var(--star)} .say svg{width:20px;height:20px}
-.mk{font-size:13px;font-weight:700;border:1.5px solid var(--bad);color:var(--bad);background:#fff;border-radius:9px;padding:0 10px;min-height:38px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.mk{font-size:13px;font-weight:700;border:1.5px solid var(--bad);color:var(--bad);background:#fff;border-radius:9px;padding:0 10px;min-height:44px;cursor:pointer;white-space:nowrap;flex-shrink:0}
 .mk.bad{background:var(--bad);color:#fff} details.grp summary .no{font-family:var(--zh);font-size:13.5px;font-weight:700;color:var(--bad)}
 #sndtxt{display:block;width:100%;margin-top:10px;border:2px solid var(--soft);border-radius:11px;padding:8px 10px;font:15px/1.5 var(--zh);color:var(--ink);background:#fff} #sndtxt[hidden]{display:none}
 .mk.on{border-color:transparent;background:var(--badbg);cursor:default;display:inline-flex;align-items:center}
 details.grp{padding:12px 16px}
-details.grp summary{cursor:pointer;font-family:var(--round);font-size:17px;min-height:30px;display:flex;align-items:center;gap:8px;list-style:none}
+details.grp summary{cursor:pointer;font-family:var(--round);font-size:17px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
 details.grp summary::-webkit-details-marker{display:none}
 details.grp summary::before{content:"▸";color:var(--muted);transition:transform .15s}
 details.grp[open] summary::before{transform:rotate(90deg)}
@@ -266,7 +266,7 @@ details.grp[open] summary{margin-bottom:4px}
 
 <script src="js/fresh.js?v=35dfe996"></script>
 <script src="vendor/hanzi-writer.min.js?v=17b11a1e"></script>
-<script src="js/yuwen-core.js?v=836c6cce"></script>
+<script src="js/yuwen-core.js?v=a0369672"></script>
 <script src="js/cheer.js?v=89041656"></script>
 <script src="js/sound.js?v=00484c7d"></script>
 <script src="js/voice.js?v=c38e8967"></script>
@@ -298,7 +298,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const pad = n => String(n).padStart(2, '0');
 const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 // 测试用：网址后面加 ?today=2026-12-20 可以假装是那一天
-const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return /^\d{4}-\d\d-\d\d$/.test(v) ? v : null; })();
+const validDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+const FAKE = (() => { const v = new URLSearchParams(location.search).get('today') || ''; return validDay(v) ? v : null; })();
 const today = () => FAKE || fmt(new Date());
 
 /* ================= 进度（只存在这台设备的浏览器里，「单词小本」导出备份时会一起带上） ================= */
@@ -623,7 +624,7 @@ function vSet() {
 }
 
 /* ================= 听写 ================= */
-let S = null, writer = null, STROKE = new Set();   // STROKE：有笔顺文件的字（课本词语表里的字）
+let S = null, writer = null, STROKE = new Set(), writerToken = 0;   // STROKE：有笔顺文件的字（课本词语表里的字）
 const chars = x => YW.charsIn(x.w);
 /* 收集箱里点「语文听写」过来的：yuwen.html#my-3。先问一句（iPad 要点一下屏幕才准出声），再把这篇课文选的词当新词学：
    先看一遍、听写、对答案，然后排进复习。一次最多学「每天新词」那么多，剩下的照每天的安排来 */
@@ -643,7 +644,7 @@ async function startRun(list, from, extra) {
   if (old && !(await ask(`上次还有一轮没写完（${runLabel(old)}）。不要那一轮了，开始新的吗？`, '开始新的', '先不'))) return;
   clearRun();
   const s = st.settings, noStroke = s.write === 'screen' && list.some(x => chars(x).some(c => !STROKE.has(c)));   // 我的课文里的字，有的没有笔顺：这一轮写在本子上
-  S = Object.assign({ list: list.slice(), i: 0, from, mode: s.mode, write: noStroke ? 'paper' : s.write, res: [], phase: 'q', tok: 0, day: today() }, extra);
+  S = Object.assign({ list: list.slice(), i: 0, from, mode: s.mode, write: noStroke ? 'paper' : s.write, res: [], phase: 'q', day: today() }, extra);
   openSes();
   if (noStroke) toast('这几个词里有屏幕上还写不了的字，这一轮写在本子上');
   if (S.phase === 'look') return renderLook();
@@ -660,7 +661,7 @@ function renderLook() {
 }
 function resumeRun() {
   const o = loadRun(); if (!o) { render(); return toast('上次的记录找不到了'); }
-  S = Object.assign(o, { tok: 0 });
+  S = o;
   openSes();
   if (S.phase === 'check') renderCheck(); else if (S.phase === 'look') renderLook(); else prep(showWord);
 }
@@ -799,13 +800,14 @@ function loadChar(ch) {
 const prefetch = w => YW.charsIn(w).forEach(c => loadChar(c).catch(() => {}));
 
 function killWriter() {
+  writerToken++;   // 退出后旧的笔顺回调不能再推进下一轮
   if (writer) { try { writer.cancelQuiz(); } catch (e) {} }
   writer = null;
 }
 function mountChar() {
   const box = $('#hw'); if (!box) return;
   killWriter(); box.innerHTML = '';
-  const ch = chars(S.list[S.i])[S.ci], size = box.clientWidth, tok = ++S.tok;
+  const ch = chars(S.list[S.i])[S.ci], size = box.clientWidth, tok = writerToken;
   S.trace = false; setMsg(''); updBot();
   writer = HanziWriter.create(box, ch, {
     width: size, height: size, padding: Math.round(size * .07),
@@ -815,7 +817,7 @@ function mountChar() {
     strokeAnimationSpeed: 1.3, delayBetweenStrokes: 220,
     leniency: 1.5, showHintAfterMisses: 3, markStrokeCorrectAfterMisses: 6,
     charDataLoader: (c, ok, fail) => { loadChar(c).then(ok, fail); },
-    onLoadCharDataError: () => { if (tok === S.tok) setMsg('这个字的笔顺没加载出来，检查一下网络，或者换成「本子上」写', 'bad'); }
+    onLoadCharDataError: () => { if (tok === writerToken) setMsg('这个字的笔顺没加载出来，检查一下网络，或者换成「本子上」写', 'bad'); }
   });
   startQuiz(tok, false);
 }
@@ -823,20 +825,20 @@ function startQuiz(tok, trace) {
   if (trace) writer.showOutline(); else writer.hideOutline();
   writer.quiz({
     onMistake: d => {
-      if (tok !== S.tok) return;
+      if (tok !== writerToken) return;
       const c = S.cs[S.ci];
       if (!trace) { c.misses++; if (d.mistakesOnStroke >= 3) c.hinted = true; }
       setMsg(trace ? '照着灰色的字描' : d.mistakesOnStroke >= 3 ? '橙色闪的就是这一笔，照着写' : '这一笔不对，再想想', 'bad');
       beep('bad');
     },
-    onCorrectStroke: () => { if (tok === S.tok) setMsg(''); },
-    onComplete: () => { if (tok === S.tok) setTimeout(() => { if (tok === S.tok) charDone(); }, 450); }
+    onCorrectStroke: () => { if (tok === writerToken) setMsg(''); },
+    onComplete: () => { if (tok === writerToken) setTimeout(() => { if (tok === writerToken) charDone(); }, 450); }
   });
 }
 function charDone() {
   S.cs[S.ci].done = true; S.ci++;
   if (S.ci < S.cs.length) { updSlots(); mountChar(); return; }
-  S.wdone = true; S.tok++;
+  S.wdone = true; writerToken++;
   const ok = YW.wordOk(S.cs); S.res[S.i] = ok; saveRun();
   S.peek = true; $('#sw').classList.add('showpy');
   updSlots(); updBot();
@@ -859,15 +861,16 @@ function renderCheck() {
 // 做完、学完以后鼓励一句（js/cheer.js）。挑一次就记在 o 上，画面重画也不换
 function cheerLine(o, kind) { if (!o.cheer && self.CHEER) o.cheer = CHEER.pick(kind); return o.cheer ? `<p class="cheer">${esc(o.cheer)}</p>` : ''; }
 function finish() {
+  const now = today(), t = validDay(S.day) && S.day > now ? S.day : now;
   const results = S.list.map((x, i) => ({ w: x.w, l: x.l, ok: !!S.res[i] }));
-  const r = YW.applyResults(st.err, results, today());
+  const r = YW.applyResults(st.err, results, t);
   const wrong = results.filter(x => !x.ok).map(x => x.w);
   const stars = YW.starsFor(results.length, wrong.length);
   // 今天的新词、到期的复习：记进安排，排好下一次
-  const f = YW.finishGroup(st, { kind: S.from === 'new' ? 'new' : S.from === 'rev' ? 'review' : '', gid: S.gid }, results, today()), g = f.g;
+  const f = YW.finishGroup(st, { kind: S.from === 'new' ? 'new' : S.from === 'rev' ? 'review' : '', gid: S.gid }, results, t), g = f.g;
   st.queue = f.queue; st.groups = f.groups; st.seq = f.seq;
   st.err = r.err; st.stars += stars;
-  st.log.unshift({ d: today(), n: results.length, bad: wrong.length, m: S.mode, w: S.write, k: S.from, gd: g ? g.date : '', rd: g ? g.stage : 0 });
+  st.log.unshift({ d: t, n: results.length, bad: wrong.length, m: S.mode, w: S.write, k: S.from, gd: g ? g.date : '', rd: g ? g.stage : 0 });
   st.log = st.log.slice(0, 600);
   save(); clearRun();
   S.phase = 'done'; S.wrong = wrong;
@@ -984,14 +987,14 @@ const A = {
   },
   giveup() {
     if (!writer || S.wdone) return;
-    const tok = ++S.tok, c = S.cs[S.ci];
+    const tok = ++writerToken, c = S.cs[S.ci];
     c.gaveUp = true; S.trace = true; updBot();
     try { writer.cancelQuiz(); } catch (e) {}
     setMsg('看它怎么写，然后跟着描一遍');
     writer.hideOutline();
-    writer.animateCharacter({ onComplete: () => { if (tok === S.tok) setTimeout(() => { if (tok === S.tok) startQuiz(tok, true); }, 500); } });
+    writer.animateCharacter({ onComplete: () => { if (tok === writerToken) setTimeout(() => { if (tok === writerToken) startQuiz(tok, true); }, 500); } });
   },
-  skipTrace() { S.tok++; killWriter(); charDone(); },
+  skipTrace() { killWriter(); charDone(); },
   flip(el) {
     const i = Number(el.dataset.i); S.res[i] = !S.res[i];
     el.classList.toggle('bad', !S.res[i]); el.querySelector('.res').textContent = S.res[i] ? '✓ 对' : '✗ 错';
@@ -1009,9 +1012,13 @@ document.addEventListener('click', e => {
   if (!el || el.disabled) return;
   const f = A[el.dataset.a]; if (!f) return;
   e.preventDefault(); f(el);
+  // 连点两下时，第二下不能点中新题或「批改完成」。
+  const next = el.matches('.s-primary') && $('#ses .s-primary');
+  if (next && !next.disabled && next !== el) { next.disabled = true; setTimeout(() => { next.disabled = false; }, 250); }
 });
 document.addEventListener('keydown', e => {
   if (!S || e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.repeat && e.key === 'Enter') { e.preventDefault(); return; }
   const b = $('#ses .s-primary'); if (b) { e.preventDefault(); b.click(); }
 });
 document.addEventListener('visibilitychange', () => {
