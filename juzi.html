@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="5b40e188">
+<meta name="ver" content="540b1a73">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -743,7 +743,7 @@ const bookMatch = w => { const k = kOf(w); for (const b of BOOK) { const x = b.l
 /* 学校里写错的句子直接进错句本：
    已经学过的 → 标成错句；还在待学队列里的 → 从队列拿出来直接加练；完全没见过的 → 新建，只用来加练。 */
 function addErrSents(list) {
-  const t = today(), byW = {};
+  const t = today(), byW = Object.create(null);   // 按句子查：普通对象自带 constructor，「Constructor.」这一句会查到它
   Object.keys(st.sents).forEach(id => { byW[kOf(st.sents[id].w)] = id; });
   list.forEach(x => {
     const k = kOf(x.w);

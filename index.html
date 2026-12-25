@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="ver" content="cc483de7">
+<meta name="ver" content="9e017a88">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -376,7 +376,9 @@ const PACKS = [
 ['交通','car=小汽车|bus=公共汽车|bike=自行车|train=火车|plane=飞机|ship=轮船|taxi=出租车|boat=小船|underground=地铁|road=马路'],
 ['玩具和运动','ball=球|kite=风筝|doll=玩具娃娃|toy=玩具|football=足球|basketball=篮球|robot=机器人|game=游戏|balloon=气球|puzzle=拼图']
 ].map(([name, s]) => ({ name, list: s.split('|').map(p => { const i = p.indexOf('='); return { w: p.slice(0, i), m: p.slice(i + 1) }; }) }));
-const DICT = {};
+// 按单词查的表都用它建：普通对象自带一个叫 constructor 的东西，单词表里有这个词就会查到它。
+const wordMap = o => Object.assign(Object.create(null), o);
+const DICT = wordMap();
 PACKS.forEach(p => p.list.forEach(x => { DICT[x.w.toLowerCase()] = x.m; }));
 
 /* ================= 课本单词（Words to use，Unit 1–10），和上面的常用词包分开 =================
@@ -431,7 +433,7 @@ const loadRecs = () => getJson('audio-en/manifest.json').then(d => { MAN = ASK.r
 const BOOK_N = BOOK.reduce((a, b) => a + b.list.length, 0), BOOK_OLD = BOOK.reduce((a, b) => a + b.list.filter(x => x.old).length, 0);
 
 /* ================= 内置配图（表情图，不联网也能显示） ================= */
-const EMO = {};
+const EMO = wordMap();
 ('cat=🐱|dog=🐶|bird=🐦|fish=🐟|rabbit=🐰|duck=🦆|pig=🐷|monkey=🐵|tiger=🐯|panda=🐼|lion=🦁|elephant=🐘|horse=🐴|cow=🐮|sheep=🐑|chicken=🐔|hen=🐔|mouse=🐭|bear=🐻|frog=🐸|snake=🐍|bee=🐝|butterfly=🦋|ant=🐜|zebra=🦓|giraffe=🦒|fox=🦊|wolf=🐺|goat=🐐|turtle=🐢|dolphin=🐬|whale=🐳|shark=🦈|penguin=🐧|owl=🦉|kangaroo=🦘|deer=🦌|spider=🕷️|ladybird=🐞|snail=🐌|crab=🦀|dinosaur=🦖|dragon=🐉|animal=🐾|' +
 'father=👨|dad=👨|mother=👩|mum=👩|mom=👩|brother=👦|sister=👧|grandfather=👴|grandpa=👴|grandmother=👵|grandma=👵|uncle=🧔|aunt=💁‍♀️|family=👪|baby=👶|boy=👦|girl=👧|man=👨|woman=👩|friend=🤝|teacher=👩‍🏫|student=👨‍🎓|doctor=👨‍⚕️|nurse=👩‍⚕️|policeman=👮|farmer=👨‍🌾|cook=👨‍🍳|king=🤴|queen=👸|' +
 'apple=🍎|banana=🍌|pear=🍐|peach=🍑|grape=🍇|grapes=🍇|lemon=🍋|mango=🥭|cherry=🍒|melon=🍈|strawberry=🍓|orange=🍊|watermelon=🍉|pineapple=🍍|coconut=🥥|kiwi=🥝|tomato=🍅|potato=🥔|carrot=🥕|corn=🌽|' +
@@ -510,7 +512,7 @@ let st = load();
 
 /* 家长自己换的图单独存：{ 小写单词: 表情 | 压缩后的照片 | '-'(不要图) } */
 const PKEY = KEY + '-pics';
-let pics = (() => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) { return {}; } })();
+let pics = wordMap((() => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) { return {}; } })());
 function savePics() { try { localStorage.setItem(PKEY, JSON.stringify(pics)); return true; } catch (e) { return false; } }
 /* 默写到一半的这一轮：每一步都存，退出、关掉页面、没电了都不丢，下次回来接着做 */
 const RKEY = KEY + '-run';
@@ -1024,7 +1026,7 @@ function preview() {
    已经学过的词 → 标成错词；还在待学队列里的 → 从队列拿出来直接加练；完全没见过的 → 新建，只用来加练。
    都从今天开始练，连续 3 次写对离开（和网站里默错的词一样）。 */
 function addErrWords(list) {
-  const t = today(), byW = {};
+  const t = today(), byW = wordMap();
   Object.keys(st.words).forEach(id => { byW[st.words[id].w.toLowerCase()] = id; });
   list.forEach(x => {
     const k = x.w.toLowerCase();
@@ -1458,7 +1460,7 @@ const A = {
     render();
   },
   importData() { $('#file').click(); },
-  async reset() { if (await ask('清空全部单词和进度？这个操作不能恢复。', '清空', '不了', true) && await ask('再确认一次：真的全部清空吗？', '真的清空', '不了', true)) { st = DEF(); pics = {}; save(); savePics(); clearRun(); view = 'home'; render(true); } }
+  async reset() { if (await ask('清空全部单词和进度？这个操作不能恢复。', '清空', '不了', true) && await ask('再确认一次：真的全部清空吗？', '真的清空', '不了', true)) { st = DEF(); pics = wordMap(); save(); savePics(); clearRun(); view = 'home'; render(true); } }
 };
 let picWord = '';
 function openPic(w) {
@@ -1568,7 +1570,7 @@ $('#file').addEventListener('change', e => {
       if (!(await ask('用备份里的内容替换现在的进度？', '替换', '不了', true))) return;
       Progress.restore(localStorage, changes);
       st = adopt(data.st);
-      if (data.pics) pics = data.pics;
+      if (data.pics) pics = wordMap(data.pics);
       render(true); toast('已恢复备份');
     } catch (err) {
       if (!part) return toast('这个文件不是单词小本的备份');
